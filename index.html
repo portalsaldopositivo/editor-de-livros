@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173c35">
+  <meta name="description" content="Editor de livros para preparar manuscritos e capas para publicação.">
+  <title>Editor de Livros</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Editor de Livros"> <span class="brand-mark">E</span><span>Editor de Livros</span></a>
+    <div class="top-actions">
+      <span id="saveStatus" class="save-status">Guardado localmente</span>
+      <button id="languageBtn" class="ghost small" type="button">PT</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="homeView">
+      <div class="hero">
+        <p class="eyebrow">O TEU ESTÚDIO EDITORIAL</p>
+        <h1>Os teus livros começam aqui.</h1>
+        <p class="muted">Escreve, organiza e prepara os teus manuscritos diretamente no telemóvel.</p>
+        <button id="newProjectBtn" class="primary" type="button">＋ Criar novo livro</button>
+      </div>
+
+      <div class="section-heading"><div><p class="eyebrow">ESPAÇO DE TRABALHO</p><h2>O que queres fazer?</h2></div></div>
+      <div class="module-grid">
+        <button class="module-card active" data-module="manuscript" type="button"><span class="module-icon">▤</span><strong>Interior do livro</strong><span>Escrever e formatar manuscritos</span><small>Disponível nesta versão</small></button>
+        <button class="module-card" data-module="ebook-cover" type="button"><span class="module-icon">▧</span><strong>Capa Kindle</strong><span>Preparar a capa digital</span><small>Em desenvolvimento</small></button>
+        <button class="module-card" data-module="print-cover" type="button"><span class="module-icon">▣</span><strong>Capa impressa</strong><span>Capa comum e capa dura</span><small>Em desenvolvimento</small></button>
+      </div>
+
+      <section class="projects">
+        <div class="section-heading"><div><p class="eyebrow">CONTINUA DE ONDE FICASTE</p><h2>Os meus livros</h2></div></div>
+        <div id="projectList" class="project-list"><p class="empty">Ainda não tens livros guardados. Cria o teu primeiro projeto.</p></div>
+      </section>
+      <p class="privacy-note">🔒 Os teus projetos ficam guardados neste dispositivo. Faz cópias de segurança descarregando os teus ficheiros.</p>
+    </section>
+
+    <section id="editorView" hidden>
+      <div class="editor-head">
+        <button id="backBtn" class="ghost" type="button">← Biblioteca</button>
+        <span class="pill">MANUSCRITO</span>
+      </div>
+      <div class="editor-meta">
+        <label>Título do livro<input id="bookTitle" type="text" placeholder="Título do teu livro"></label>
+        <label>Nome do autor<input id="authorName" type="text" placeholder="Nome do autor"></label>
+      </div>
+      <div class="paper-wrap">
+        <div class="paper-toolbar">
+          <button data-command="bold" aria-label="Negrito"><b>B</b></button>
+          <button data-command="italic" aria-label="Itálico"><i>I</i></button>
+          <button data-command="formatBlock" data-value="h1" aria-label="Título principal">H1</button>
+          <button data-command="formatBlock" data-value="h2" aria-label="Subtítulo">H2</button>
+          <button data-command="formatBlock" data-value="p" aria-label="Parágrafo">¶</button>
+          <button id="templateBtn" aria-label="Inserir estrutura">＋ Estrutura</button>
+        </div>
+        <div id="editor" class="page-editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-placeholder="Começa a escrever o teu livro aqui..."></div>
+      </div>
+      <div class="editor-actions">
+        <label class="file-button">Importar ficheiro<input id="importFile" type="file" accept=".docx,.pdf,.txt" hidden></label>
+        <button id="downloadHtmlBtn" class="secondary" type="button">Descarregar HTML</button>
+        <button id="printBtn" class="secondary" type="button">Imprimir / PDF</button>
+      </div>
+      <p id="importMessage" class="helper">A importação DOCX/PDF será ativada após integrarmos e testarmos os leitores de ficheiros. O original nunca será alterado.</p>
+    </section>
+  </main>
+
+  <dialog id="templateDialog">
+    <div class="dialog-head"><h2>Adicionar estrutura</h2><button id="closeDialog" class="ghost" type="button">✕</button></div>
+    <p class="muted">Escolhe um elemento para inserir no manuscrito.</p>
+    <div class="template-list">
+      <button data-template="chapter">Capítulo</button>
+      <button data-template="intro">Introdução</button>
+      <button data-template="conclusion">Conclusão</button>
+      <button data-template="references">Referências</button>
+      <button data-template="exercise">Exercício prático</button>
+    </div>
+  </dialog>
+  <footer><span>Editor de Livros</span><span>Feito para escrever melhor, em qualquer lugar.</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
