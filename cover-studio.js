@@ -124,11 +124,33 @@ function drawCover(target,scale=1,withGuides=false){
   c.globalCompositeOperation="source-over";c.drawImage(image,dx,dy,dw,dh);c.restore();
  }
  const template=$("#cvTemplate").value;
- c.strokeStyle=ink;c.globalAlpha=.45;c.lineWidth=Math.max(1,unit*.012);
- if(template==="editorial"){c.strokeRect(frontX+unit*.22,frontY+unit*.22,frontW-unit*.44,panelH-unit*.44)}
- else if(template==="modern"){c.globalAlpha=.12;c.fillStyle=ink;c.fillRect(frontX,frontY+panelH*.16,frontW,panelH*.66)}
- else if(template==="bold"){c.globalAlpha=.16;c.fillStyle=ink;c.fillRect(frontX,frontY+panelH*.2,frontW,panelH*.6)}
- c.globalAlpha=1;
+ // O acabamento editorial dourado deve envolver a contracapa, a lombada e a frente.
+ if(template==="editorial"){
+  c.save();
+  c.strokeStyle="#c69b52";c.globalAlpha=.95;c.lineWidth=Math.max(1,unit*.018);
+  const frameInset=unit*.22;
+  c.strokeRect(backX+frameInset,frontY+frameInset,backW-frameInset*2,panelH-frameInset*2);
+  c.strokeRect(frontX+frameInset,frontY+frameInset,frontW-frameInset*2,panelH-frameInset*2);
+  // Filetes dourados nas duas extremidades da lombada, sem invadir as dobradiças.
+  const spineInset=Math.min(unit*.045,sp*.12);
+  if(sp>unit*.12){
+   c.strokeRect(spineX+spineInset,frontY+frameInset,Math.max(1,sp-2*spineInset),panelH-frameInset*2);
+   c.lineWidth=Math.max(1,unit*.012);
+   c.beginPath();
+   c.moveTo(spineX+sp*.25,frontY+frameInset*1.7);c.lineTo(spineX+sp*.75,frontY+frameInset*1.7);
+   c.moveTo(spineX+sp*.25,frontY+panelH-frameInset*1.7);c.lineTo(spineX+sp*.75,frontY+panelH-frameInset*1.7);
+   c.stroke();
+  }
+  c.restore();
+ }else if(template==="modern"){
+  c.save();c.globalAlpha=.12;c.fillStyle=ink;
+  c.fillRect(backX,frontY+panelH*.16,backW,panelH*.66);
+  c.fillRect(frontX,frontY+panelH*.16,frontW,panelH*.66);c.restore();
+ }else if(template==="bold"){
+  c.save();c.globalAlpha=.16;c.fillStyle=ink;
+  c.fillRect(backX,frontY+panelH*.2,backW,panelH*.6);
+  c.fillRect(frontX,frontY+panelH*.2,frontW,panelH*.6);c.restore();
+ }
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),back=$("#cvBack").value.trim();
  const frontCenter=frontX+frontW/2,backCenter=backX+backW/2,margin=frontW*.13;
  const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52)));
