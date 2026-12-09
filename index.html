@@ -54,7 +54,11 @@
         <label>Editora (opcional)<input id="publisherName" type="text" placeholder="Nome da editora"></label>
         <label>Ano (opcional)<input id="publicationYear" type="text" inputmode="numeric" placeholder="2026"></label>
       </div>
-      <div class="design-panel"><div><p class="eyebrow">DESIGN EDITORIAL</p><strong>Escolhe o estilo do teu livro</strong><p class="muted">Podes mudar o visual sem apagar nem alterar o texto.</p></div><label>Modelo visual<select id="designStyle"><option value="classic">Clássico editorial</option><option value="modern">Moderno minimalista</option><option value="workbook">Guia prático / workbook</option></select></label><label>Formato<select id="pageFormat"><option value="a5">A5 — Livro</option><option value="a4">A4 — Manual e workbook</option></select></label></div>\n      <div class="paper-wrap">
+      <div class="design-panel"><div><p class="eyebrow">DESIGN EDITORIAL</p><strong>Escolhe o estilo do teu livro</strong><p class="muted">Podes mudar o visual sem apagar nem alterar o texto.</p></div><label>Modelo visual<select id="designStyle"><option value="classic">Clássico editorial</option><option value="modern">Moderno minimalista</option><option value="workbook">Guia prático / workbook</option></select></label><label>Formato<select id="pageFormat"><option value="a5">A5 — Livro</option><option value="a4">A4 — Manual e workbook</option></select></label></div>\n      <section class="chapter-manager" aria-label="Organização dos capítulos">
+        <div class="chapter-manager-head"><div><p class="eyebrow">ESTRUTURA DO MANUSCRITO</p><strong>Organizar capítulos</strong><p class="muted">Move capítulos inteiros sem perder o texto que já escreveste.</p></div><button id="refreshChaptersBtn" class="ghost small" type="button">↻ Atualizar lista</button></div>
+        <div id="chapterList" class="chapter-list"><p class="empty">Adiciona títulos de capítulo (H1) para os organizar aqui.</p></div>
+      </section>
+      <div class="paper-wrap">
         <div class="paper-toolbar">
           <button id="undoBtn" type="button" title="Desfazer última ação" disabled>↶ Desfazer</button>
           <button id="redoBtn" type="button" title="Refazer ação" disabled>↷ Refazer</button>
