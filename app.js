@@ -94,7 +94,10 @@ $("#redoBtn").addEventListener("click",()=>moveHistory(1));
 function setPrintPageSize(){
  let style=$("#dynamicPrintPage");
  if(!style){style=document.createElement("style");style.id="dynamicPrintPage";document.head.appendChild(style)}
- style.textContent="@page{size:"+($("#pageFormat").value==="a4"?"A4":"A5")+";margin:18mm 17mm 18mm}";
+ const format=$("#pageFormat").value==="a4"?"A4":"A5";
+ const title=($("#bookTitle").value||"").replace(/["\\\\]/g,"");
+ const author=($("#authorName").value||"").replace(/["\\\\]/g,"");
+ style.textContent="@page{size:"+format+";margin:20mm 18mm 20mm;@top-center{content:"+JSON.stringify(title+(author?" — "+author:""))+";font:8pt Arial,sans-serif;color:#777} @bottom-center{content:counter(page);font:9pt Arial,sans-serif;color:#777}} @page:first{@top-center{content:none}@bottom-center{content:none}}";
 }
 
 
@@ -136,7 +139,50 @@ function refreshPreview(mode){
  host.classList.toggle("kindle-preview",mode==="kindle");
  host.classList.toggle("print-preview",mode!=="kindle");
  clone.style.fontSize=$("#previewFontSize").value+"px";
- host.replaceChildren(clone);
+ host.replaceChildren();
+ if(mode==="kindle"){
+  host.appendChild(clone);
+  return;
+ }
+ // Divide os blocos em folhas aproximadas para dar uma noção do livro impresso.
+ const blocks=[...clone.children];
+ const pages=document.createElement("div");
+ pages.className="preview-pages";
+ const measure=document.createElement("div");
+ measure.className="preview-measure";
+ measure.style.cssText="position:absolute;visibility:hidden;pointer-events:none;left:-10000px;top:0;width:min(100%,520px)";
+ measure.appendChild(clone);
+ host.appendChild(measure);
+ let page=null, content=null, used=0, pageNumber=1;
+ const pageHeight=490;
+ const beginPage=(special=false)=>{
+  page=document.createElement("article");page.className="preview-sheet"+(special?" no-running":"");
+  const header=pageNumber%2===0?title:author;
+  page.dataset.header=header||title||"";
+  page.dataset.page=String(pageNumber++);
+  content=document.createElement("div");content.className="preview-sheet-content";
+  page.appendChild(content);pages.appendChild(page);used=0;
+ };
+ beginPage(true);
+ for(const block of blocks){
+  const isBreak=block.classList.contains("page-break");
+  const isStandalone=block.matches(".title-page,.toc-page,.preliminary-page");
+  const forced=block.classList.contains("chapter-title")||isBreak||isStandalone;
+  if(isBreak){if(content.children.length)beginPage();continue}
+  if(forced&&content.children.length)beginPage(isStandalone);
+  const copy=block.cloneNode(true);
+  content.appendChild(copy);
+  const height=copy.getBoundingClientRect().height;
+  if(height>pageHeight && content.children.length>1){
+   content.removeChild(copy);beginPage();content.appendChild(copy);
+  }
+  used+=height;
+  if(isStandalone)beginPage();
+  else if(used>pageHeight && content.children.length)beginPage();
+ }
+ if(page&&!content.children.length)page.remove();
+ host.removeChild(measure);
+ host.appendChild(pages);
 }
 let previewMode="print";
 $("#previewBtn").addEventListener("click",()=>{
