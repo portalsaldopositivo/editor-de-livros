@@ -176,6 +176,7 @@ function refreshPreview(mode){
  const blocks=[...clone.children];
  const pages=document.createElement("div");
  pages.className="preview-pages";
+ host.appendChild(pages);
  const measure=document.createElement("div");
  measure.className="preview-measure";
  measure.style.cssText="position:fixed;visibility:hidden;pointer-events:none;left:-10000px;top:0;width:520px;max-width:calc(100vw - 40px)";
@@ -212,7 +213,6 @@ function refreshPreview(mode){
  }
  if(page&&!content.children.length)page.remove();
  host.removeChild(measure);
- host.appendChild(pages);
 }
 
 function refreshSectionJump(){
