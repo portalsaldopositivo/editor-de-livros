@@ -83,7 +83,7 @@
         <p class="editor-writing-tip">Escreve normalmente. Para organizar o livro, coloca o cursor na linha do título e escolhe <strong>H1 — Capítulo</strong>, <strong>H2 — Secção</strong> ou <strong>H3 — Subtítulo</strong>. O modelo escolhe a letra automaticamente, mas podes alterá-la acima.</p><div id="editor" class="page-editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-placeholder="Começa a escrever o teu livro aqui..."></div>
       </div>
       <div class="editor-actions">
-        <label class="file-button">Importar Word / EPUB / TXT<input id="importFile" type="file" accept=".docx,.epub,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain" hidden></label>
+        <button class="file-button" type="button" onclick="document.getElementById('importFile').click()">Importar Word / EPUB / TXT</button><input id="importFile" type="file" accept=".docx,.epub,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain" hidden onchange="importBookFile(this)">
         <button id="downloadHtmlBtn" class="secondary" type="button">Descarregar HTML</button><button id="downloadEpubBtn" class="secondary" type="button">Descarregar EPUB (Kindle)</button><button id="downloadDocxBtn" class="secondary" type="button">Descarregar Word (DOCX)</button>
         <button id="printBtn" class="secondary" type="button">Imprimir / PDF</button>
       </div>
@@ -108,7 +108,7 @@
     </div>
   </dialog>
   <footer><span>Editor de Livros</span><span>Feito para escrever melhor, em qualquer lugar.</span></footer>
-  <script src="./app.js?v=20261209-7"></script>
+  <script src="./app.js?v=20261209-8"></script>
   <script src="./cover-studio.js?v=20261209-6"></script>
 </body>
 </html>
