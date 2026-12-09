@@ -230,21 +230,24 @@ async function importEpub(file){
  if(title&&!$("#bookTitle").value.trim())$("#bookTitle").value=title;
  return {images:!!$("#editor img").length};
 }
-$("#importFile").addEventListener("change",async e=>{
- const file=e.target.files?.[0];if(!file)return;const ext=file.name.split(".").pop().toLowerCase();
- if(!["txt","docx","epub"].includes(ext)){ $("#importMessage").textContent="Formato não suportado. Escolhe um ficheiro Word (.docx), EPUB (.epub) ou TXT (.txt).";e.target.value="";return}
- if($("#editor").textContent.trim()&&!confirm("A importação vai substituir o conteúdo atualmente aberto. O projeto guardado continuará disponível. Queres continuar?")){e.target.value="";return}
- const button=$(".file-button");button.classList.add("loading");$("#importMessage").textContent="A importar "+file.name+"…";
+window.importBookFile=async function(input){
+ const file=input.files&&input.files[0],message=$("#importMessage");
+ if(!file){message.textContent="Nenhum ficheiro foi recebido. Tenta selecionar novamente.";return}
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ message.textContent="Ficheiro selecionado: "+file.name+". A preparar importação…";
+ if(!["txt","docx","epub"].includes(ext)){message.textContent="Formato não suportado. Escolhe Word (.docx), EPUB (.epub) ou TXT (.txt).";input.value="";return}
+ if($("#editor").textContent.trim()&&!confirm("A importação vai substituir o conteúdo atualmente aberto. O projeto guardado continuará disponível. Queres continuar?")){input.value="";message.textContent="Importação cancelada. O conteúdo atual foi mantido.";return}
+ const button=$(".file-button");if(button)button.classList.add("loading");
+ message.textContent="A importar "+file.name+"…";
  try{
-  let result={images:false};
   if(ext==="txt"){const t=await file.text();$("#editor").innerHTML=t.split(/\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\n/g,"<br>")+"</p>").join("");}
-  else if(ext==="docx")result=await importDocx(file);
-  else result=await importEpub(file);
+  else if(ext==="docx")await importDocx(file);
+  else await importEpub(file);
   resetHistory();refreshSectionJump();if(typeof refreshChapterManager==="function")refreshChapterManager();scheduleSave();queueHistory();
-  $("#importMessage").textContent=ext.toUpperCase()+" importado com sucesso. Revê títulos, imagens e paginação antes de exportar."+(ext==="docx"?" As imagens incorporadas no Word ainda não são importadas nesta versão.":"");
- }catch(err){console.error(err);$("#importMessage").textContent="Não foi possível importar este ficheiro: "+(err?.message||"formato inválido")+". O conteúdo anterior foi mantido quando possível."}
- finally{button.classList.remove("loading");e.target.value=""}
-});$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
+  message.textContent=ext.toUpperCase()+" importado com sucesso. Revê títulos, imagens e paginação antes de exportar."+(ext==="docx"?" As imagens incorporadas no Word ainda não são importadas nesta versão.":"");
+ }catch(err){console.error(err);message.textContent="Falha na importação: "+(err&&err.message?err.message:"formato inválido")+". O conteúdo anterior foi mantido quando possível."}
+ finally{if(button)button.classList.remove("loading");input.value=""}
+};$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
  if(b.dataset.module==="manuscript"){newProject();return}
  const isKindle=b.dataset.module==="ebook-cover";
  $("#moduleDialogTitle").textContent=isKindle?"Capa Kindle":"Capa impressa";
