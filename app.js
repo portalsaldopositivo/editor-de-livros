@@ -1,7 +1,26 @@
-const $=s=>document.querySelector(s);const state={projects:[],current:null,lang:"pt"};const copy={pt:{saved:"Guardado neste dispositivo",saving:"A guardar…",title:"Novo livro",empty:"Ainda não tens livros guardados. Cria o teu primeiro projeto."},en:{saved:"Saved on this device",saving:"Saving…",title:"New book",empty:"No books yet. Create your first project."}};function load(){try{state.projects=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]")}catch{state.projects=[]}renderProjects()}function persist(){if(!state.current)return;const p=state.projects.find(x=>x.id===state.current);if(!p)return;p.title=$("#bookTitle").value.trim()||copy[state.lang].title;p.author=$("#authorName").value;p.subtitle=$("#bookSubtitle").value;p.publisher=$("#publisherName").value;p.year=$("#publicationYear").value;p.design=$("#designStyle").value;p.format=$("#pageFormat").value;p.html=$("#editor").innerHTML;p.updated=Date.now();localStorage.setItem("editorLivros.projects",JSON.stringify(state.projects));$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()}let saveTimer;function scheduleSave(){$("#saveStatus").textContent=copy[state.lang].saving;clearTimeout(saveTimer);saveTimer=setTimeout(persist,450)}function renderProjects(){const box=$("#projectList");if(!state.projects.length){box.innerHTML='<p class="empty">'+copy[state.lang].empty+'</p>';return}box.innerHTML=state.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>'<div class="project-item"><div><strong>'+escapeHtml(p.title||copy[state.lang].title)+'</strong><div class="muted">'+escapeHtml(p.author||"Autor não indicado")+'</div></div><button data-open="'+p.id+'">Abrir</button></div>').join("");box.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openProject(b.dataset.open)))}function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function newProject(){const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:copy[state.lang].title,author:"",html:"<h1>Introdução</h1><p>Começa a escrever aqui…</p>",updated:Date.now()};state.projects.push(p);localStorage.setItem("editorLivros.projects",JSON.stringify(state.projects));openProject(p.id)}function openProject(id){state.current=id;const p=state.projects.find(x=>x.id===id);if(!p)return;$("#bookTitle").value=p.title||"";$("#authorName").value=p.author||"";$("#bookSubtitle").value=p.subtitle||"";$("#publisherName").value=p.publisher||"";$("#publicationYear").value=p.year||"";$("#designStyle").value=p.design||"classic";$("#pageFormat").value=p.format||"a5";applyDesign();$("#editor").innerHTML=p.html||"";resetHistory();$("#homeView").hidden=true;$("#editorView").hidden=false;$("#saveStatus").textContent=copy[state.lang].saved;window.scrollTo(0,0)}function closeEditor(){persist();state.current=null;$("#editorView").hidden=true;$("#homeView").hidden=false;renderProjects()}$("#newProjectBtn").addEventListener("click",newProject);$("#backBtn").addEventListener("click",closeEditor);$("#editor").addEventListener("input",()=>{scheduleSave();queueHistory()});$("#bookTitle").addEventListener("input",scheduleSave);$("#authorName").addEventListener("input",scheduleSave);["#bookSubtitle","#publisherName","#publicationYear"].forEach(s=>$(s).addEventListener("input",scheduleSave));document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>{const cmd=b.dataset.command;$("#editor").focus();document.execCommand(cmd,false,b.dataset.value||null);scheduleSave()}));$("#templateBtn").addEventListener("click",()=>$("#templateDialog").showModal());
-$("#pageBreakBtn").addEventListener("click",()=>{insertAtCursor('<div class="page-break" contenteditable="false"></div><p><br></p>');scheduleSave()});
+const $=s=>document.querySelector(s);let savedEditorRange=null;const state={projects:[],current:null,lang:"pt"};const copy={pt:{saved:"Guardado neste dispositivo",saving:"A guardar…",title:"Novo livro",empty:"Ainda não tens livros guardados. Cria o teu primeiro projeto."},en:{saved:"Saved on this device",saving:"Saving…",title:"New book",empty:"No books yet. Create your first project."}};function load(){try{state.projects=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]")}catch{state.projects=[]}renderProjects()}function persist(){if(!state.current)return;const p=state.projects.find(x=>x.id===state.current);if(!p)return;p.title=$("#bookTitle").value.trim()||copy[state.lang].title;p.author=$("#authorName").value;p.subtitle=$("#bookSubtitle").value;p.publisher=$("#publisherName").value;p.year=$("#publicationYear").value;p.design=$("#designStyle").value;p.format=$("#pageFormat").value;p.html=$("#editor").innerHTML;p.updated=Date.now();localStorage.setItem("editorLivros.projects",JSON.stringify(state.projects));$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()}let saveTimer;function scheduleSave(){$("#saveStatus").textContent=copy[state.lang].saving;clearTimeout(saveTimer);saveTimer=setTimeout(persist,450)}function renderProjects(){const box=$("#projectList");if(!state.projects.length){box.innerHTML='<p class="empty">'+copy[state.lang].empty+'</p>';return}box.innerHTML=state.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>'<div class="project-item"><div><strong>'+escapeHtml(p.title||copy[state.lang].title)+'</strong><div class="muted">'+escapeHtml(p.author||"Autor não indicado")+'</div></div><button data-open="'+p.id+'">Abrir</button></div>').join("");box.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openProject(b.dataset.open)))}function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function rememberEditorSelection(){
+ const editor=$("#editor"),sel=window.getSelection();
+ if(!editor||!sel||!sel.rangeCount)return;
+ const range=sel.getRangeAt(0);
+ if(editor.contains(range.startContainer)&&editor.contains(range.endContainer))savedEditorRange=range.cloneRange();
+}
+function restoreEditorSelection(){
+ const editor=$("#editor");editor.focus();
+ const sel=window.getSelection();
+ if(savedEditorRange&&editor.contains(savedEditorRange.startContainer)&&editor.contains(savedEditorRange.endContainer)){
+  sel.removeAllRanges();sel.addRange(savedEditorRange);
+ }else if(!sel.rangeCount||!editor.contains(sel.anchorNode)){
+  const range=document.createRange();range.selectNodeContents(editor);range.collapse(false);sel.removeAllRanges();sel.addRange(range);
+ }
+}
+document.addEventListener("selectionchange",rememberEditorSelection);
+document.querySelectorAll(".paper-toolbar button,.paper-toolbar select,[data-template]").forEach(el=>el.addEventListener("pointerdown",rememberEditorSelection));
+
+function newProject(){const p={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),title:copy[state.lang].title,author:"",html:"<h1>Introdução</h1><p>Começa a escrever aqui…</p>",updated:Date.now()};state.projects.push(p);localStorage.setItem("editorLivros.projects",JSON.stringify(state.projects));openProject(p.id)}function openProject(id){state.current=id;const p=state.projects.find(x=>x.id===id);if(!p)return;$("#bookTitle").value=p.title||"";$("#authorName").value=p.author||"";$("#bookSubtitle").value=p.subtitle||"";$("#publisherName").value=p.publisher||"";$("#publicationYear").value=p.year||"";$("#designStyle").value=p.design||"classic";$("#pageFormat").value=p.format||"a5";applyDesign();$("#editor").innerHTML=p.html||"";resetHistory();refreshSectionJump();savedEditorRange=null;$("#homeView").hidden=true;$("#editorView").hidden=false;$("#saveStatus").textContent=copy[state.lang].saved;window.scrollTo(0,0)}function closeEditor(){persist();state.current=null;$("#editorView").hidden=true;$("#homeView").hidden=false;renderProjects()}$("#newProjectBtn").addEventListener("click",newProject);$("#backBtn").addEventListener("click",closeEditor);$("#editor").addEventListener("input",()=>{scheduleSave();queueHistory();refreshSectionJump()});$("#bookTitle").addEventListener("input",scheduleSave);$("#authorName").addEventListener("input",scheduleSave);["#bookSubtitle","#publisherName","#publicationYear"].forEach(s=>$(s).addEventListener("input",scheduleSave));document.querySelectorAll("[data-command]").forEach(b=>b.addEventListener("click",()=>{const cmd=b.dataset.command;restoreEditorSelection();document.execCommand(cmd,false,b.dataset.value||null);rememberEditorSelection();scheduleSave();queueHistory()}));$("#templateBtn").addEventListener("click",()=>$("#templateDialog").showModal());
+$("#pageBreakBtn").addEventListener("click",()=>{insertAtCursor('<div class="page-break" contenteditable="false"></div><p><br></p>');scheduleSave();queueHistory()});
 $("#organizeBtn").addEventListener("click",()=>{organizeManuscript();scheduleSave();queueHistory();$("#importMessage").textContent="Manuscrito organizado: parágrafos, espaços e títulos uniformizados. Confere o resultado antes de exportar."});
-function insertAtCursor(markup){$("#editor").focus();document.execCommand("insertHTML",false,markup)}
+function insertAtCursor(markup){restoreEditorSelection();document.execCommand("insertHTML",false,markup);rememberEditorSelection();queueHistory()}
 function organizeManuscript(){
  const root=$("#editor");
  root.querySelectorAll("p,div,h1,h2,h3,li").forEach(el=>{
@@ -19,7 +38,16 @@ function organizeManuscript(){
  root.querySelectorAll("h1,h2,h3,p").forEach(el=>{el.innerHTML=el.innerHTML.replace(/\s+/g," ").trim()});
  root.querySelectorAll("h1").forEach(h=>{if(/^cap[ií]tulo\b/i.test(h.textContent.trim()))h.classList.add("chapter-title")});
  root.querySelectorAll(".page-break + .page-break").forEach(el=>el.remove());
-}$("#closeDialog").addEventListener("click",()=>$("#templateDialog").close());const templates={"copyright":"<section class=\"preliminary-page copyright-page\"><h2>Direitos autorais</h2><p>© 2026 — Nome do autor</p><p>Todos os direitos reservados.</p><p>Nenhuma parte desta publicação pode ser reproduzida, distribuída ou transmitida por qualquer forma ou meio sem autorização prévia do titular dos direitos, exceto nos casos permitidos por lei.</p><p>1.ª edição</p><p>Publicado por: Nome da editora</p><p>ISBN: (se aplicável)</p></section>","dedication":"<section class=\"preliminary-page dedication-page\"><h1>Dedicatória</h1><p>Dedico este livro a…</p></section>","acknowledgements":"<section class=\"preliminary-page acknowledgements-page\"><h1>Agradecimentos</h1><p>Quero agradecer a…</p></section>","epigraph":"<section class=\"preliminary-page epigraph-page\"><blockquote>“Insere aqui uma frase que represente a essência do livro.”</blockquote><p class=\"epigraph-source\">— Autor da citação</p></section>","chapter":"<h1 class=\"chapter-title\">Capítulo 1 — Título do capítulo</h1><p>Escreve o conteúdo deste capítulo…</p>","intro":"<h1>Introdução</h1><p>Apresenta aqui o tema, os objetivos e o percurso do livro.</p>","conclusion":"<h1>Conclusão</h1><p>Resume as principais ideias e termina com uma mensagem para o leitor.</p>","references":"<h1>Referências</h1><p>Insere aqui as fontes consultadas.</p>","exercise":"<h2>Exercício prático</h2><p><strong>Objetivo:</strong> </p><p><strong>Instruções:</strong> </p><p><strong>As minhas notas:</strong></p>"};document.querySelectorAll("[data-template]").forEach(b=>b.addEventListener("click",()=>{$("#editor").focus();document.execCommand("insertHTML",false,templates[b.dataset.template]);$("#templateDialog").close();scheduleSave()}));$("#downloadHtmlBtn").addEventListener("click",()=>{persist();const title=$("#bookTitle").value||"manuscrito";const html='<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>'+escapeHtml(title)+'</title><style>body{font:16px Georgia,serif;line-height:1.7;max-width:760px;margin:40px auto;padding:0 20px}h1,h2{break-after:avoid}.page-break{break-before:page;page-break-before:always}.chapter-title{break-before:page;page-break-before:always}p{orphans:3;widows:3}</style></head><body><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml($("#authorName").value)+'</p>'+$("#editor").innerHTML+'</body></html>';download(new Blob([html],{type:"text/html;charset=utf-8"}),safeName(title)+".html")});$("#printBtn").addEventListener("click",()=>{persist();setPrintPageSize();window.print()});function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}$("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split(".").pop().toLowerCase();if(ext==="txt"){const t=await f.text();$("#editor").innerHTML=t.split(/\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\n/g,"<br>")+"</p>").join("");$("#importMessage").textContent="Texto importado. Revê a formatação antes de guardar."}else{$("#importMessage").textContent=ext.toUpperCase()+" ainda não está ativo. Estamos a integrar leitores próprios para preservar melhor o conteúdo. O ficheiro original não foi alterado."}scheduleSave();e.target.value=""});$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.module!=="manuscript")alert("Esta área será adicionada numa próxima etapa.");else $("#newProjectBtn").scrollIntoView({behavior:"smooth"})}));if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}load();
+}$("#closeDialog").addEventListener("click",()=>$("#templateDialog").close());const templates={"copyright":"<section class=\"preliminary-page copyright-page\"><h2>Direitos autorais</h2><p>© 2026 — Nome do autor</p><p>Todos os direitos reservados.</p><p>Nenhuma parte desta publicação pode ser reproduzida, distribuída ou transmitida por qualquer forma ou meio sem autorização prévia do titular dos direitos, exceto nos casos permitidos por lei.</p><p>1.ª edição</p><p>Publicado por: Nome da editora</p><p>ISBN: (se aplicável)</p></section>","dedication":"<section class=\"preliminary-page dedication-page\"><h1>Dedicatória</h1><p>Dedico este livro a…</p></section>","acknowledgements":"<section class=\"preliminary-page acknowledgements-page\"><h1>Agradecimentos</h1><p>Quero agradecer a…</p></section>","epigraph":"<section class=\"preliminary-page epigraph-page\"><blockquote>“Insere aqui uma frase que represente a essência do livro.”</blockquote><p class=\"epigraph-source\">— Autor da citação</p></section>","chapter":"<h1 class=\"chapter-title\">Capítulo 1 — Título do capítulo</h1><p>Escreve o conteúdo deste capítulo…</p>","intro":"<h1>Introdução</h1><p>Apresenta aqui o tema, os objetivos e o percurso do livro.</p>","conclusion":"<h1>Conclusão</h1><p>Resume as principais ideias e termina com uma mensagem para o leitor.</p>","references":"<h1>Referências</h1><p>Insere aqui as fontes consultadas.</p>","exercise":"<h2>Exercício prático</h2><p><strong>Objetivo:</strong> </p><p><strong>Instruções:</strong> </p><p><strong>As minhas notas:</strong></p>"};document.querySelectorAll("[data-template]").forEach(b=>b.addEventListener("click",()=>{insertAtCursor(templates[b.dataset.template]);$("#templateDialog").close();scheduleSave();queueHistory();refreshSectionJump()}));$("#downloadHtmlBtn").addEventListener("click",()=>{persist();const title=$("#bookTitle").value||"manuscrito";const html='<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>'+escapeHtml(title)+'</title><style>body{font:16px Georgia,serif;line-height:1.7;max-width:760px;margin:40px auto;padding:0 20px}h1,h2{break-after:avoid}.page-break{break-before:page;page-break-before:always}.chapter-title{break-before:page;page-break-before:always}p{orphans:3;widows:3}</style></head><body><h1>'+escapeHtml(title)+'</h1><p>'+escapeHtml($("#authorName").value)+'</p>'+$("#editor").innerHTML+'</body></html>';download(new Blob([html],{type:"text/html;charset=utf-8"}),safeName(title)+".html")});$("#printBtn").addEventListener("click",()=>{persist();setPrintPageSize();window.print()});function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}$("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split(".").pop().toLowerCase();if(ext==="txt"){const t=await f.text();$("#editor").innerHTML=t.split(/\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\n/g,"<br>")+"</p>").join("");$("#importMessage").textContent="Texto importado. Revê a formatação antes de guardar."}else{$("#importMessage").textContent=ext.toUpperCase()+" ainda não está ativo. Estamos a integrar leitores próprios para preservar melhor o conteúdo. O ficheiro original não foi alterado."}scheduleSave();e.target.value=""});$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
+ if(b.dataset.module==="manuscript"){newProject();return}
+ const isKindle=b.dataset.module==="ebook-cover";
+ $("#moduleDialogTitle").textContent=isKindle?"Capa Kindle":"Capa impressa";
+ $("#moduleDialogText").textContent=isKindle?"A área de criação da capa Kindle ainda está a ser construída. Por enquanto, podes continuar a preparar o interior do livro.":"A área de capa impressa ainda está a ser construída. Primeiro vamos concluir a edição e paginação do interior.";
+ $("#moduleDialogAction").textContent="Abrir interior do livro";
+ $("#moduleDialog").showModal();
+}));
+$("#closeModuleDialog").addEventListener("click",()=>$("#moduleDialog").close());
+$("#moduleDialogAction").addEventListener("click",()=>{$("#moduleDialog").close();newProject()});if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}load();
 function makeSlug(text){return String(text||"secao").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"secao"}
 function insertOrUpdateFrontPage(){
  const root=$("#editor"), title=$("#bookTitle").value.trim()||"Título do livro";
@@ -104,7 +132,7 @@ function setPrintPageSize(){
 // Estilos automáticos de texto: o modelo escolhido define a aparência.
 $("#textStyle").addEventListener("change",()=>{
  const kind=$("#textStyle").value;
- $("#editor").focus();
+ restoreEditorSelection();
  if(kind==="quote"){
   document.execCommand("formatBlock",false,"blockquote");
  }else if(kind==="box"){
@@ -122,7 +150,7 @@ $("#textStyle").addEventListener("change",()=>{
    if(block)block.classList.add("chapter-title");
   }
  }
- scheduleSave();queueHistory();
+ scheduleSave();queueHistory();rememberEditorSelection();
 });
 function refreshPreview(mode){
  const host=$("#bookPreview");
@@ -150,14 +178,13 @@ function refreshPreview(mode){
  pages.className="preview-pages";
  const measure=document.createElement("div");
  measure.className="preview-measure";
- measure.style.cssText="position:absolute;visibility:hidden;pointer-events:none;left:-10000px;top:0;width:min(100%,520px)";
+ measure.style.cssText="position:fixed;visibility:hidden;pointer-events:none;left:-10000px;top:0;width:520px;max-width:calc(100vw - 40px)";
  measure.appendChild(clone);
  host.appendChild(measure);
  let page=null, content=null, used=0, pageNumber=1;
  const pageHeight=490;
  const beginPage=(special=false)=>{
   page=document.createElement("article");page.className="preview-sheet"+(special?" no-running":"");
-  const header=pageNumber%2===0?title:author;
   page.dataset.page=String(pageNumber++);
   const pageHeader=document.createElement("div");pageHeader.className="preview-running-header";
   pageHeader.innerHTML="<span>"+escapeHtml(title)+"</span><span>"+escapeHtml(author)+"</span>";
@@ -187,11 +214,35 @@ function refreshPreview(mode){
  host.removeChild(measure);
  host.appendChild(pages);
 }
+
+function refreshSectionJump(){
+ const select=$("#sectionJump");if(!select)return;
+ const previous=select.value;
+ const headings=[...$("#editor").querySelectorAll("h1,h2,h3")].filter(h=>!h.closest(".title-page,.toc-page"));
+ select.innerHTML='<option value="">Ir para secção…</option>';
+ headings.forEach((h,i)=>{
+  if(!h.id)h.id="jump-"+makeSlug(h.textContent)+"-"+(i+1);
+  const option=document.createElement("option");option.value=h.id;
+  option.textContent=(h.tagName==="H1"?"Capítulo: ":h.tagName==="H2"?"Secção: ":"Subtítulo: ")+(h.textContent.trim()||"Sem título");
+  select.appendChild(option);
+ });
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
+}
+$("#sectionJump").addEventListener("change",()=>{
+ const id=$("#sectionJump").value;if(!id)return;
+ const heading=document.getElementById(id);if(!heading)return;
+ heading.scrollIntoView({behavior:"smooth",block:"center"});
+ const editor=$("#editor");editor.focus();
+ const range=document.createRange();range.selectNodeContents(heading);range.collapse(false);
+ const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);savedEditorRange=range.cloneRange();
+});
+
 let previewMode="print";
 $("#previewBtn").addEventListener("click",()=>{
- persist();previewMode="print";refreshPreview(previewMode);
+ persist();previewMode="print";
  $("#printPreviewMode").classList.add("active");$("#kindlePreviewMode").classList.remove("active");
  $("#previewDialog").showModal();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>refreshPreview(previewMode)));
 });
 $("#closePreview").addEventListener("click",()=>$("#previewDialog").close());
 $("#printPreviewMode").addEventListener("click",()=>{previewMode="print";refreshPreview(previewMode);$("#printPreviewMode").classList.add("active");$("#kindlePreviewMode").classList.remove("active")});
