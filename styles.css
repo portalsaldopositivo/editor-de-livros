@@ -162,3 +162,24 @@
 @media print and (orientation:portrait){
  body.format-a4 .page-editor{font-size:11pt!important}
 }
+
+
+/* Conteúdo de cada folha na pré-visualização impressa */
+.preview-sheet-content{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.72;color:#292f2b;min-height:480px;overflow-wrap:anywhere}
+.preview-sheet-content.design-classic{font-family:Georgia,"Times New Roman",serif;color:#302c27;line-height:1.78}
+.preview-sheet-content.design-classic h1{text-align:center;font:700 1.9em/1.2 Georgia,serif;color:#493b2d;margin:1.2em 0 .7em}
+.preview-sheet-content.design-classic h2{font:700 1.35em Georgia,serif;color:#695338}
+.preview-sheet-content.design-modern{font-family:Arial,Helvetica,sans-serif;color:#26313a;line-height:1.7}
+.preview-sheet-content.design-modern h1{font:700 1.9em/1.12 Arial,sans-serif;color:#174c49;letter-spacing:-.04em}
+.preview-sheet-content.design-modern h2{font:700 1.3em Arial,sans-serif;color:#24736b}
+.preview-sheet-content.design-workbook{font-family:Arial,Helvetica,sans-serif;color:#303b35;line-height:1.65}
+.preview-sheet-content.design-workbook h1{font:700 1.8em Arial,sans-serif;color:#205744;border-bottom:3px solid #c69b52;padding-bottom:.3em}
+.preview-sheet-content.design-workbook h2{font:700 1.25em Arial,sans-serif;color:#34765e}
+.preview-sheet-content .title-page,.preview-sheet-content .toc-page,.preview-sheet-content .preliminary-page{min-height:460px;display:flex;flex-direction:column;justify-content:center}
+.preview-sheet-content .title-page{text-align:center}
+.preview-sheet-content .title-page h1{font-size:2.3em}
+.preview-running-header{position:absolute;top:24px;left:58px;right:58px;display:flex;justify-content:space-between;gap:15px;border-bottom:1px solid #e4e8e4;padding-bottom:8px;font:9px Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#879189}
+.preview-running-header span{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-running-footer{position:absolute;bottom:24px;left:0;right:0;text-align:center;font:10px Arial,sans-serif;color:#7a847d}
+.preview-sheet.no-running .preview-running-header,.preview-sheet.no-running .preview-running-footer{display:none}
+@media(max-width:650px){.preview-running-header{left:30px;right:30px;top:20px}.preview-running-footer{bottom:18px}}
