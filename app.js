@@ -56,22 +56,71 @@ function bookMeta(){return {title:$("#bookTitle").value.trim()||"Livro sem títu
 function xmlEscape(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]))}
 function exportEpub(){
  const m=bookMeta(),root=cleanBookClone(),uid="urn:uuid:"+(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
- const headings=[...root.querySelectorAll("h1,h2")],body=root.innerHTML||"<p></p>";
- const navLinks=headings.map((h,i)=>'<li><a href="content.xhtml#'+(h.id||("heading-"+i))+'">'+xmlEscape(h.textContent.trim())+'</a></li>').join("");
- const xhtml='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt" xml:lang="pt"><head><title>'+xmlEscape(m.title)+'</title><link rel="stylesheet" type="text/css" href="styles.css"/></head><body><header><h1>'+xmlEscape(m.title)+'</h1>'+(m.subtitle?'<p>'+xmlEscape(m.subtitle)+'</p>':'')+'<p>'+xmlEscape(m.author)+'</p></header><nav epub:type="toc" id="toc"><h2>Índice</h2><ol>'+navLinks+'</ol></nav><main>'+body+'</main></body></html>';
- const nav='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt" xml:lang="pt"><head><title>Índice</title></head><body><nav epub:type="toc" id="toc"><h1>Índice</h1><ol><li><a href="content.xhtml">'+xmlEscape(m.title)+'</a></li></ol></nav></body></html>';
- const opf='<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="pt"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">'+uid+'</dc:identifier><dc:title>'+xmlEscape(m.title)+'</dc:title><dc:language>pt</dc:language><dc:creator>'+xmlEscape(m.author)+'</dc:creator>'+(m.publisher?'<dc:publisher>'+xmlEscape(m.publisher)+'</dc:publisher>':'')+(m.year?'<dc:date>'+xmlEscape(m.year)+'</dc:date>':'')+'</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="styles.css" media-type="text/css"/></manifest><spine><itemref idref="content"/></spine></package>';
- const cssText="body{font-family:serif;line-height:1.65;margin:5%;}h1,h2,h3{break-after:avoid;}h1{font-size:1.7em;margin-top:2em;}h2{font-size:1.35em;margin-top:1.6em;}p{orphans:2;widows:2;text-align:justify;}blockquote{margin:1em 5%;font-style:italic;}img{max-width:100%;height:auto;}";
- const files=[{name:"mimetype",data:"application/epub+zip"},{name:"META-INF/container.xml",data:'<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'},{name:"OEBPS/content.opf",data:opf},{name:"OEBPS/content.xhtml",data:xhtml},{name:"OEBPS/nav.xhtml",data:nav},{name:"OEBPS/styles.css",data:cssText}];
- download(zipStore(files),safeName(m.title)+".epub");$("#importMessage").textContent="EPUB criado. Valida-o no Kindle Previewer ou no pré-visualizador do KDP antes de publicar.";
+ const imageFiles=[],imageItems=[];
+ root.querySelectorAll("img").forEach((img,i)=>{
+  const src=img.getAttribute("src")||"";
+  const match=src.match(/^data:image\/(png|jpeg|jpg|gif|webp);base64,([\s\S]+)$/i);
+  if(match){
+   const ext=match[1].toLowerCase()==="jpeg"?"jpg":match[1].toLowerCase(),mime=ext==="jpg"?"image/jpeg":"image/"+ext;
+   const raw=atob(match[2]),bytes=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
+   const name="image-"+(i+1)+"."+ext;img.setAttribute("src","images/"+name);
+   imageFiles.push({name:"OEBPS/images/"+name,data:bytes});
+   imageItems.push('<item id="img'+(i+1)+'" href="images/'+name+'" media-type="'+mime+'"/>');
+  }else if(src&&!/^https?:\/\//i.test(src)){img.remove()}
+ });
+ const headings=[...root.querySelectorAll("h1,h2,h3")];
+ headings.forEach((h,i)=>{if(!h.id)h.id="chapter-"+(i+1)});
+ const navLinks=headings.map(h=>'<li><a href="content.xhtml#'+xmlEscape(h.id)+'">'+xmlEscape(h.textContent.trim())+'</a></li>').join("");
+ const body=root.innerHTML||"<p></p>";
+ const xhtml='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt" xml:lang="pt"><head><title>'+xmlEscape(m.title)+'</title><link rel="stylesheet" type="text/css" href="styles.css"/></head><body><header epub:type="titlepage"><h1>'+xmlEscape(m.title)+'</h1>'+(m.subtitle?'<p>'+xmlEscape(m.subtitle)+'</p>':'')+'<p>'+xmlEscape(m.author)+'</p></header><main>'+body+'</main></body></html>';
+ const nav='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt" xml:lang="pt"><head><title>Índice</title></head><body><nav epub:type="toc" id="toc"><h1>Índice</h1><ol>'+(navLinks||'<li><a href="content.xhtml">Início</a></li>')+'</ol></nav><nav epub:type="landmarks" hidden="hidden"><ol><li><a epub:type="bodymatter" href="content.xhtml">Início do livro</a></li></ol></nav></body></html>';
+ const modified=new Date().toISOString().replace(/\.\d{3}Z$/,"Z");
+ const opf='<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="pt"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">'+uid+'</dc:identifier><dc:title>'+xmlEscape(m.title)+'</dc:title><dc:language>pt</dc:language><dc:creator>'+xmlEscape(m.author)+'</dc:creator><meta property="dcterms:modified">'+modified+'</meta>'+(m.publisher?'<dc:publisher>'+xmlEscape(m.publisher)+'</dc:publisher>':'')+(m.year?'<dc:date>'+xmlEscape(m.year)+'</dc:date>':'')+'</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="styles.css" media-type="text/css"/>'+imageItems.join("")+'</manifest><spine><itemref idref="content"/></spine></package>';
+ const cssText="body{font-family:serif;line-height:1.65;margin:5%;}h1,h2,h3{break-after:avoid;page-break-after:avoid;}h1{font-size:1.7em;margin-top:2em;}h2{font-size:1.35em;margin-top:1.6em;}p{orphans:2;widows:2;text-align:justify;}blockquote{margin:1em 5%;font-style:italic;}img{max-width:100%;height:auto;}.page-break{break-before:page;page-break-before:always;}";
+ const files=[{name:"mimetype",data:"application/epub+zip"},{name:"META-INF/container.xml",data:'<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'},{name:"OEBPS/content.opf",data:opf},{name:"OEBPS/content.xhtml",data:xhtml},{name:"OEBPS/nav.xhtml",data:nav},{name:"OEBPS/styles.css",data:cssText},...imageFiles];
+ download(zipStore(files),safeName(m.title)+".epub");
+ $("#importMessage").textContent="EPUB 3 criado com índice de navegação. Confirma o ficheiro no Kindle Previewer ou no pré-visualizador do KDP antes de publicar.";
+}
+function wordRun(node){
+ if(node.nodeType===Node.TEXT_NODE)return node.nodeValue?'<w:r><w:t xml:space="preserve">'+xmlEscape(node.nodeValue)+'</w:t></w:r>':"";
+ if(node.nodeType!==Node.ELEMENT_NODE)return "";
+ if(node.tagName==="BR")return "<w:r><w:br/></w:r>";
+ if(node.tagName==="IMG")return "";
+ const inner=[...node.childNodes].map(wordRun).join("");
+ const tags=[];
+ if(["STRONG","B"].includes(node.tagName))tags.push("<w:b/>");
+ if(["EM","I"].includes(node.tagName))tags.push("<w:i/>");
+ if(node.tagName==="U")tags.push('<w:u w:val="single"/>');
+ if(node.tagName==="SUP")tags.push("<w:vertAlign w:val=\"superscript\"/>");
+ if(node.tagName==="SUB")tags.push("<w:vertAlign w:val=\"subscript\"/>");
+ return tags.length?inner.replace(/<w:r>/g,"<w:r><w:rPr>"+tags.join("")+"</w:rPr>"):inner;
 }
 function exportDocx(){
- const m=bookMeta(),root=cleanBookClone();
- const paras=[...root.children].map(el=>{const tag=el.tagName.toLowerCase(),style=tag==="h1"?"Heading1":tag==="h2"?"Heading2":tag==="h3"?"Heading3":"Normal",txt=xmlEscape(el.textContent||"");return '<w:p><w:pPr><w:pStyle w:val="'+style+'"/></w:pPr><w:r><w:t xml:space="preserve">'+txt+'</w:t></w:r></w:p>'}).join("");
- const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>'+xmlEscape(m.title)+'</w:t></w:r></w:p><w:p><w:r><w:t>'+xmlEscape(m.author)+'</w:t></w:r></w:p>'+paras+'<w:sectPr><w:pgSz w:w="8391" w:h="11906"/><w:pgMar w:top="1134" w:right="1021" w:bottom="1134" w:left="1021"/></w:sectPr></w:body></w:document>';
- const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:sz w:val="22"/></w:rPr><w:pPr><w:spacing w:after="180" w:line="360" w:lineRule="auto"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="32"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style></w:styles>';
+ const m=bookMeta(),root=cleanBookClone(),marginMap={narrow:850,normal:1134,wide:1417},margin=marginMap[$("#pageMargins").value]||1134;
+ const size=$("#pageFormat").value==="a4"?{w:11906,h:16838}:{w:8391,h:11906};
+ const para=(el)=>{
+  const tag=el.tagName.toLowerCase(),style=tag==="h1"?"Heading1":tag==="h2"?"Heading2":tag==="h3"?"Heading3":tag==="blockquote"?"Quote":"Normal";
+  let content=[...el.childNodes].map(wordRun).join("");
+  if(tag==="li")content='<w:r><w:t>• </w:t></w:r>'+content;
+  if(!content&&tag!=="img")return "";
+  const before=el.classList.contains("page-break")||el.classList.contains("chapter-title")&&tag==="h1"?"<w:pageBreakBefore/>":"";
+  const align=tag==="blockquote"?"<w:jc w:val=\"left\"/>":'<w:jc w:val="'+($("#textAlignment").value==="left"?"left":$("#textAlignment").value==="center"?"center":"both")+'"/>';
+  return '<w:p><w:pPr><w:pStyle w:val="'+style+'"/>'+before+align+'</w:pPr>'+content+'</w:p>';
+ };
+ const blocks=[...root.children].map(el=>{
+  if(el.tagName==="TABLE"){
+   const rows=[...el.querySelectorAll("tr")].map(tr=>'<w:tr>'+[...tr.children].map(cell=>'<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr><w:p>'+[...cell.childNodes].map(wordRun).join("")+'</w:p></w:tc>').join("")+'</w:tr>').join("");
+   return '<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders><w:top w:val="single" w:sz="4"/><w:left w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:right w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/><w:insideV w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>'+rows+'</w:tbl>';
+  }
+  if(["UL","OL"].includes(el.tagName))return [...el.children].map(para).join("");
+  return para(el);
+ }).join("");
+ const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>'+xmlEscape(m.title)+'</w:t></w:r></w:p><w:p><w:r><w:t>'+xmlEscape(m.author)+'</w:t></w:r></w:p>'+blocks+'<w:sectPr><w:pgSz w:w="'+size.w+'" w:h="'+size.h+'"/><w:pgMar w:top="'+margin+'" w:right="'+margin+'" w:bottom="'+margin+'" w:left="'+margin+'"/></w:sectPr></w:body></w:document>';
+ const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:sz w:val="22"/></w:rPr><w:pPr><w:spacing w:after="180" w:line="360" w:lineRule="auto"/></w:pPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:pageBreakBefore/></w:pPr><w:rPr><w:b/><w:sz w:val="32"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="26"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="23"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:rPr><w:i/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style></w:styles>';
  const files=[{name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},{name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},{name:"word/document.xml",data:doc},{name:"word/styles.xml",data:styles},{name:"word/_rels/document.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'}];
- download(zipStore(files),safeName(m.title)+".docx");$("#importMessage").textContent="Documento Word criado. Abre-o no Word ou LibreOffice e revê a paginação antes de publicar.";
+ download(zipStore(files),safeName(m.title)+".docx");
+ const hasImages=root.querySelector("img");
+ $("#importMessage").textContent="Documento Word criado com títulos, estilos, formatação de texto e tabelas. "+(hasImages?"As imagens ainda não são incorporadas ao DOCX; usa o EPUB para as preservar. ":"")+"Abre-o no Word ou LibreOffice e revê a paginação antes de publicar.";
 }
 $("#downloadEpubBtn").addEventListener("click",exportEpub);$("#downloadDocxBtn").addEventListener("click",exportDocx);
 function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}$("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split(".").pop().toLowerCase();if(ext==="txt"){const t=await f.text();$("#editor").innerHTML=t.split(/\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\n/g,"<br>")+"</p>").join("");$("#importMessage").textContent="Texto importado. Revê a formatação antes de guardar."}else{$("#importMessage").textContent=ext.toUpperCase()+" ainda não está ativo. Estamos a integrar leitores próprios para preservar melhor o conteúdo. O ficheiro original não foi alterado."}scheduleSave();e.target.value=""});$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
