@@ -7,7 +7,7 @@ style.textContent=String.raw`
 #coverStudio{width:min(97vw,1100px);max-width:1100px;max-height:95vh;overflow:auto;padding:18px}
 .cv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.cv-head h2{font:600 23px Georgia,serif;color:#173c35}
 .cv-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;margin-top:12px}
-.cv-preview{background:#e9eeea;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:340px;overflow:auto}
+.cv-preview{background:#e9eeea;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:340px;overflow:auto}.cv-preview canvas{cursor:crosshair}
 #cvCanvas{max-width:100%;max-height:65vh;width:auto;height:auto;box-shadow:0 6px 20px #172b2230}
 .cv-controls{display:grid;gap:9px;align-content:start}.cv-controls label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#59675f}
 .cv-controls input,.cv-controls select,.cv-controls textarea{width:100%;padding:9px;border:1px solid #dce4dd;border-radius:8px;background:white;color:#26332f}
@@ -33,7 +33,7 @@ dlg.innerHTML=`
   <label>Texto da contracapa<textarea id="cvBack" maxlength="900" placeholder="Apresentação do livro, resumo ou mensagem ao leitor."></textarea></label>
   <label>Imagem da frente (opcional)<input id="cvImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <label class="cv-check"><input id="cvImageHasText" type="checkbox" checked style="width:auto"> A imagem já contém título, subtítulo e autor</label>
-  <p class="cv-note">A imagem é aplicada apenas ao painel da frente, incluindo a sangria/dobra exterior. Ajusta o enquadramento sem invadir a lombada nem a contracapa.</p>
+  <p class="cv-note">Clica na contracapa (lado esquerdo) para editar o texto. Clica na frente (lado direito) para escolher/ajustar a imagem. A imagem fica limitada à frente e à sangria exterior — nunca à contracapa ou à lombada.</p>
   <label>Zoom da imagem <span id="cvZoomValue">100%</span><input id="cvImageZoom" type="range" min="100" max="250" step="1" value="100"></label>
   <label>Posição horizontal <span id="cvXValue">50%</span><input id="cvImageX" type="range" min="0" max="100" step="1" value="50"></label>
   <label>Posição vertical <span id="cvYValue">50%</span><input id="cvImageY" type="range" min="0" max="100" step="1" value="50"></label>
@@ -110,9 +110,10 @@ function drawCover(target,scale=1,withGuides=false){
  c.fillStyle=bg;c.fillRect(backX,frontY,backW,panelH);c.fillRect(frontX,frontY,frontW,panelH);
  // A imagem ocupa exclusivamente a frente e a respetiva zona exterior de sangria/dobra.
  if(image){
-  const ix=mode==="hardcover-cover"?frontX:frontX-bleed;
+  const ix=frontX;
   const iy=0;
-  const iw=mode==="hardcover-cover"?frontW+wrap:frontW+2*bleed;
+  // A imagem começa exatamente na frente: só avança para a sangria exterior direita.
+  const iw=mode==="hardcover-cover"?frontW+wrap:frontW+bleed;
   const ih=H;
   const fit=Math.max(iw/image.width,ih/image.height);
   const zoom=Number($("#cvImageZoom").value||100)/100;
@@ -120,7 +121,7 @@ function drawCover(target,scale=1,withGuides=false){
   const px=Number($("#cvImageX").value||50)/100,py=Number($("#cvImageY").value||50)/100;
   const dx=ix+(iw-dw)*px,dy=iy+(ih-dh)*py;
   c.save();c.beginPath();c.rect(ix,iy,iw,ih);c.clip();
-  c.drawImage(image,dx,dy,dw,dh);c.restore();
+  c.globalCompositeOperation="source-over";c.drawImage(image,dx,dy,dw,dh);c.restore();
  }
  const template=$("#cvTemplate").value;
  c.strokeStyle=ink;c.globalAlpha=.45;c.lineWidth=Math.max(1,unit*.012);
@@ -214,6 +215,17 @@ function open(kind){
 }
 document.addEventListener("click",e=>{const card=e.target.closest("[data-module]");if(!card||!["paperback-cover","hardcover-cover","universal-cover"].includes(card.dataset.module))return;e.preventDefault();e.stopImmediatePropagation();open(card.dataset.module)},true);
 $("#cvClose").addEventListener("click",()=>dlg.close());
+$("#cvCanvas").addEventListener("click",e=>{
+ if(mode==="universal-cover")return;
+ const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*canvas.width/rect.width;
+ const m=dimensions(),unit=96,bleed=m.bleed*unit,outer=mode==="hardcover-cover"?m.wrap*unit:bleed;
+ const backX=outer,backW=m.boardW*unit,hinge=m.hinge*unit,sp=m.spine*unit;
+ const spineX=backX+backW+(mode==="hardcover-cover"?hinge:0);
+ const frontX=spineX+sp+(mode==="hardcover-cover"?hinge:0),frontW=backW;
+ if(x>=backX&&x<backX+backW){$("#cvBack").focus();$("#cvBack").scrollIntoView({block:"nearest"});$("#cvNote").textContent="Contracapa selecionada: escreve ou altera o texto no campo Texto da contracapa."}
+ else if(x>=frontX&&x<=frontX+frontW+(mode==="hardcover-cover"?m.wrap*unit:bleed)){if(image){$("#cvImageZoom").focus();$("#cvNote").textContent="Frente selecionada: ajusta o zoom e a posição da imagem nos controlos."}else{$("#cvImage").click();$("#cvNote").textContent="Frente selecionada: escolhe a imagem da capa frontal."}}
+ else if(x>=spineX&&x<spineX+sp){$("#cvTitle").focus();$("#cvNote").textContent="Lombada selecionada: o título é usado na lombada quando a espessura permite."}
+});
 ["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvHardWidth","#cvHardHeight","#cvHardSpine","#cvSize","#cvAlign","#cvImageHasText","#cvImageZoom","#cvImageX","#cvImageY"].forEach(sel=>$(sel).addEventListener("input",()=>{if(sel==="#cvImageZoom")$("#cvZoomValue").textContent=$("#cvImageZoom").value+"%";if(sel==="#cvImageX")$("#cvXValue").textContent=$("#cvImageX").value+"%";if(sel==="#cvImageY")$("#cvYValue").textContent=$("#cvImageY").value+"%";refresh()}));
 $("#cvImageCenter").addEventListener("click",()=>{$("#cvImageZoom").value="100";$("#cvImageX").value="50";$("#cvImageY").value="50";$("#cvZoomValue").textContent="100%";$("#cvXValue").textContent="50%";$("#cvYValue").textContent="50%";refresh()});
 $("#cvTrim").addEventListener("change",refresh);$("#cvSize").addEventListener("change",refresh);
