@@ -288,3 +288,42 @@ $("#closePreview").addEventListener("click",()=>$("#previewDialog").close());
 $("#printPreviewMode").addEventListener("click",()=>{previewMode="print";refreshPreview(previewMode);$("#printPreviewMode").classList.add("active");$("#kindlePreviewMode").classList.remove("active")});
 $("#kindlePreviewMode").addEventListener("click",()=>{previewMode="kindle";refreshPreview(previewMode);$("#kindlePreviewMode").classList.add("active");$("#printPreviewMode").classList.remove("active")});
 $("#previewFontSize").addEventListener("input",()=>refreshPreview(previewMode));
+
+/* Gestor de capítulos: move cada capítulo completo, mantendo os seus blocos internos. */
+function getChapterGroups(){
+ const root=$("#editor"), children=[...root.children];
+ const starts=[];
+ children.forEach((el,index)=>{
+  if(el.matches("h1")&&!el.closest(".title-page,.toc-page,.preliminary-page")&&!el.classList.contains("page-break"))starts.push(index);
+ });
+ return starts.map((start,n)=>({start,end:n+1<starts.length?starts[n+1]:children.length,title:children[start].textContent.trim()||"Capítulo sem título",nodes:children.slice(start,n+1<starts.length?starts[n+1]:children.length)}));
+}
+function refreshChapterManager(){
+ const host=$("#chapterList");if(!host)return;
+ const groups=getChapterGroups();
+ if(!groups.length){host.innerHTML='<p class="empty">Adiciona títulos de capítulo (H1) para os organizar aqui.</p>';return}
+ host.innerHTML=groups.map((g,index)=>'<div class="chapter-row" data-chapter-index="'+index+'"><button class="chapter-name" type="button" data-jump-chapter="'+index+'"><span class="chapter-number">'+String(index+1).padStart(2,"0")+'</span><span>'+escapeHtml(g.title)+'</span></button><div class="chapter-controls"><button type="button" data-move-chapter="'+index+'" data-direction="-1" '+(index===0?'disabled':'')+' aria-label="Mover capítulo para cima">↑</button><button type="button" data-move-chapter="'+index+'" data-direction="1" '+(index===groups.length-1?'disabled':'')+' aria-label="Mover capítulo para baixo">↓</button></div></div>').join("");
+ host.querySelectorAll("[data-jump-chapter]").forEach(btn=>btn.addEventListener("click",()=>{
+  const g=getChapterGroups()[Number(btn.dataset.jumpChapter)];if(!g)return;
+  const first=g.nodes[0];first.scrollIntoView({behavior:"smooth",block:"center"});
+  const range=document.createRange();range.selectNodeContents(first);range.collapse(true);
+  const sel=window.getSelection();$("#editor").focus({preventScroll:true});sel.removeAllRanges();sel.addRange(range);savedEditorRange=range.cloneRange();
+ }));
+ host.querySelectorAll("[data-move-chapter]").forEach(btn=>btn.addEventListener("click",()=>{
+  const index=Number(btn.dataset.moveChapter),direction=Number(btn.dataset.direction);
+  const current=getChapterGroups(),target=index+direction;if(target<0||target>=current.length)return;
+  const moving=current[index],other=current[target],fragment=document.createDocumentFragment();
+  moving.nodes.forEach(node=>fragment.appendChild(node));
+  if(direction<0)$("#editor").insertBefore(fragment,other.nodes[0]);
+  else {
+   const after=other.nodes[other.nodes.length-1].nextSibling;
+   $("#editor").insertBefore(fragment,after);
+  }
+  scheduleSave();queueHistory();refreshSectionJump();refreshChapterManager();
+  $("#importMessage").textContent="Capítulo movido. O conteúdo foi mantido; confirma a ordem na pré-visualização.";
+ }));
+}
+$("#refreshChaptersBtn").addEventListener("click",refreshChapterManager);
+const chapterObserver=new MutationObserver(()=>refreshChapterManager());
+chapterObserver.observe($("#editor"),{childList:true,subtree:false});
+refreshChapterManager();
