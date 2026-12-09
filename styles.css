@@ -66,3 +66,34 @@
 .page-editor .epigraph-page blockquote{max-width:28em;border:0;background:transparent;font:italic 1.2em/1.6 Georgia,serif}
 .page-editor .epigraph-source{font:.85em Arial,sans-serif;color:#69756e}
 @media print{.page-editor .preliminary-page{min-height:235mm;break-after:page;page-break-after:always}.page-editor .copyright-page{min-height:235mm}}
+
+
+/* Modelos de interior: três sistemas editoriais */
+.page-editor.design-classic{font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.85;color:#302c27}
+.page-editor.design-classic h1{font-family:Georgia,serif;font-size:2.05em;line-height:1.18;text-align:center;color:#493b2d;margin:1.7em 0 .8em}
+.page-editor.design-classic h2{font-family:Georgia,serif;font-size:1.4em;color:#695338;margin:1.5em 0 .55em}
+.page-editor.design-classic h3{font:italic 1.12em Georgia,serif;color:#6d6255}
+.page-editor.design-modern{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.8;color:#26313a}
+.page-editor.design-modern h1{font:700 2em/1.12 Arial,sans-serif;letter-spacing:-.04em;color:#174c49;margin:1.35em 0 .65em}
+.page-editor.design-modern h2{font:700 1.35em Arial,sans-serif;color:#24736b;margin:1.3em 0 .5em}
+.page-editor.design-modern h3{font:600 1.08em Arial,sans-serif;color:#50625e}
+.page-editor.design-workbook{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.75;color:#303b35}
+.page-editor.design-workbook h1{font:700 1.9em/1.2 Arial,sans-serif;color:#205744;border-bottom:3px solid #c69b52;padding-bottom:.35em;margin:1.4em 0 .7em}
+.page-editor.design-workbook h2{font:700 1.3em Arial,sans-serif;color:#34765e;margin:1.25em 0 .5em}
+.page-editor.design-workbook h3{font:700 1.05em Arial,sans-serif;color:#526c5e}
+.page-editor blockquote,.page-editor .styled-quote{border-left:4px solid var(--book-accent,#34765e);margin:1.5em 0;padding:.7em 1.1em;background:#f5f7f3;color:#53615a;font-style:italic}
+.page-editor .workbook-box{border:1px solid #cbd9ce;background:#f7faf7;border-radius:10px;padding:16px;margin:1.2em 0}
+#textStyle{border:1px solid #d7dfd9;background:#fff;border-radius:7px;padding:7px;color:var(--green);max-width:180px}
+.preview-dialog{width:min(96vw,900px);max-width:900px;max-height:90vh;overflow:auto}
+.preview-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+.preview-controls button{border:1px solid var(--line);background:#f5f8f5;color:var(--green);border-radius:8px;padding:9px 12px}
+.preview-controls button.active{background:var(--green);color:#fff}
+.preview-controls label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;margin-left:auto}
+.book-preview{background:#e8ece8;border-radius:12px;padding:22px;min-height:380px;overflow:auto}
+.book-preview .preview-content{background:white;color:#26332f;max-width:760px;margin:auto;padding:48px 54px;box-shadow:0 3px 16px #243b3015;font-family:Georgia,serif;line-height:1.8;column-count:2;column-gap:52px;column-rule:1px solid #e6e9e5}
+.book-preview .preview-content h1,.book-preview .preview-content h2,.book-preview .preview-content h3{break-after:avoid}
+.book-preview .preview-content .title-page,.book-preview .preview-content .toc-page,.book-preview .preview-content .preliminary-page{break-after:column;break-before:column;min-height:360px}
+.book-preview.kindle-preview{background:#f1eee6}
+.book-preview.kindle-preview .preview-content{column-count:1;max-width:620px;padding:34px 28px;box-shadow:none;font-family:Georgia,serif;line-height:1.75}
+.book-preview.kindle-preview .preview-content .title-page,.book-preview.kindle-preview .preview-content .toc-page,.book-preview.kindle-preview .preview-content .preliminary-page{min-height:300px}
+@media(max-width:650px){.book-preview{padding:10px}.book-preview .preview-content{column-count:1;padding:28px 22px}.preview-controls label{margin-left:0;width:100%}.preview-controls input{flex:1}}
