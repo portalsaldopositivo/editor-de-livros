@@ -123,7 +123,121 @@ function exportDocx(){
  $("#importMessage").textContent="Documento Word criado com títulos, estilos, formatação de texto e tabelas. "+(hasImages?"As imagens ainda não são incorporadas ao DOCX; usa o EPUB para as preservar. ":"")+"Abre-o no Word ou LibreOffice e revê a paginação antes de publicar.";
 }
 $("#downloadEpubBtn").addEventListener("click",exportEpub);$("#downloadDocxBtn").addEventListener("click",exportDocx);
-function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}$("#importFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const ext=f.name.split(".").pop().toLowerCase();if(ext==="txt"){const t=await f.text();$("#editor").innerHTML=t.split(/\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\n/g,"<br>")+"</p>").join("");$("#importMessage").textContent="Texto importado. Revê a formatação antes de guardar."}else{$("#importMessage").textContent=ext.toUpperCase()+" ainda não está ativo. Estamos a integrar leitores próprios para preservar melhor o conteúdo. O ficheiro original não foi alterado."}scheduleSave();e.target.value=""});$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
+function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function readZipFile(file){
+ const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let eocd=-1;for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65558);p--){if(view.getUint32(p,true)===0x06054b50){eocd=p;break}}
+ if(eocd<0)throw new Error("O ficheiro não parece ser um ZIP válido.");
+ const count=view.getUint16(eocd+10,true),centralOffset=view.getUint32(eocd+16,true),files=new Map();let pos=centralOffset;
+ for(let i=0;i<count;i++){
+  if(view.getUint32(pos,true)!==0x02014b50)throw new Error("Estrutura interna do ficheiro inválida.");
+  const method=view.getUint16(pos+10,true),compressed=view.getUint32(pos+20,true),nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true),localOffset=view.getUint32(pos+42,true);
+  const name=new TextDecoder().decode(bytes.slice(pos+46,pos+46+nameLen));files.set(name,{method,compressed,localOffset});pos+=46+nameLen+extraLen+commentLen;
+ }
+ async function get(path){
+  const entry=files.get(path);if(!entry)return null;
+  const p=entry.localOffset;if(view.getUint32(p,true)!==0x04034b50)throw new Error("Entrada ZIP inválida.");
+  const nameLen=view.getUint16(p+26,true),extraLen=view.getUint16(p+28,true),start=p+30+nameLen+extraLen,raw=bytes.slice(start,start+entry.compressed);
+  if(entry.method===0)return raw;
+  if(entry.method!==8)throw new Error("O ficheiro usa um método de compressão não suportado.");
+  if(typeof DecompressionStream==="undefined")throw new Error("Este navegador não suporta a descompressão necessária. Atualiza o Chrome e tenta novamente.");
+  const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+ }
+ return {files,get,text:async path=>{const b=await get(path);return b?new TextDecoder("utf-8").decode(b):null}};
+}
+function xmlDoc(source){const doc=new DOMParser().parseFromString(source,"application/xml");if(doc.querySelector("parsererror"))throw new Error("Não foi possível ler a estrutura XML do documento.");return doc}
+function safeImportedHtml(source){
+ const doc=new DOMParser().parseFromString(source,"text/html"),allowed=new Set(["P","H1","H2","H3","H4","STRONG","B","EM","I","U","S","SUP","SUB","UL","OL","LI","BLOCKQUOTE","TABLE","THEAD","TBODY","TFOOT","TR","TD","TH","IMG","HR","BR","DIV","SECTION","FIGURE","FIGCAPTION"]);
+ function clean(node){
+  if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.nodeValue||"");
+  if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
+  if(["SCRIPT","STYLE","IFRAME","OBJECT","EMBED","FORM","INPUT","VIDEO","AUDIO"].includes(node.tagName))return document.createDocumentFragment();
+  const tag=allowed.has(node.tagName)?node.tagName.toLowerCase():"span",el=document.createElement(tag);
+  if(tag==="img"){const src=node.getAttribute("src")||"";if(src.startsWith("data:image/"))el.src=src;el.alt=node.getAttribute("alt")||"";return el}
+  if(["td","th"].includes(tag)){for(const attr of ["colspan","rowspan"])if(node.hasAttribute(attr))el.setAttribute(attr,node.getAttribute(attr))}
+  if(tag==="span"){for(const child of node.childNodes)el.append(clean(child));return el}
+  for(const child of node.childNodes)el.append(clean(child));
+  return el;
+ }
+ const fragment=document.createDocumentFragment();const body=doc.body||doc.documentElement;
+ for(const child of body.childNodes)fragment.append(clean(child));
+ return fragment;
+}
+async function importDocx(file){
+ const zip=await readZipFile(file),xml=await zip.text("word/document.xml");if(!xml)throw new Error("O Word não contém o documento principal esperado.");
+ const doc=xmlDoc(xml),stylesText=await zip.text("word/styles.xml"),styles={};
+ if(stylesText){const sd=xmlDoc(stylesText);sd.getElementsByTagNameNS("*","style").forEach(s=>{const id=s.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","styleId")||s.getAttribute("w:styleId"),name=s.getElementsByTagNameNS("*","name")[0]?.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val");if(id)styles[id]=(name||id).toLowerCase()})}
+ const ns="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+ function runNode(node){
+  const name=node.localName;
+  if(name==="t")return escapeHtml(node.textContent||"");
+  if(name==="tab")return "&#9;";
+  if(name==="br"||name==="cr")return "<br>";
+  if(name==="drawing"||name==="pict")return "";
+  return [...node.childNodes].map(runNode).join("");
+ }
+ function paragraph(p){
+  const pPr=p.getElementsByTagNameNS(ns,"pPr")[0],styleId=pPr?.getElementsByTagNameNS(ns,"pStyle")[0]?.getAttributeNS(ns,"val"),style=(styles[styleId]||styleId||"").toLowerCase(),outline=pPr?.getElementsByTagNameNS(ns,"outlineLvl")[0]?.getAttributeNS(ns,"val");
+  let tag=/heading\\s*1|title|título 1/.test(style)?"h1":/heading\\s*2|título 2/.test(style)?"h2":/heading\\s*3|título 3/.test(style)?"h3":outline==="0"?"h1":outline==="1"?"h2":outline==="2"?"h3":"p";
+  const content=[...p.childNodes].filter(n=>n.localName!=="pPr").map(n=>{
+   if(n.localName!=="r")return runNode(n);
+   const rPr=n.getElementsByTagNameNS(ns,"rPr")[0];let t= [...n.childNodes].filter(x=>x.localName!=="rPr").map(runNode).join("");
+   if(rPr?.getElementsByTagNameNS(ns,"b").length)t="<strong>"+t+"</strong>";
+   if(rPr?.getElementsByTagNameNS(ns,"i").length)t="<em>"+t+"</em>";
+   if(rPr?.getElementsByTagNameNS(ns,"u").length)t="<u>"+t+"</u>";
+   return t;
+  }).join("");
+  if(!content.trim())return "";
+  return "<"+tag+">"+content+"</"+tag+">";
+ }
+ const body=doc.getElementsByTagNameNS(ns,"body")[0];if(!body)throw new Error("O documento Word está vazio ou tem uma estrutura não reconhecida.");
+ const blocks=[...body.children].map(el=>{
+  if(el.localName==="p")return paragraph(el);
+  if(el.localName==="tbl"){const rows=[...el.getElementsByTagNameNS(ns,"tr")].map(tr=>"<tr>"+[...tr.children].filter(c=>c.localName==="tc").map(tc=>"<td>"+[...tc.getElementsByTagNameNS(ns,"p")].map(paragraph).join("")+"</td>").join("")+"</tr>").join("");return rows?'<table><tbody>'+rows+'</tbody></table>':""}
+  return "";
+ }).join("");
+ if(!blocks.trim())throw new Error("Não encontrei texto importável neste documento Word.");
+ $("#editor").innerHTML=blocks;
+ return {images:false};
+}
+async function importEpub(file){
+ const zip=await readZipFile(file),container=await zip.text("META-INF/container.xml");if(!container)throw new Error("Este EPUB não contém o ficheiro de navegação interno.");
+ const cdoc=xmlDoc(container),rootfile=cdoc.getElementsByTagNameNS("*","rootfile")[0],opfPath=rootfile?.getAttribute("full-path");if(!opfPath)throw new Error("Não foi possível localizar o pacote EPUB.");
+ const opfText=await zip.text(opfPath);if(!opfText)throw new Error("O pacote EPUB está incompleto.");
+ const opf=xmlDoc(opfText),base=opfPath.includes("/")?opfPath.slice(0,opfPath.lastIndexOf("/")+1):"",manifest=new Map();
+ opf.getElementsByTagNameNS("*","item").forEach(item=>manifest.set(item.getAttribute("id"),{href:item.getAttribute("href"),type:item.getAttribute("media-type"),props:item.getAttribute("properties")||""}));
+ const title=opf.getElementsByTagNameNS("http://purl.org/dc/elements/1.1/","title")[0]?.textContent?.trim();
+ const spine=opf.getElementsByTagNameNS("*","itemref"),parts=[];
+ const resolve=(path,rel)=>{const stack=path.split("/");for(const bit of rel.split("/")){if(bit===".." )stack.pop();else if(bit!=="."&&bit)stack.push(bit)}return stack.join("/")};
+ for(const ref of spine){const item=manifest.get(ref.getAttribute("idref"));if(!item||!item.type?.includes("html"))continue;const path=resolve(base,item.href.split("#")[0]),source=await zip.text(path);if(!source)continue;
+  const x=xmlDoc(source),body=x.getElementsByTagNameNS("http://www.w3.org/1999/xhtml","body")[0]||x.documentElement;
+  const htmlSource=new XMLSerializer().serializeToString(body);
+  const temp=new DOMParser().parseFromString(htmlSource,"text/html");
+  for(const img of temp.querySelectorAll("img")){const src=img.getAttribute("src");if(!src||/^(https?:|data:)/i.test(src))continue;const imagePath=resolve(path.includes("/")?path.slice(0,path.lastIndexOf("/")+1):"",src.split("#")[0]),data=await zip.get(imagePath);if(data){const ext=imagePath.split(".").pop().toLowerCase(),mime=ext==="jpg"||ext==="jpeg"?"image/jpeg":ext==="png"?"image/png":ext==="gif"?"image/gif":ext==="webp"?"image/webp":"application/octet-stream";let binary="";for(let i=0;i<data.length;i+=0x8000)binary+=String.fromCharCode(...data.subarray(i,i+0x8000));img.src="data:"+mime+";base64,"+btoa(binary)}}
+  parts.push(safeImportedHtml(temp.body.innerHTML));
+ }
+ if(!parts.length)throw new Error("Não encontrei capítulos ou texto importável neste EPUB.");
+ const merged=document.createElement("div");parts.forEach((part,i)=>{if(i)merged.append(document.createElement("hr"));merged.append(part)});
+ $("#editor").replaceChildren(merged);
+ if(title&&!$("#bookTitle").value.trim())$("#bookTitle").value=title;
+ return {images:!!$("#editor img").length};
+}
+$("#importFile").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;const ext=file.name.split(".").pop().toLowerCase();
+ if(!["txt","docx","epub"].includes(ext)){ $("#importMessage").textContent="Formato não suportado. Escolhe um ficheiro Word (.docx), EPUB (.epub) ou TXT (.txt).";e.target.value="";return}
+ if($("#editor").textContent.trim()&&!confirm("A importação vai substituir o conteúdo atualmente aberto. O projeto guardado continuará disponível. Queres continuar?")){e.target.value="";return}
+ const button=$(".file-button");button.classList.add("loading");$("#importMessage").textContent="A importar "+file.name+"…";
+ try{
+  let result={images:false};
+  if(ext==="txt"){const t=await file.text();$("#editor").innerHTML=t.split(/\\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\\n/g,"<br>")+"</p>").join("");}
+  else if(ext==="docx")result=await importDocx(file);
+  else result=await importEpub(file);
+  resetHistory();refreshSectionJump();if(typeof refreshChapterManager==="function")refreshChapterManager();scheduleSave();queueHistory();
+  $("#importMessage").textContent=ext.toUpperCase()+" importado com sucesso. Revê títulos, imagens e paginação antes de exportar."+(ext==="docx"?" As imagens incorporadas no Word ainda não são importadas nesta versão.":"");
+ }catch(err){console.error(err);$("#importMessage").textContent="Não foi possível importar este ficheiro: "+(err?.message||"formato inválido")+". O conteúdo anterior foi mantido quando possível."}
+ finally{button.classList.remove("loading");e.target.value=""}
+});$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
  if(b.dataset.module==="manuscript"){newProject();return}
  const isKindle=b.dataset.module==="ebook-cover";
  $("#moduleDialogTitle").textContent=isKindle?"Capa Kindle":"Capa impressa";
