@@ -198,3 +198,19 @@
 #moduleDialog{width:min(92vw,440px)}
 #moduleDialog .primary{margin-top:12px}
 @media(max-width:650px){#sectionJump{flex:1;max-width:none;min-width:100%;font-size:13px}}
+
+/* Painel para organizar a ordem dos capítulos */
+.chapter-manager{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin:0 0 14px}
+.chapter-manager-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chapter-manager-head strong{font:600 17px Georgia,serif;color:var(--green)}
+.chapter-manager-head .muted{font-size:11px;margin:5px 0 0}
+.chapter-list{display:grid;gap:7px;margin-top:13px}
+.chapter-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #e4eae5;border-radius:10px;padding:7px 8px;background:#fbfcfb}
+.chapter-name{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-align:left;background:transparent;color:var(--ink);padding:5px}
+.chapter-name span:last-child{overflow-wrap:anywhere;font-size:13px}
+.chapter-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:8px;background:#edf3ee;color:var(--green);font:700 11px Arial,sans-serif}
+.chapter-controls{display:flex;gap:5px}
+.chapter-controls button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--green);font-size:17px}
+.chapter-controls button:disabled{opacity:.3}
+@media(max-width:650px){.chapter-manager{padding:13px}.chapter-manager-head{align-items:flex-start}.chapter-manager-head .ghost{font-size:11px;white-space:nowrap}}
+@media print{.chapter-manager{display:none!important}}
