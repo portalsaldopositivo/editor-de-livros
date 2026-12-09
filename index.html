@@ -50,6 +50,9 @@
       <div class="editor-meta">
         <label>Título do livro<input id="bookTitle" type="text" placeholder="Título do teu livro"></label>
         <label>Nome do autor<input id="authorName" type="text" placeholder="Nome do autor"></label>
+        <label>Subtítulo (opcional)<input id="bookSubtitle" type="text" placeholder="Subtítulo do livro"></label>
+        <label>Editora (opcional)<input id="publisherName" type="text" placeholder="Nome da editora"></label>
+        <label>Ano (opcional)<input id="publicationYear" type="text" inputmode="numeric" placeholder="2026"></label>
       </div>
       <div class="paper-wrap">
         <div class="paper-toolbar">
@@ -59,6 +62,8 @@
           <button data-command="formatBlock" data-value="h2" aria-label="Subtítulo">H2</button>
           <button data-command="formatBlock" data-value="p" aria-label="Parágrafo">¶</button>
           <button id="templateBtn" aria-label="Inserir estrutura">＋ Estrutura</button>
+          <button id="frontPageBtn" type="button">▤ Folha de rosto</button>
+          <button id="tocBtn" type="button">☷ Gerar índice</button>
           <button id="pageBreakBtn" aria-label="Inserir quebra de página">↵ Quebra de página</button>
           <button id="organizeBtn" aria-label="Organizar manuscrito">✦ Organizar texto</button>
         </div>
