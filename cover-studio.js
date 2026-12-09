@@ -63,7 +63,7 @@ function dimensions(){
  const list=mode==="hardcover-cover"?trimHardcover:trimPaperback;
  const t=list[Number($("#cvTrim").value)]||list[0],pages=Math.max(1,Number($("#cvPages").value)||1);
  let factor=0.002252;
- if($("#cvInterior").value==="premium")factor=0.002347;
+ if($("#cvInterior").value==="premium")factor=0.002347;\n if($("#cvInterior").value==="standard")factor=0.002252;
  if($("#cvPaper").value==="cream")factor=0.0025;
  const spine=pages*factor;
  if(mode==="paperback-cover"){
@@ -73,12 +73,12 @@ function dimensions(){
  const boardW=t[1]+5/25.4,boardH=t[2]+6/25.4,wrap=15/25.4,hardSpine=spine+4.8/25.4;
  return {w:2*boardW+hardSpine+2*wrap,h:boardH+2*wrap,spine:hardSpine,pages,trimW:t[1],trimH:t[2],boardW,boardH,bleed:0,wrap,hinge:10/25.4};
 }
-function drawText(text,x,y,maxWidth,font,color,align="center",lineHeight=1.2,maxLines=8){
- ctx.fillStyle=color;ctx.font=font;ctx.textAlign=align;ctx.textBaseline="top";
+function drawText(c,text,x,y,maxWidth,font,color,align="center",lineHeight=1.2,maxLines=8){
+ c.fillStyle=color;c.font=font;c.textAlign=align;c.textBaseline="top";
  const words=String(text||"").split(/\s+/),lines=[];let line="";
- words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});
+ words.forEach(word=>{const test=line?line+" "+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});
  if(line)lines.push(line);
- lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,x,y+i*parseFloat(font.match(/[\d.]+px/)?.[0]||"20")*lineHeight,maxWidth));
+ lines.slice(0,maxLines).forEach((v,i)=>c.fillText(v,x,y+i*parseFloat(font.match(/[\d.]+px/)?.[0]||"20")*lineHeight,maxWidth));
 }
 function drawCover(target,scale=1,withGuides=false){
  const m=dimensions(),ratio=scale*96;
@@ -105,12 +105,12 @@ function drawCover(target,scale=1,withGuides=false){
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),back=$("#cvBack").value.trim();
  const frontCenter=frontX+frontW/2,backCenter=backX+backW/2,margin=frontW*.13;
  const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52)));
- drawText(title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px "+(template==="editorial"?"Georgia":"Arial"),ink,"center",1.16,5);
- if(sub)drawText(sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px Arial",ink,"center",1.35,4);
- if(author)drawText(author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px Arial",ink,"center",1.2,2);
+ drawText(c,title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px "+(template==="editorial"?"Georgia":"Arial"),ink,"center",1.16,5);
+ if(sub)drawText(c,sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px Arial",ink,"center",1.35,4);
+ if(author)drawText(c,author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px Arial",ink,"center",1.2,2);
  if(back){
   const bx=backCenter-backW*.37,by=frontY+panelH*.17;
-  drawText(back,bx,by,backW*.74,"400 "+Math.max(12,backW*.035)+"px Arial",ink,"left",1.5,22);
+  drawText(c,back,bx,by,backW*.74,"400 "+Math.max(12,backW*.035)+"px Arial",ink,"left",1.5,22);
  }
  if(m.pages>79&&sp>unit*.24){
   c.save();c.translate(spineX+sp/2,frontY+panelH/2);c.rotate(-Math.PI/2);
@@ -144,8 +144,8 @@ function refresh(){
  if(mode==="universal-cover"){drawUniversal();return}
  const out=drawCover(canvas,96/96,$("#cvGuides").checked);
  const m=out.dimensions;
- $("#cvMetrics").innerHTML="<strong>Dimensão calculada:</strong> "+m.w.toFixed(3)+" × "+m.h.toFixed(3)+" pol. ("+(m.w*25.4).toFixed(1)+" × "+(m.h*25.4).toFixed(1)+" mm)<br><strong>Lombada:</strong> "+m.spine.toFixed(3)+" pol. ("+(m.spine*25.4).toFixed(1)+" mm)<br><strong>Resolução de exportação:</strong> 300 DPI";
- $("#cvNote").textContent=mode==="paperback-cover"?"Capa comum: ficheiro completo com contracapa + lombada + frente e sangria de 0,125 pol. nas extremidades. O código de barras fica reservado para a KDP. Confirma sempre a medida final no Previewer da KDP.":"Capa dura: estrutura case laminate com abas de dobra, dobradiças e lombada. A largura da lombada é uma estimativa calculada; confirma a dimensão exata e descarrega o modelo oficial no calculador KDP antes de enviar.";
+ $("#cvMetrics").innerHTML=(mode==="paperback-cover"?"<strong>Dimensão calculada:</strong> ":"<strong>Prévia estimada — não usar para impressão:</strong> ")+m.w.toFixed(3)+" × "+m.h.toFixed(3)+" pol. ("+(m.w*25.4).toFixed(1)+" × "+(m.h*25.4).toFixed(1)+" mm)<br><strong>Lombada:</strong> "+m.spine.toFixed(3)+" pol. ("+(m.spine*25.4).toFixed(1)+" mm)<br><strong>Resolução de exportação:</strong> 300 DPI";
+ $("#cvNote").textContent=mode==="paperback-cover"?"Capa comum: ficheiro completo com contracapa + lombada + frente e sangria de 0,125 pol. nas extremidades. A fórmula da lombada segue as regras publicadas pela KDP. Confirma o tamanho final no Previewer antes de publicar.":"Capa dura: pré-visualização da estrutura case laminate, com abas de dobra e dobradiças. As dimensões são apenas uma estimativa visual; a KDP calcula medidas próprias. O PDF fica bloqueado até validares o modelo oficial.";
 }
 function drawUniversal(){
  const sizes={kindle:[1600,2560],ebook:[1200,1800],social:[1080,1350],square:[1600,1600]},d=sizes[$("#cvSize").value]||sizes.ebook;
@@ -154,7 +154,7 @@ function drawUniversal(){
  if(t==="editorial"){c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(35,35,w-70,h-70)}else{c.fillStyle=ink;c.globalAlpha=t==="modern"?.13:.18;c.fillRect(0,h*.14,w,h*.7);c.globalAlpha=1}
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),x=a==="left"?w*.13:w/2,y=a==="bottom"?h*.59:t==="editorial"?h*.34:h*.32,max=w*.76;
  const fs=Math.min(58,Math.max(29,Math.floor(w/(Math.max(10,title.length)*.55))));
- const words=title.split(/\\s+/);let line="",lines=[];words.forEach(word=>{const test=line?line+" "+word:word;if(c.measureText(test).width>max&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);
+ const words=title.split(/\s+/);let line="",lines=[];words.forEach(word=>{const test=line?line+" "+word:word;if(c.measureText(test).width>max&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);
  c.fillStyle=ink;c.textAlign=a==="left"?"left":"center";c.textBaseline="top";c.font="700 "+fs+"px "+(t==="editorial"?"Georgia":"Arial");
  let yy=y;lines.slice(0,5).forEach(v=>{c.fillText(v,x,yy,max);yy+=fs*1.16});
  if(sub){c.font="400 "+Math.max(18,fs*.38)+"px Arial";c.fillText(sub,x,yy+20,max)}
@@ -173,7 +173,7 @@ function open(kind){
  $("#cvPrintFields").classList.toggle("cv-hidden",!print);$("#cvUniversalFields").classList.toggle("cv-hidden",print);
  $("#cvHeading").textContent=kind==="paperback-cover"?"Capa comum KDP":kind==="hardcover-cover"?"Capa dura KDP":"Criador Universal";
  $("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvBack").value="";
- if(print){fillTrims();$("#cvInterior").value="bw";$("#cvPaper").value="white";$("#cvPages").value="120";$("#cvDirection").value="ltr";$("#cvGuides").checked=true}
+ if(print){fillTrims();$("#cvInterior").value="bw";$("#cvPaper").value="white";$("#cvPages").value="120";$("#cvPages").min=kind==="hardcover-cover"?"76":"24";$("#cvPages").max=kind==="hardcover-cover"?"550":"830";$("#cvDirection").value="ltr";$("#cvGuides").checked=true}
  else $("#cvSize").value="ebook";
  refresh();dlg.showModal();
 }
@@ -182,7 +182,7 @@ $("#cvClose").addEventListener("click",()=>dlg.close());
 ["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvSize","#cvAlign"].forEach(s=>$(s).addEventListener("input",refresh));
 $("#cvTrim").addEventListener("change",refresh);$("#cvSize").addEventListener("change",refresh);
 $("#cvImage").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>12*1024*1024){alert("Escolhe uma imagem inferior a 12 MB.");return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{image=im;refresh()};im.src=r.result};r.readAsDataURL(f)});
-function slug(){return ($("#cvTitle").value||"capa").trim().replace(/[^\\p{L}\\p{N}-]+/gu,"-")||"capa"}
+function slug(){return ($("#cvTitle").value||"capa").trim().replace(/[^\p{L}\p{N}-]+/gu,"-")||"capa"}
 function exportCanvas(){
  if(mode==="universal-cover"){
   const d={kindle:[1600,2560],ebook:[1200,1800],social:[1080,1350],square:[1600,1600]}[$("#cvSize").value]||[1200,1800];
