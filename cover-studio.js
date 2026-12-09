@@ -79,9 +79,10 @@ function dimensions(){
  const wrap=15/25.4,manualW=Number($("#cvHardWidth").value),manualH=Number($("#cvHardHeight").value),manualSpine=Number($("#cvHardSpine").value);
  const exact=manualW>0&&manualH>0&&manualSpine>0;
  const hardSpine=exact?manualSpine:spine+4.8/25.4;
- const boardW=exact?(manualW-2*wrap-hardSpine)/2:t[1]+5/25.4;
+ const hinge=10/25.4;
+ const boardW=exact?(manualW-2*wrap-hardSpine-2*hinge)/2:t[1]+5/25.4;
  const boardH=exact?manualH-2*wrap:t[2]+6/25.4;
- return {w:exact?manualW:2*boardW+hardSpine+2*wrap,h:exact?manualH:boardH+2*wrap,spine:hardSpine,pages,trimW:t[1],trimH:t[2],boardW,boardH,bleed:0,wrap,hinge:10/25.4,exact};
+ return {w:exact?manualW:2*boardW+hardSpine+2*hinge+2*wrap,h:exact?manualH:boardH+2*wrap,spine:hardSpine,pages,trimW:t[1],trimH:t[2],boardW,boardH,bleed:0,wrap,hinge,exact};
 }
 function drawText(c,text,x,y,maxWidth,font,color,align="center",lineHeight=1.2,maxLines=8){
  c.fillStyle=color;c.font=font;c.textAlign=align;c.textBaseline="top";
@@ -99,7 +100,7 @@ function drawCover(target,scale=1,withGuides=false){
  c.fillStyle=bg;c.fillRect(0,0,W,H);
  const unit=ratio,wrap=m.wrap*unit,bleed=m.bleed*unit,backW=m.boardW*unit,frontW=backW,sp=m.spine*unit,boardH=m.boardH*unit;
  const panelH=boardH,outer=mode==="hardcover-cover"?wrap:bleed;
- const backX=outer,spineX=backX+backW,frontX=spineX+sp,frontY=outer;
+ const backX=outer,hinge=m.hinge*unit,spineX=backX+backW+(mode==="hardcover-cover"?hinge:0),frontX=spineX+sp+(mode==="hardcover-cover"?hinge:0),frontY=outer;
  const frontPanel=mode==="hardcover-cover"?{x:frontX,y:frontY,w:frontW,h:panelH}:{x:frontX,y:frontY,w:frontW,h:panelH};
  c.save();c.globalAlpha=.24;
  if(image){const iw=image.width,ih=image.height,s=Math.max(W/iw,H/ih);c.drawImage(image,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s)}
@@ -152,6 +153,8 @@ function drawCover(target,scale=1,withGuides=false){
 }
 function refresh(){
  const m=mode==="universal-cover"?null:dimensions();
+ if(mode!=="universal-cover"&&$("#cvInterior").value!=="bw")$("#cvPaper").value="white";
+ $("#cvPaper").disabled=mode!=="universal-cover"&&$("#cvInterior").value!=="bw";
  const hardReady=mode!=="hardcover-cover"||(m&&m.exact&&m.boardW>0&&m.boardH>0);
  $("#cvPdf").disabled=mode==="universal-cover"||!hardReady;
  $("#cvJpg").disabled=mode==="hardcover-cover"&&!hardReady;
