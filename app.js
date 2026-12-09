@@ -97,7 +97,7 @@ function setPrintPageSize(){
  const format=$("#pageFormat").value==="a4"?"A4":"A5";
  const title=($("#bookTitle").value||"").replace(/["\\\\]/g,"");
  const author=($("#authorName").value||"").replace(/["\\\\]/g,"");
- style.textContent="@page{size:"+format+";margin:20mm 18mm 20mm;@top-center{content:"+JSON.stringify(title+(author?" — "+author:""))+";font:8pt Arial,sans-serif;color:#777} @bottom-center{content:counter(page);font:9pt Arial,sans-serif;color:#777}} @page:first{@top-center{content:none}@bottom-center{content:none}}";
+ style.textContent="@page{size:"+format+";margin:20mm 18mm 20mm;@top-left{content:"+JSON.stringify(title)+";font:8pt Arial,sans-serif;color:#777} @top-right{content:"+JSON.stringify(author)+";font:8pt Arial,sans-serif;color:#777} @bottom-center{content:counter(page);font:9pt Arial,sans-serif;color:#777}} @page:first{@top-left{content:none}@top-right{content:none}@bottom-center{content:none}}";
 }
 
 
@@ -158,10 +158,13 @@ function refreshPreview(mode){
  const beginPage=(special=false)=>{
   page=document.createElement("article");page.className="preview-sheet"+(special?" no-running":"");
   const header=pageNumber%2===0?title:author;
-  page.dataset.header=header||title||"";
   page.dataset.page=String(pageNumber++);
-  content=document.createElement("div");content.className="preview-sheet-content";
-  page.appendChild(content);pages.appendChild(page);used=0;
+  const pageHeader=document.createElement("div");pageHeader.className="preview-running-header";
+  pageHeader.innerHTML="<span>"+escapeHtml(title)+"</span><span>"+escapeHtml(author)+"</span>";
+  const pageFooter=document.createElement("div");pageFooter.className="preview-running-footer";pageFooter.textContent=String(pageNumber-1);
+  content=document.createElement("div");content.className="preview-sheet-content "+clone.className;
+  content.style.fontSize=clone.style.fontSize;
+  page.append(pageHeader,content,pageFooter);pages.appendChild(page);used=0;
  };
  beginPage(true);
  for(const block of blocks){
