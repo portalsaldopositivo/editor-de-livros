@@ -99,7 +99,7 @@ function exportDocx(){
  const size=$("#pageFormat").value==="a4"?{w:11906,h:16838}:{w:8391,h:11906};
  const para=(el)=>{
   const tag=el.tagName.toLowerCase(),style=tag==="h1"?"Heading1":tag==="h2"?"Heading2":tag==="h3"?"Heading3":tag==="blockquote"?"Quote":"Normal";
-  let content=[...el.childNodes].map(wordRun).join("");
+  let content=[...el.childNodes].map(node=>wordRun(node)).join("");
   if(tag==="li")content='<w:r><w:t>• </w:t></w:r>'+content;
   if(!content&&tag!=="img")return "";
   const before=el.classList.contains("page-break")||el.classList.contains("chapter-title")&&tag==="h1"?"<w:pageBreakBefore/>":"";
@@ -126,7 +126,7 @@ function exportDocx(){
  const hasImages=root.querySelector("img");
  $("#importMessage").textContent="Documento Word criado com títulos, estilos, formatação de texto e tabelas. "+(hasImages?"As imagens ainda não são incorporadas ao DOCX; usa o EPUB para as preservar. ":"")+"Abre-o no Word ou LibreOffice e revê a paginação antes de publicar.";
 }
-$("#downloadEpubBtn").addEventListener("click",exportEpub);$("#downloadDocxBtn").addEventListener("click",exportDocx);
+$("#downloadEpubBtn").addEventListener("click",exportEpub);$("#downloadDocxBtn").addEventListener("click",()=>{try{persist();exportDocx()}catch(err){console.error(err);$("#importMessage").textContent="Não foi possível criar o Word: "+(err?.message||"erro inesperado")}});
 function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const ext=String(name).split(".").pop().toLowerCase(),mime=ext==="docx"?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":ext==="epub"?"application/epub+zip":ext==="pdf"?"application/pdf":blob.type||"application/octet-stream";const file=new Blob([blob],{type:mime}),url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 async function readZipFile(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
