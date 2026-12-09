@@ -54,7 +54,7 @@
         <label>Editora (opcional)<input id="publisherName" type="text" placeholder="Nome da editora"></label>
         <label>Ano (opcional)<input id="publicationYear" type="text" inputmode="numeric" placeholder="2026"></label>
       </div>
-      <div class="design-panel"><div><p class="eyebrow">DESIGN EDITORIAL</p><strong>Escolhe o estilo do teu livro</strong><p class="muted">Podes mudar o visual sem apagar nem alterar o texto.</p></div><label>Modelo visual<select id="designStyle"><option value="classic">Clássico editorial</option><option value="modern">Moderno minimalista</option><option value="workbook">Guia prático / workbook</option></select></label><label>Formato<select id="pageFormat"><option value="a5">A5 — Livro</option><option value="a4">A4 — Manual e workbook</option></select></label></div>\n      <section class="chapter-manager" aria-label="Organização dos capítulos">
+      <div class="design-panel"><div><p class="eyebrow">DESIGN EDITORIAL</p><strong>Escolhe o estilo do teu livro</strong><p class="muted">Podes mudar o visual sem apagar nem alterar o texto.</p></div><label>Modelo visual<select id="designStyle"><option value="classic">Clássico editorial</option><option value="modern">Moderno minimalista</option><option value="workbook">Guia prático / workbook</option></select></label><label>Formato<select id="pageFormat"><option value="a5">A5 — Livro</option><option value="a4">A4 — Manual e workbook</option></select></label><label>Tipo de letra<select id="fontFamily"><option value="auto">Automático — recomendado pelo modelo</option><option value="georgia">Georgia — clássico</option><option value="garamond">Garamond — editorial</option><option value="palatino">Palatino — elegante</option><option value="times">Times New Roman — tradicional</option><option value="arial">Arial — moderno</option><option value="verdana">Verdana — leitura simples</option></select></label></div>\n      <section class="chapter-manager" aria-label="Organização dos capítulos">
         <div class="chapter-manager-head"><div><p class="eyebrow">ESTRUTURA DO MANUSCRITO</p><strong>Organizar capítulos</strong><p class="muted">Move capítulos inteiros sem perder o texto que já escreveste.</p></div><button id="refreshChaptersBtn" class="ghost small" type="button">↻ Atualizar lista</button></div>
         <div id="chapterList" class="chapter-list"><p class="empty">Adiciona títulos de capítulo (H1) para os organizar aqui.</p></div>
       </section>
@@ -65,7 +65,7 @@
           <button data-command="bold" aria-label="Negrito"><b>B</b></button>
           <button data-command="italic" aria-label="Itálico"><i>I</i></button>
           <button data-command="formatBlock" data-value="h1" aria-label="Título principal">H1</button>
-          <button data-command="formatBlock" data-value="h2" aria-label="Subtítulo">H2</button>
+          <button data-command="formatBlock" data-value="h2" aria-label="Título de secção">H2</button><button data-command="formatBlock" data-value="h3" aria-label="Subtítulo de terceiro nível">H3</button>
           <button data-command="formatBlock" data-value="p" aria-label="Parágrafo">¶</button>
           <select id="textStyle" aria-label="Estilo do texto"><option value="p">Texto normal</option><option value="h1">Título do capítulo</option><option value="h2">Título de secção</option><option value="h3">Subtítulo</option><option value="quote">Citação</option><option value="box">Caixa prática</option></select><select id="sectionJump" aria-label="Ir para uma secção"><option value="">Ir para secção…</option></select>
           
@@ -77,7 +77,7 @@
           <button id="pageBreakBtn" aria-label="Inserir quebra de página">↵ Quebra de página</button>
           <button id="organizeBtn" aria-label="Organizar manuscrito">✦ Organizar texto</button>
         </div>
-        <div id="editor" class="page-editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-placeholder="Começa a escrever o teu livro aqui..."></div>
+        <p class="editor-writing-tip">Escreve normalmente. Para organizar o livro, coloca o cursor na linha do título e escolhe <strong>H1 — Capítulo</strong>, <strong>H2 — Secção</strong> ou <strong>H3 — Subtítulo</strong>. O modelo escolhe a letra automaticamente, mas podes alterá-la acima.</p><div id="editor" class="page-editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-placeholder="Começa a escrever o teu livro aqui..."></div>
       </div>
       <div class="editor-actions">
         <label class="file-button">Importar ficheiro<input id="importFile" type="file" accept=".docx,.pdf,.txt" hidden></label>
