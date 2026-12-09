@@ -31,7 +31,9 @@ dlg.innerHTML=`
   <label>Subtítulo<input id="cvSubtitle" maxlength="150" placeholder="Subtítulo"></label>
   <label>Autor / marca<input id="cvAuthor" maxlength="80" placeholder="Nome do autor"></label>
   <label>Texto da contracapa<textarea id="cvBack" maxlength="900" placeholder="Apresentação do livro, resumo ou mensagem ao leitor."></textarea></label>
-  <label>Imagem de fundo (opcional)<input id="cvImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label>Imagem da frente (opcional)<input id="cvImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <label class="cv-check"><input id="cvImageHasText" type="checkbox" checked style="width:auto"> A imagem já contém título, subtítulo e autor</label>
+  <p class="cv-note">A imagem carregada será aplicada somente à frente. Contracapa e lombada ficam independentes.</p>
   <div class="cv-pair"><label>Cor principal<input id="cvBg" type="color" value="#173c35"></label><label>Cor do texto<input id="cvInk" type="color" value="#ffffff"></label></div>
   <div id="cvPrintFields">
    <label>Formato / tamanho<select id="cvTrim"></select></label>
@@ -105,8 +107,15 @@ function drawCover(target,scale=1,withGuides=false){
  c.save();c.globalAlpha=.24;
  if(image){const iw=image.width,ih=image.height,s=Math.max(W/iw,H/ih);c.drawImage(image,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s)}
  c.restore();
- const panelBg=mode==="hardcover-cover"?"rgba(255,255,255,.045)":"rgba(255,255,255,.04)";
- c.fillStyle=panelBg;c.fillRect(backX,frontY,backW,panelH);c.fillRect(frontX,frontY,frontW,panelH);
+ c.fillStyle=bg;c.fillRect(backX,frontY,backW,panelH);c.fillRect(frontX,frontY,frontW,panelH);
+ // A arte enviada é limitada à frente e à respetiva sangria/área de dobra exterior.
+ if(image){
+  const extend=mode==="hardcover-cover"?wrap:bleed;
+  const ix=frontX,iy=0,iw=frontW+extend,ih=H;
+  const fit=Math.max(iw/image.width,ih/image.height),dw=image.width*fit,dh=image.height*fit;
+  c.save();c.beginPath();c.rect(ix,iy,iw,ih);c.clip();
+  c.drawImage(image,ix+(iw-dw)/2,iy+(ih-dh)/2,dw,dh);c.restore();
+ }
  const template=$("#cvTemplate").value;
  c.strokeStyle=ink;c.globalAlpha=.45;c.lineWidth=Math.max(1,unit*.012);
  if(template==="editorial"){c.strokeRect(frontX+unit*.22,frontY+unit*.22,frontW-unit*.44,panelH-unit*.44)}
@@ -116,9 +125,11 @@ function drawCover(target,scale=1,withGuides=false){
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),back=$("#cvBack").value.trim();
  const frontCenter=frontX+frontW/2,backCenter=backX+backW/2,margin=frontW*.13;
  const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52)));
- drawText(c,title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px "+(template==="editorial"?"Georgia":"Arial"),ink,"center",1.16,5);
- if(sub)drawText(c,sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px Arial",ink,"center",1.35,4);
- if(author)drawText(c,author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px Arial",ink,"center",1.2,2);
+ if(!image||!$("#cvImageHasText").checked){
+  drawText(c,title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px "+(template==="editorial"?"Georgia":"Arial"),ink,"center",1.16,5);
+  if(sub)drawText(c,sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px Arial",ink,"center",1.35,4);
+  if(author)drawText(c,author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px Arial",ink,"center",1.2,2);
+ }
  if(back){
   const bx=backCenter-backW*.37,by=frontY+panelH*.17;
   drawText(c,back,bx,by,backW*.74,"400 "+Math.max(12,backW*.035)+"px Arial",ink,"left",1.5,22);
@@ -224,5 +235,5 @@ $("#cvSave").addEventListener("click",()=>{
  p.coverConfig={mode,template:$("#cvTemplate").value,bg:$("#cvBg").value,ink:$("#cvInk").value,title:$("#cvTitle").value,subtitle:$("#cvSubtitle").value,author:$("#cvAuthor").value,back:$("#cvBack").value,trim:$("#cvTrim").value,pages:$("#cvPages").value,interior:$("#cvInterior").value,paper:$("#cvPaper").value,direction:$("#cvDirection").value,updated:Date.now()};
  localStorage.setItem("editorLivros.projects",JSON.stringify(list));alert("Configuração guardada neste dispositivo.");
 });
-$("#cvReset").addEventListener("click",()=>{image=null;$("#cvImage").value="";$("#cvTemplate").value="editorial";$("#cvSubtitle").value="";$("#cvBack").value="";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";refresh()});
+$("#cvReset").addEventListener("click",()=>{image=null;$("#cvImage").value="";$("#cvImageHasText").checked=true;$("#cvTemplate").value="editorial";$("#cvSubtitle").value="";$("#cvBack").value="";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";refresh()});
 })();
