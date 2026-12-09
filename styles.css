@@ -214,3 +214,7 @@
 .chapter-controls button:disabled{opacity:.3}
 @media(max-width:650px){.chapter-manager{padding:13px}.chapter-manager-head{align-items:flex-start}.chapter-manager-head .ghost{font-size:11px;white-space:nowrap}}
 @media print{.chapter-manager{display:none!important}}
+
+/* Fontes editoriais: cada modelo tem uma escolha automática e permite substituição manual. */
+.editor-writing-tip{max-width:760px;margin:0 auto 10px;padding:10px 13px;border:1px solid #dce7df;border-radius:9px;background:#f8fbf8;color:#5e6d64;font-size:11px;line-height:1.55}.editor-writing-tip strong{color:#24584d}.design-panel{grid-template-columns:1.35fr 1fr 1fr 1fr}.design-panel select{min-width:0}.page-editor.font-custom,.page-editor.font-custom h1,.page-editor.font-custom h2,.page-editor.font-custom h3,.page-editor.font-custom p,.page-editor.font-custom blockquote,.page-editor.font-custom li,.preview-content.font-custom,.preview-content.font-custom h1,.preview-content.font-custom h2,.preview-content.font-custom h3,.preview-content.font-custom p,.preview-content.font-custom blockquote,.preview-content.font-custom li{font-family:var(--chosen-font)!important}
+@media(max-width:650px){.design-panel{grid-template-columns:1fr}}
