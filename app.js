@@ -96,3 +96,55 @@ function setPrintPageSize(){
  if(!style){style=document.createElement("style");style.id="dynamicPrintPage";document.head.appendChild(style)}
  style.textContent="@page{size:"+($("#pageFormat").value==="a4"?"A4":"A5")+";margin:18mm 17mm 18mm}";
 }
+
+
+// Estilos automáticos de texto: o modelo escolhido define a aparência.
+$("#textStyle").addEventListener("change",()=>{
+ const kind=$("#textStyle").value;
+ $("#editor").focus();
+ if(kind==="quote"){
+  document.execCommand("formatBlock",false,"blockquote");
+ }else if(kind==="box"){
+  document.execCommand("formatBlock",false,"div");
+  const sel=window.getSelection();
+  const node=sel&&sel.anchorNode?(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement):null;
+  const block=node&&node.closest("#editor > div");
+  if(block)block.classList.add("workbook-box");
+ }else{
+  document.execCommand("formatBlock",false,kind);
+  if(kind==="h1"){
+   const sel=window.getSelection();
+   const node=sel&&sel.anchorNode?(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement):null;
+   const block=node&&node.closest("#editor h1");
+   if(block)block.classList.add("chapter-title");
+  }
+ }
+ scheduleSave();queueHistory();
+});
+function refreshPreview(mode){
+ const host=$("#bookPreview");
+ const clone=$("#editor").cloneNode(true);
+ clone.removeAttribute("contenteditable");
+ clone.className="preview-content "+$("#editor").className;
+ const title=$("#bookTitle").value.trim();
+ const author=$("#authorName").value.trim();
+ if(!clone.querySelector(".title-page") && (title||author)){
+  const cover=document.createElement("section");cover.className="title-page";
+  cover.innerHTML="<div class='title-page-inner'><p class='title-author'>"+escapeHtml(author)+"</p><h1>"+escapeHtml(title)+"</h1>"+($("#bookSubtitle").value.trim()?"<p>"+escapeHtml($("#bookSubtitle").value.trim())+"</p>":"")+"</div>";
+  clone.prepend(cover);
+ }
+ host.classList.toggle("kindle-preview",mode==="kindle");
+ host.classList.toggle("print-preview",mode!=="kindle");
+ clone.style.fontSize=$("#previewFontSize").value+"px";
+ host.replaceChildren(clone);
+}
+let previewMode="print";
+$("#previewBtn").addEventListener("click",()=>{
+ persist();previewMode="print";refreshPreview(previewMode);
+ $("#printPreviewMode").classList.add("active");$("#kindlePreviewMode").classList.remove("active");
+ $("#previewDialog").showModal();
+});
+$("#closePreview").addEventListener("click",()=>$("#previewDialog").close());
+$("#printPreviewMode").addEventListener("click",()=>{previewMode="print";refreshPreview(previewMode);$("#printPreviewMode").classList.add("active");$("#kindlePreviewMode").classList.remove("active")});
+$("#kindlePreviewMode").addEventListener("click",()=>{previewMode="kindle";refreshPreview(previewMode);$("#kindlePreviewMode").classList.add("active");$("#printPreviewMode").classList.remove("active")});
+$("#previewFontSize").addEventListener("input",()=>refreshPreview(previewMode));
