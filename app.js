@@ -179,7 +179,7 @@ async function importDocx(file){
  }
  function paragraph(p){
   const pPr=p.getElementsByTagNameNS(ns,"pPr")[0],styleId=pPr?.getElementsByTagNameNS(ns,"pStyle")[0]?.getAttributeNS(ns,"val"),style=(styles[styleId]||styleId||"").toLowerCase(),outline=pPr?.getElementsByTagNameNS(ns,"outlineLvl")[0]?.getAttributeNS(ns,"val");
-  let tag=/heading\\s*1|title|título 1/.test(style)?"h1":/heading\\s*2|título 2/.test(style)?"h2":/heading\\s*3|título 3/.test(style)?"h3":outline==="0"?"h1":outline==="1"?"h2":outline==="2"?"h3":"p";
+  let tag=/heading\s*1|title|título 1/.test(style)?"h1":/heading\s*2|título 2/.test(style)?"h2":/heading\s*3|título 3/.test(style)?"h3":outline==="0"?"h1":outline==="1"?"h2":outline==="2"?"h3":"p";
   const content=[...p.childNodes].filter(n=>n.localName!=="pPr").map(n=>{
    if(n.localName!=="r")return runNode(n);
    const rPr=n.getElementsByTagNameNS(ns,"rPr")[0];let t= [...n.childNodes].filter(x=>x.localName!=="rPr").map(runNode).join("");
@@ -230,7 +230,7 @@ $("#importFile").addEventListener("change",async e=>{
  const button=$(".file-button");button.classList.add("loading");$("#importMessage").textContent="A importar "+file.name+"…";
  try{
   let result={images:false};
-  if(ext==="txt"){const t=await file.text();$("#editor").innerHTML=t.split(/\\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\\n/g,"<br>")+"</p>").join("");}
+  if(ext==="txt"){const t=await file.text();$("#editor").innerHTML=t.split(/\n{2,}/).map(x=>"<p>"+escapeHtml(x).replace(/\n/g,"<br>")+"</p>").join("");}
   else if(ext==="docx")result=await importDocx(file);
   else result=await importEpub(file);
   resetHistory();refreshSectionJump();if(typeof refreshChapterManager==="function")refreshChapterManager();scheduleSave();queueHistory();
