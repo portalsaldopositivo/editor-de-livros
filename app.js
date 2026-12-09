@@ -197,6 +197,9 @@ function refreshPreview(mode){
  beginPage(true);
  for(const block of blocks){
   const isBreak=block.classList.contains("page-break");
+  // Ignora blocos vazios criados pelo editor: não devem gerar folhas em branco.
+  const hasVisibleContent=!!(block.textContent.trim() || block.querySelector("img,table,hr,svg,video,iframe,audio,.workbook-box,.title-page-inner"));
+  if(!isBreak && !hasVisibleContent && !block.matches(".title-page,.toc-page,.preliminary-page")) continue;
   const isStandalone=block.matches(".title-page,.toc-page,.preliminary-page");
   const forced=block.classList.contains("chapter-title")||isBreak||isStandalone;
   if(isBreak){if(content.children.length)beginPage();continue}
