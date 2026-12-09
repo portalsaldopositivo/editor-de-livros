@@ -217,14 +217,31 @@ document.addEventListener("click",e=>{const card=e.target.closest("[data-module]
 $("#cvClose").addEventListener("click",()=>dlg.close());
 $("#cvCanvas").addEventListener("click",e=>{
  if(mode==="universal-cover")return;
- const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*canvas.width/rect.width;
- const m=dimensions(),unit=96,bleed=m.bleed*unit,outer=mode==="hardcover-cover"?m.wrap*unit:bleed;
- const backX=outer,backW=m.boardW*unit,hinge=m.hinge*unit,sp=m.spine*unit;
+ const rect=canvas.getBoundingClientRect();
+ const x=(e.clientX-rect.left)*canvas.width/rect.width;
+ const y=(e.clientY-rect.top)*canvas.height/rect.height;
+ const m=dimensions(),u=96,outer=mode==="hardcover-cover"?m.wrap*u:m.bleed*u;
+ const backX=outer,backW=m.boardW*u,hinge=m.hinge*u,sp=m.spine*u;
  const spineX=backX+backW+(mode==="hardcover-cover"?hinge:0);
  const frontX=spineX+sp+(mode==="hardcover-cover"?hinge:0),frontW=backW;
- if(x>=backX&&x<backX+backW){$("#cvBack").focus();$("#cvBack").scrollIntoView({block:"nearest"});$("#cvNote").textContent="Contracapa selecionada: escreve ou altera o texto no campo Texto da contracapa."}
- else if(x>=frontX&&x<=frontX+frontW+(mode==="hardcover-cover"?m.wrap*unit:bleed)){if(image){$("#cvImageZoom").focus();$("#cvNote").textContent="Frente selecionada: ajusta o zoom e a posição da imagem nos controlos."}else{$("#cvImage").click();$("#cvNote").textContent="Frente selecionada: escolhe a imagem da capa frontal."}}
- else if(x>=spineX&&x<spineX+sp){$("#cvTitle").focus();$("#cvNote").textContent="Lombada selecionada: o título é usado na lombada quando a espessura permite."}
+ const panelTop=outer,panelH=m.boardH*u;
+ if(x>=backX&&x<backX+backW&&y>=panelTop&&y<=panelTop+panelH){
+  $("#cvBack").focus();$("#cvNote").textContent="Contracapa selecionada. Escreve ou altera o texto no campo Texto da contracapa.";
+  return;
+ }
+ if(x>=spineX&&x<spineX+sp&&y>=panelTop&&y<=panelTop+panelH){
+  $("#cvTitle").focus();$("#cvNote").textContent="Lombada selecionada. Altera o título no campo Título do livro.";
+  return;
+ }
+ if(x>=frontX&&x<=frontX+frontW+(mode==="hardcover-cover"?m.wrap*u:m.bleed*u)&&y>=0&&y<=canvas.height){
+  if(image){
+   $("#cvImageZoom").focus();$("#cvNote").textContent="Imagem da frente selecionada. Ajusta o zoom e as posições horizontal e vertical.";
+  }else{
+   const rel=(y-panelTop)/panelH;
+   const field=rel<.48?"#cvTitle":rel<.78?"#cvSubtitle":"#cvAuthor";
+   $(field).focus();$("#cvNote").textContent=field==="#cvTitle"?"Título selecionado: escreve no campo Título do livro.":field==="#cvSubtitle"?"Subtítulo selecionado: escreve no campo Subtítulo.":"Autor selecionado: escreve no campo Autor / marca.";
+  }
+ }
 });
 ["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvHardWidth","#cvHardHeight","#cvHardSpine","#cvSize","#cvAlign","#cvImageHasText","#cvImageZoom","#cvImageX","#cvImageY"].forEach(sel=>$(sel).addEventListener("input",()=>{if(sel==="#cvImageZoom")$("#cvZoomValue").textContent=$("#cvImageZoom").value+"%";if(sel==="#cvImageX")$("#cvXValue").textContent=$("#cvImageX").value+"%";if(sel==="#cvImageY")$("#cvYValue").textContent=$("#cvImageY").value+"%";refresh()}));
 $("#cvImageCenter").addEventListener("click",()=>{$("#cvImageZoom").value="100";$("#cvImageX").value="50";$("#cvImageY").value="50";$("#cvZoomValue").textContent="100%";$("#cvXValue").textContent="50%";$("#cvYValue").textContent="50%";refresh()});
