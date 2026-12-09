@@ -37,6 +37,11 @@ dlg.innerHTML=\`
    <label>Formato / tamanho<select id="cvTrim"></select></label>
    <div class="cv-pair"><label>Tipo de impressão<select id="cvInterior"><option value="bw">Preto e branco</option><option value="standard">Cor padrão</option><option value="premium">Cor premium</option></select></label><label>Papel<select id="cvPaper"><option value="white">Branco</option><option value="cream">Creme</option></select></label></div>
    <div class="cv-pair"><label>Número de páginas<input id="cvPages" type="number" min="24" max="830" value="120"></label><label>Direção<select id="cvDirection"><option value="ltr">Esquerda para direita</option><option value="rtl">Direita para esquerda</option></select></label></div>
+   <div id="cvHardcoverMeasures" class="cv-hidden">
+    <p class="cv-note">Para a capa dura, calcula primeiro as medidas no <a href="https://kdp.amazon.com/cover-templates" target="_blank" rel="noopener">calculador oficial da KDP</a>. Copia os valores da largura total, altura total e lombada abaixo. Não uses medidas estimadas.</p>
+    <div class="cv-pair"><label>Largura total (pol.)<input id="cvHardWidth" type="number" min="10" max="25" step="0.001" placeholder="Ex.: 14.439"></label><label>Altura total (pol.)<input id="cvHardHeight" type="number" min="8" max="16" step="0.001" placeholder="Ex.: 10.417"></label></div>
+    <label>Largura da lombada (pol.)<input id="cvHardSpine" type="number" min="0.2" max="2.5" step="0.001" placeholder="Valor indicado pela KDP"></label>
+   </div>
    <label class="cv-check"><input id="cvGuides" type="checkbox" checked style="width:auto"> Mostrar linhas de orientação na pré-visualização</label>
   </div>
   <div id="cvUniversalFields" class="cv-hidden">
@@ -63,15 +68,20 @@ function dimensions(){
  const list=mode==="hardcover-cover"?trimHardcover:trimPaperback;
  const t=list[Number($("#cvTrim").value)]||list[0],pages=Math.max(1,Number($("#cvPages").value)||1);
  let factor=0.002252;
- if($("#cvInterior").value==="premium")factor=0.002347;\n if($("#cvInterior").value==="standard")factor=0.002252;
+ if($("#cvInterior").value==="premium")factor=0.002347;
+ if($("#cvInterior").value==="standard")factor=0.002252;
  if($("#cvPaper").value==="cream")factor=0.0025;
  const spine=pages*factor;
  if(mode==="paperback-cover"){
   const bleed=.125,w=2*t[1]+spine+2*bleed,h=t[2]+2*bleed;
-  return {w,h,spine,pages,trimW:t[1],trimH:t[2],bleed,boardW:t[1],boardH:t[2],wrap:0,hinge:0};
+  return {w,h,spine,pages,trimW:t[1],trimH:t[2],bleed,boardW:t[1],boardH:t[2],wrap:0,hinge:0,exact:true};
  }
- const boardW=t[1]+5/25.4,boardH=t[2]+6/25.4,wrap=15/25.4,hardSpine=spine+4.8/25.4;
- return {w:2*boardW+hardSpine+2*wrap,h:boardH+2*wrap,spine:hardSpine,pages,trimW:t[1],trimH:t[2],boardW,boardH,bleed:0,wrap,hinge:10/25.4};
+ const wrap=15/25.4,manualW=Number($("#cvHardWidth").value),manualH=Number($("#cvHardHeight").value),manualSpine=Number($("#cvHardSpine").value);
+ const exact=manualW>0&&manualH>0&&manualSpine>0;
+ const hardSpine=exact?manualSpine:spine+4.8/25.4;
+ const boardW=exact?(manualW-2*wrap-hardSpine)/2:t[1]+5/25.4;
+ const boardH=exact?manualH-2*wrap:t[2]+6/25.4;
+ return {w:exact?manualW:2*boardW+hardSpine+2*wrap,h:exact?manualH:boardH+2*wrap,spine:hardSpine,pages,trimW:t[1],trimH:t[2],boardW,boardH,bleed:0,wrap,hinge:10/25.4,exact};
 }
 function drawText(c,text,x,y,maxWidth,font,color,align="center",lineHeight=1.2,maxLines=8){
  c.fillStyle=color;c.font=font;c.textAlign=align;c.textBaseline="top";
@@ -141,11 +151,16 @@ function drawCover(target,scale=1,withGuides=false){
  return {w:W,h:H,dimensions:m};
 }
 function refresh(){
+ const m=mode==="universal-cover"?null:dimensions();
+ const hardReady=mode!=="hardcover-cover"||(m&&m.exact&&m.boardW>0&&m.boardH>0);
+ $("#cvPdf").disabled=mode==="universal-cover"||!hardReady;
+ $("#cvJpg").disabled=mode==="hardcover-cover"&&!hardReady;
+ $("#cvPdf").textContent=mode==="hardcover-cover"?"Gerar PDF com medidas KDP":"Preparar PDF de impressão";
+ $("#cvHardcoverMeasures").classList.toggle("cv-hidden",mode!=="hardcover-cover");
  if(mode==="universal-cover"){drawUniversal();return}
- const out=drawCover(canvas,96/96,$("#cvGuides").checked);
- const m=out.dimensions;
- $("#cvMetrics").innerHTML=(mode==="paperback-cover"?"<strong>Dimensão calculada:</strong> ":"<strong>Prévia estimada — não usar para impressão:</strong> ")+m.w.toFixed(3)+" × "+m.h.toFixed(3)+" pol. ("+(m.w*25.4).toFixed(1)+" × "+(m.h*25.4).toFixed(1)+" mm)<br><strong>Lombada:</strong> "+m.spine.toFixed(3)+" pol. ("+(m.spine*25.4).toFixed(1)+" mm)<br><strong>Resolução de exportação:</strong> 300 DPI";
- $("#cvNote").textContent=mode==="paperback-cover"?"Capa comum: ficheiro completo com contracapa + lombada + frente e sangria de 0,125 pol. nas extremidades. A fórmula da lombada segue as regras publicadas pela KDP. Confirma o tamanho final no Previewer antes de publicar.":"Capa dura: pré-visualização da estrutura case laminate, com abas de dobra e dobradiças. As dimensões são apenas uma estimativa visual; a KDP calcula medidas próprias. O PDF fica bloqueado até validares o modelo oficial.";
+ const out=drawCover(canvas,1,$("#cvGuides").checked);
+ $("#cvMetrics").innerHTML=(mode==="paperback-cover"?"<strong>Dimensão calculada:</strong> ":"<strong>"+(m.exact?"Medidas copiadas do calculador KDP:":"Prévia estimada — não exportável:")+"</strong> ")+m.w.toFixed(3)+" × "+m.h.toFixed(3)+" pol. ("+(m.w*25.4).toFixed(1)+" × "+(m.h*25.4).toFixed(1)+" mm)<br><strong>Lombada:</strong> "+m.spine.toFixed(3)+" pol. ("+(m.spine*25.4).toFixed(1)+" mm)<br><strong>Exportação:</strong> 300 DPI";
+ $("#cvNote").textContent=mode==="paperback-cover"?"Capa comum: PDF completo com contracapa, lombada e frente. Sangria de 0,125 pol. e lombada calculada segundo as regras publicadas pela KDP.":"Capa dura: introduz as três medidas fornecidas pelo calculador oficial para desbloquear JPG e PDF. A prévia sem essas medidas é apenas ilustrativa.";
 }
 function drawUniversal(){
  const sizes={kindle:[1600,2560],ebook:[1200,1800],social:[1080,1350],square:[1600,1600]},d=sizes[$("#cvSize").value]||sizes.ebook;
@@ -173,13 +188,13 @@ function open(kind){
  $("#cvPrintFields").classList.toggle("cv-hidden",!print);$("#cvUniversalFields").classList.toggle("cv-hidden",print);
  $("#cvHeading").textContent=kind==="paperback-cover"?"Capa comum KDP":kind==="hardcover-cover"?"Capa dura KDP":"Criador Universal";
  $("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvBack").value="";
- if(print){fillTrims();$("#cvInterior").value="bw";$("#cvPaper").value="white";$("#cvPages").value="120";$("#cvPages").min=kind==="hardcover-cover"?"76":"24";$("#cvPages").max=kind==="hardcover-cover"?"550":"830";$("#cvDirection").value="ltr";$("#cvGuides").checked=true}
+ if(print){fillTrims();$("#cvInterior").value="bw";$("#cvPaper").value="white";$("#cvPages").value="120";$("#cvPages").min=kind==="hardcover-cover"?"76":"24";$("#cvPages").max=kind==="hardcover-cover"?"550":"830";$("#cvDirection").value="ltr";$("#cvGuides").checked=true;$("#cvHardWidth").value="";$("#cvHardHeight").value="";$("#cvHardSpine").value=""}
  else $("#cvSize").value="ebook";
  refresh();dlg.showModal();
 }
 document.addEventListener("click",e=>{const card=e.target.closest("[data-module]");if(!card||!["paperback-cover","hardcover-cover","universal-cover"].includes(card.dataset.module))return;e.preventDefault();e.stopImmediatePropagation();open(card.dataset.module)},true);
 $("#cvClose").addEventListener("click",()=>dlg.close());
-["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvSize","#cvAlign"].forEach(s=>$(s).addEventListener("input",refresh));
+["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvHardWidth","#cvHardHeight","#cvHardSpine","#cvSize","#cvAlign"].forEach(s=>$(s).addEventListener("input",refresh));
 $("#cvTrim").addEventListener("change",refresh);$("#cvSize").addEventListener("change",refresh);
 $("#cvImage").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>12*1024*1024){alert("Escolhe uma imagem inferior a 12 MB.");return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{image=im;refresh()};im.src=r.result};r.readAsDataURL(f)});
 function slug(){return ($("#cvTitle").value||"capa").trim().replace(/[^\p{L}\p{N}-]+/gu,"-")||"capa"}
@@ -194,6 +209,7 @@ function exportCanvas(){
 $("#cvJpg").addEventListener("click",()=>{const out=exportCanvas();out.toBlob(blob=>{if(!blob){alert("Não foi possível gerar o JPG. Tenta reduzir o tamanho do livro.");return}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=slug()+"-"+(mode==="paperback-cover"?"capa-comum":mode==="hardcover-cover"?"capa-dura":"capa-digital")+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},"image/jpeg",.94)});
 $("#cvPdf").addEventListener("click",()=>{
  if(mode==="universal-cover"){alert("O PDF de impressão está disponível nas ferramentas KDP. Para esta capa digital, usa o JPG.");return}
+ if(mode==="hardcover-cover"&&!dimensions().exact){alert("Introduz primeiro as medidas exatas do calculador oficial KDP.");return}
  const m=dimensions(),out=exportCanvas(),url=out.toDataURL("image/jpeg",.96),win=window.open("","_blank");
  if(!win){alert("Permite abrir pop-ups para preparar o PDF.");return}
  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc($("#cvTitle").value||"Capa KDP")+'</title><style>@page{size:'+m.w+'in '+m.h+'in;margin:0}html,body{margin:0;padding:0;width:'+m.w+'in;height:'+m.h+'in}img{display:block;width:'+m.w+'in;height:'+m.h+'in}</style></head><body><img src="'+url+'"><script>window.onload=()=>{setTimeout(()=>window.print(),350)};<\\/script></body></html>');
