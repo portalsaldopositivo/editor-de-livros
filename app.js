@@ -219,7 +219,7 @@ function refreshSectionJump(){
  const select=$("#sectionJump");if(!select)return;
  const previous=select.value;
  const headings=[...$("#editor").querySelectorAll("h1,h2,h3")].filter(h=>!h.closest(".title-page,.toc-page"));
- select.innerHTML='<option value="">Ir para secção…</option>';
+ select.innerHTML='<option value="">Ir para secção…</option><option value="__start__">↥ Início / primeira linha</option>';
  headings.forEach((h,i)=>{
   if(!h.id)h.id="jump-"+makeSlug(h.textContent)+"-"+(i+1);
   const option=document.createElement("option");option.value=h.id;
@@ -229,12 +229,20 @@ function refreshSectionJump(){
  if([...select.options].some(o=>o.value===previous))select.value=previous;
 }
 $("#sectionJump").addEventListener("change",()=>{
- const id=$("#sectionJump").value;if(!id)return;
- const heading=document.getElementById(id);if(!heading)return;
- heading.scrollIntoView({behavior:"smooth",block:"center"});
- const editor=$("#editor");editor.focus();
- const range=document.createRange();range.selectNodeContents(heading);range.collapse(false);
- const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);savedEditorRange=range.cloneRange();
+ const id=$("#sectionJump").value;
+ const editor=$("#editor");
+ editor.focus();
+ const range=document.createRange();
+ if(id==="__start__"||!id){
+  editor.scrollIntoView({behavior:"smooth",block:"start"});
+  range.selectNodeContents(editor);range.collapse(true);
+ }else{
+  const heading=document.getElementById(id);if(!heading)return;
+  heading.scrollIntoView({behavior:"smooth",block:"center"});
+  range.selectNodeContents(heading);range.collapse(false);
+ }
+ const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+ savedEditorRange=range.cloneRange();
 });
 
 let previewMode="print";
