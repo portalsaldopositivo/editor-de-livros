@@ -55,3 +55,14 @@
  .page-editor{max-width:none!important;width:100%;padding:0!important;min-height:0!important}
  .page-editor .title-page,.page-editor .toc-page{min-height:245mm}
 }
+
+.page-editor .preliminary-page{break-after:page;page-break-after:always;min-height:70vh;display:flex;flex-direction:column;justify-content:center;padding:34px 18px}
+.page-editor .copyright-page{justify-content:flex-end;text-align:left;font:11px/1.6 Arial,sans-serif;color:#555}
+.page-editor .copyright-page p{margin:.25em 0}
+.page-editor .dedication-page{align-items:center;text-align:center;font-style:italic}
+.page-editor .dedication-page p{max-width:28em}
+.page-editor .acknowledgements-page h1,.page-editor .epigraph-page h1{text-align:center}
+.page-editor .epigraph-page{align-items:flex-end;text-align:right}
+.page-editor .epigraph-page blockquote{max-width:28em;border:0;background:transparent;font:italic 1.2em/1.6 Georgia,serif}
+.page-editor .epigraph-source{font:.85em Arial,sans-serif;color:#69756e}
+@media print{.page-editor .preliminary-page{min-height:235mm;break-after:page;page-break-after:always}.page-editor .copyright-page{min-height:235mm}}
