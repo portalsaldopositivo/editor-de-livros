@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const style=document.createElement("style");
-style.textContent=String.raw\`
+style.textContent=String.raw`
 #coverStudio{width:min(97vw,1100px);max-width:1100px;max-height:95vh;overflow:auto;padding:18px}
 .cv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.cv-head h2{font:600 23px Georgia,serif;color:#173c35}
 .cv-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;margin-top:12px}
@@ -18,10 +18,10 @@ style.textContent=String.raw\`
 .cv-hidden{display:none!important}
 @media(max-width:720px){.cv-layout{grid-template-columns:1fr}.cv-preview{min-height:250px}#cvCanvas{max-height:45vh}.cv-controls{grid-template-columns:1fr 1fr}.cv-controls label,.cv-note,.cv-metrics,.cv-check{grid-column:1/-1}}
 @media(max-width:430px){.cv-controls{grid-template-columns:1fr}}
-\`;
+`;
 document.head.append(style);
 const dlg=document.createElement("dialog");dlg.id="coverStudio";
-dlg.innerHTML=\`
+dlg.innerHTML=`
 <div class="cv-head"><div><p class="eyebrow">ESTÚDIO DE CAPAS</p><h2 id="cvHeading">Capa comum KDP</h2></div><button id="cvClose" class="ghost" type="button">✕</button></div>
 <div class="cv-layout">
  <div class="cv-preview"><canvas id="cvCanvas" width="900" height="650"></canvas></div>
@@ -53,7 +53,7 @@ dlg.innerHTML=\`
  </div>
 </div>
 <div class="cv-actions"><button id="cvJpg" class="primary" type="button">Descarregar JPG</button><button id="cvPdf" type="button">Preparar PDF de impressão</button><button id="cvSave" type="button">Guardar configuração</button><button id="cvReset" type="button">Repor</button></div>
-\`;
+`;
 document.body.append(dlg);
 const canvas=$("#cvCanvas"),ctx=canvas.getContext("2d");
 let mode="paperback-cover",image=null,projectId=null;
