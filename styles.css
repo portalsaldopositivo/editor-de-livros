@@ -46,3 +46,12 @@
  .page-editor h2{font-size:16pt}
  .page-editor .title-page,.page-editor .toc-page{min-height:240mm}
 }
+
+/* Histórico de edição e preparação para impressão */
+.paper-toolbar button:disabled{opacity:.38;cursor:not-allowed}
+.print-help{background:#fff8e9;border:1px solid #ead9b6;border-radius:9px;padding:10px 12px;color:#665537}
+@media print{
+ @page{size:A5;margin:18mm 17mm 18mm}
+ .page-editor{max-width:none!important;width:100%;padding:0!important;min-height:0!important}
+ .page-editor .title-page,.page-editor .toc-page{min-height:245mm}
+}
