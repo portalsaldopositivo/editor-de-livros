@@ -1,43 +1,209 @@
 (()=> {
 "use strict";
-const $=s=>document.querySelector(s),esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const css="#coverStudio{width:min(96vw,1000px);max-width:1000px;max-height:94vh;overflow:auto;padding:18px}.cv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.cv-head h2{font:600 23px Georgia,serif;color:#173c35}.cv-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:12px}.cv-preview{background:#e9eeea;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:340px}#cvCanvas{max-width:100%;max-height:65vh;width:auto;height:auto;box-shadow:0 6px 20px #172b2230}.cv-controls{display:grid;gap:9px;align-content:start}.cv-controls label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#59675f}.cv-controls input,.cv-controls select{width:100%;padding:9px;border:1px solid #dce4dd;border-radius:8px;background:white;color:#26332f}.cv-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cv-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cv-actions button{border:0;border-radius:9px;padding:11px 13px;background:#edf2ee;color:#173c35;font-weight:700}.cv-actions .primary{background:#c69b52;color:#1f2b26}.cv-note{font-size:11px;line-height:1.5;color:#687570;background:#f7f9f7;padding:9px;border-radius:8px}.cv-check{font-size:11px;line-height:1.6;color:#52645a}@media(max-width:700px){.cv-layout{grid-template-columns:1fr}.cv-preview{min-height:280px}#cvCanvas{max-height:50vh}.cv-controls{grid-template-columns:1fr 1fr}.cv-controls label:first-child,.cv-controls label:nth-child(2),.cv-note,.cv-check{grid-column:1/-1}}@media(max-width:420px){.cv-controls{grid-template-columns:1fr}}";
-const st=document.createElement("style");st.textContent=css;document.head.append(st);
-const grid=document.querySelector(".module-grid");
-if(grid&&!grid.querySelector('[data-module="universal-cover"]')){const c=document.createElement("button");c.type="button";c.className="module-card";c.dataset.module="universal-cover";c.innerHTML='<span class="module-icon">✦</span><strong>Criador de capas</strong><span>Capas para e-books, guias, planners e materiais digitais</span><small>Ferramenta de criação</small>';grid.append(c)}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const style=document.createElement("style");
+style.textContent=String.raw\`
+#coverStudio{width:min(97vw,1100px);max-width:1100px;max-height:95vh;overflow:auto;padding:18px}
+.cv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.cv-head h2{font:600 23px Georgia,serif;color:#173c35}
+.cv-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;margin-top:12px}
+.cv-preview{background:#e9eeea;border-radius:12px;padding:12px;display:grid;place-items:center;min-height:340px;overflow:auto}
+#cvCanvas{max-width:100%;max-height:65vh;width:auto;height:auto;box-shadow:0 6px 20px #172b2230}
+.cv-controls{display:grid;gap:9px;align-content:start}.cv-controls label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#59675f}
+.cv-controls input,.cv-controls select,.cv-controls textarea{width:100%;padding:9px;border:1px solid #dce4dd;border-radius:8px;background:white;color:#26332f}
+.cv-controls textarea{min-height:80px;resize:vertical}.cv-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cv-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cv-actions button{border:0;border-radius:9px;padding:11px 13px;background:#edf2ee;color:#173c35;font-weight:700}
+.cv-actions .primary{background:#c69b52;color:#1f2b26}.cv-note{font-size:11px;line-height:1.5;color:#687570;background:#f7f9f7;padding:9px;border-radius:8px}
+.cv-metrics{font-size:12px;line-height:1.65;background:#eef4ef;border-radius:9px;padding:10px;color:#25483d}.cv-check{font-size:11px;line-height:1.6;color:#52645a}
+.cv-hidden{display:none!important}
+@media(max-width:720px){.cv-layout{grid-template-columns:1fr}.cv-preview{min-height:250px}#cvCanvas{max-height:45vh}.cv-controls{grid-template-columns:1fr 1fr}.cv-controls label,.cv-note,.cv-metrics,.cv-check{grid-column:1/-1}}
+@media(max-width:430px){.cv-controls{grid-template-columns:1fr}}
+\`;
+document.head.append(style);
 const dlg=document.createElement("dialog");dlg.id="coverStudio";
-dlg.innerHTML='<div class="cv-head"><div><p class="eyebrow">ESTÚDIO DE DESIGN</p><h2 id="cvHeading">Criador de capas</h2></div><button id="cvClose" class="ghost" type="button">✕</button></div><div class="cv-layout"><div class="cv-preview"><canvas id="cvCanvas" width="600" height="960"></canvas></div><div class="cv-controls"><label>Modelo visual<select id="cvTemplate"><option value="editorial">Editorial elegante</option><option value="modern">Moderno minimalista</option><option value="bold">Impacto / destaque</option><option value="workbook">Guia / planner</option></select></label><label>Título<input id="cvTitle" maxlength="100" placeholder="Título do livro"></label><label>Subtítulo<input id="cvSubtitle" maxlength="150" placeholder="Subtítulo ou promessa"></label><label>Autor / marca<input id="cvAuthor" maxlength="80" placeholder="Nome do autor ou marca"></label><label>Imagem de fundo<input id="cvImage" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="cv-pair"><label>Cor principal<input id="cvBg" type="color" value="#173c35"></label><label>Cor do texto<input id="cvInk" type="color" value="#ffffff"></label></div><label>Formato<select id="cvSize"><option value="kindle">Kindle KDP — 1600 × 2560</option><option value="ebook">E-book vertical — 1200 × 1800</option><option value="social">Capa social — 1080 × 1350</option><option value="square">Quadrado — 1600 × 1600</option></select></label><label>Posição do texto<select id="cvAlign"><option value="center">Centrada</option><option value="left">À esquerda</option><option value="bottom">Parte inferior</option></select></label><p class="cv-note">Imagem opcional. Exportação em JPEG. O formato Kindle usa a dimensão recomendada de 1600 × 2560 px.</p><div id="cvCheck" class="cv-check"></div></div></div><div class="cv-actions"><button id="cvDownload" class="primary" type="button">Descarregar capa JPEG</button><button id="cvSave" type="button">Guardar configuração neste livro</button><button id="cvReset" type="button">Repor</button></div>';
+dlg.innerHTML=\`
+<div class="cv-head"><div><p class="eyebrow">ESTÚDIO DE CAPAS</p><h2 id="cvHeading">Capa comum KDP</h2></div><button id="cvClose" class="ghost" type="button">✕</button></div>
+<div class="cv-layout">
+ <div class="cv-preview"><canvas id="cvCanvas" width="900" height="650"></canvas></div>
+ <div class="cv-controls">
+  <label>Modelo visual<select id="cvTemplate"><option value="editorial">Editorial elegante</option><option value="modern">Moderno minimalista</option><option value="bold">Impacto / destaque</option><option value="workbook">Guia / planner</option></select></label>
+  <label>Título do livro<input id="cvTitle" maxlength="100" placeholder="Título do livro"></label>
+  <label>Subtítulo<input id="cvSubtitle" maxlength="150" placeholder="Subtítulo"></label>
+  <label>Autor / marca<input id="cvAuthor" maxlength="80" placeholder="Nome do autor"></label>
+  <label>Texto da contracapa<textarea id="cvBack" maxlength="900" placeholder="Apresentação do livro, resumo ou mensagem ao leitor."></textarea></label>
+  <label>Imagem de fundo (opcional)<input id="cvImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
+  <div class="cv-pair"><label>Cor principal<input id="cvBg" type="color" value="#173c35"></label><label>Cor do texto<input id="cvInk" type="color" value="#ffffff"></label></div>
+  <div id="cvPrintFields">
+   <label>Formato / tamanho<select id="cvTrim"></select></label>
+   <div class="cv-pair"><label>Tipo de impressão<select id="cvInterior"><option value="bw">Preto e branco</option><option value="standard">Cor padrão</option><option value="premium">Cor premium</option></select></label><label>Papel<select id="cvPaper"><option value="white">Branco</option><option value="cream">Creme</option></select></label></div>
+   <div class="cv-pair"><label>Número de páginas<input id="cvPages" type="number" min="24" max="830" value="120"></label><label>Direção<select id="cvDirection"><option value="ltr">Esquerda para direita</option><option value="rtl">Direita para esquerda</option></select></label></div>
+   <label class="cv-check"><input id="cvGuides" type="checkbox" checked style="width:auto"> Mostrar linhas de orientação na pré-visualização</label>
+  </div>
+  <div id="cvUniversalFields" class="cv-hidden">
+   <label>Formato<select id="cvSize"><option value="kindle">Kindle — 1600 × 2560</option><option value="ebook">E-book vertical — 1200 × 1800</option><option value="social">Social — 1080 × 1350</option><option value="square">Quadrado — 1600 × 1600</option></select></label>
+   <label>Posição do texto<select id="cvAlign"><option value="center">Centrada</option><option value="left">À esquerda</option><option value="bottom">Parte inferior</option></select></label>
+  </div>
+  <div id="cvMetrics" class="cv-metrics"></div>
+  <p id="cvNote" class="cv-note"></p>
+ </div>
+</div>
+<div class="cv-actions"><button id="cvJpg" class="primary" type="button">Descarregar JPG</button><button id="cvPdf" type="button">Preparar PDF de impressão</button><button id="cvSave" type="button">Guardar configuração</button><button id="cvReset" type="button">Repor</button></div>
+\`;
 document.body.append(dlg);
-let image=null,projectId=null,mode="universal";
-const sizes={kindle:[1600,2560],ebook:[1200,1800],social:[1080,1350],square:[1600,1600]},canvas=$("#cvCanvas"),ctx=canvas.getContext("2d");
-function resize(){const d=sizes[$("#cvSize").value]||sizes.ebook;canvas.width=600;canvas.height=Math.round(600*d[1]/d[0]);draw()}
-function draw(){
- const w=canvas.width,h=canvas.height,bg=$("#cvBg").value,ink=$("#cvInk").value,t=$("#cvTemplate").value,a=$("#cvAlign").value;
- ctx.clearRect(0,0,w,h);ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- if(image){const sc=Math.max(w/image.width,h/image.height),iw=image.width*sc,ih=image.height*sc;ctx.save();ctx.globalAlpha=.42;ctx.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);ctx.restore()}
- if(t==="editorial"){ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.strokeRect(35,35,w-70,h-70)}else{ctx.fillStyle=ink;ctx.globalAlpha=t==="modern"?.13:.18;ctx.fillRect(0,h*.14,w,h*.7);ctx.globalAlpha=1}
+const canvas=$("#cvCanvas"),ctx=canvas.getContext("2d");
+let mode="paperback-cover",image=null,projectId=null;
+const trimPaperback=[["5 × 8 pol. (12,7 × 20,32 cm)",5,8],["5,25 × 8 pol.",5.25,8],["5,5 × 8,5 pol.",5.5,8.5],["6 × 9 pol. (15,24 × 22,86 cm)",6,9],["6,14 × 9,21 pol.",6.14,9.21],["7 × 10 pol.",7,10],["8 × 10 pol.",8,10],["8,5 × 11 pol. (A4 aprox.)",8.5,11],["A5 — 14,8 × 21 cm",5.8268,8.2677]];
+const trimHardcover=[["5,5 × 8,5 pol.",5.5,8.5],["6 × 9 pol.",6,9],["6,14 × 9,21 pol.",6.14,9.21],["7 × 10 pol.",7,10],["8,25 × 11 pol.",8.25,11]];
+function fillTrims(){
+ const list=mode==="hardcover-cover"?trimHardcover:trimPaperback;
+ $("#cvTrim").innerHTML=list.map((v,i)=>'<option value="'+i+'">'+v[0]+'</option>').join("");
+ $("#cvTrim").value=mode==="hardcover-cover"?"1":"3";
+}
+function dimensions(){
+ const list=mode==="hardcover-cover"?trimHardcover:trimPaperback;
+ const t=list[Number($("#cvTrim").value)]||list[0],pages=Math.max(1,Number($("#cvPages").value)||1);
+ let factor=0.002252;
+ if($("#cvInterior").value==="premium")factor=0.002347;
+ if($("#cvPaper").value==="cream")factor=0.0025;
+ const spine=pages*factor;
+ if(mode==="paperback-cover"){
+  const bleed=.125,w=2*t[1]+spine+2*bleed,h=t[2]+2*bleed;
+  return {w,h,spine,pages,trimW:t[1],trimH:t[2],bleed,boardW:t[1],boardH:t[2],wrap:0,hinge:0};
+ }
+ const boardW=t[1]+5/25.4,boardH=t[2]+6/25.4,wrap=15/25.4,hardSpine=spine+4.8/25.4;
+ return {w:2*boardW+hardSpine+2*wrap,h:boardH+2*wrap,spine:hardSpine,pages,trimW:t[1],trimH:t[2],boardW,boardH,bleed:0,wrap,hinge:10/25.4};
+}
+function drawText(text,x,y,maxWidth,font,color,align="center",lineHeight=1.2,maxLines=8){
+ ctx.fillStyle=color;ctx.font=font;ctx.textAlign=align;ctx.textBaseline="top";
+ const words=String(text||"").split(/\s+/),lines=[];let line="";
+ words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});
+ if(line)lines.push(line);
+ lines.slice(0,maxLines).forEach((v,i)=>ctx.fillText(v,x,y+i*parseFloat(font.match(/[\d.]+px/)?.[0]||"20")*lineHeight,maxWidth));
+}
+function drawCover(target,scale=1,withGuides=false){
+ const m=dimensions(),ratio=scale*96;
+ const W=Math.round(m.w*ratio),H=Math.round(m.h*ratio);
+ target.width=W;target.height=H;
+ const c=target.getContext("2d"),old=ctx; // drawing is routed through the requested context below
+ const bg=$("#cvBg").value,ink=$("#cvInk").value;
+ c.fillStyle=bg;c.fillRect(0,0,W,H);
+ const unit=ratio,wrap=m.wrap*unit,bleed=m.bleed*unit,backW=m.boardW*unit,frontW=backW,sp=m.spine*unit,boardH=m.boardH*unit;
+ const panelH=boardH,outer=mode==="hardcover-cover"?wrap:bleed;
+ const backX=outer,spineX=backX+backW,frontX=spineX+sp,frontY=outer;
+ const frontPanel=mode==="hardcover-cover"?{x:frontX,y:frontY,w:frontW,h:panelH}:{x:frontX,y:frontY,w:frontW,h:panelH};
+ c.save();c.globalAlpha=.24;
+ if(image){const iw=image.width,ih=image.height,s=Math.max(W/iw,H/ih);c.drawImage(image,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s)}
+ c.restore();
+ const panelBg=mode==="hardcover-cover"?"rgba(255,255,255,.045)":"rgba(255,255,255,.04)";
+ c.fillStyle=panelBg;c.fillRect(backX,frontY,backW,panelH);c.fillRect(frontX,frontY,frontW,panelH);
+ const template=$("#cvTemplate").value;
+ c.strokeStyle=ink;c.globalAlpha=.45;c.lineWidth=Math.max(1,unit*.012);
+ if(template==="editorial"){c.strokeRect(frontX+unit*.22,frontY+unit*.22,frontW-unit*.44,panelH-unit*.44)}
+ else if(template==="modern"){c.globalAlpha=.12;c.fillStyle=ink;c.fillRect(frontX,frontY+panelH*.16,frontW,panelH*.66)}
+ else if(template==="bold"){c.globalAlpha=.16;c.fillStyle=ink;c.fillRect(frontX,frontY+panelH*.2,frontW,panelH*.6)}
+ c.globalAlpha=1;
+ const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),back=$("#cvBack").value.trim();
+ const frontCenter=frontX+frontW/2,backCenter=backX+backW/2,margin=frontW*.13;
+ const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52)));
+ drawText(title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px "+(template==="editorial"?"Georgia":"Arial"),ink,"center",1.16,5);
+ if(sub)drawText(sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px Arial",ink,"center",1.35,4);
+ if(author)drawText(author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px Arial",ink,"center",1.2,2);
+ if(back){
+  const bx=backCenter-backW*.37,by=frontY+panelH*.17;
+  drawText(back,bx,by,backW*.74,"400 "+Math.max(12,backW*.035)+"px Arial",ink,"left",1.5,22);
+ }
+ if(m.pages>79&&sp>unit*.24){
+  c.save();c.translate(spineX+sp/2,frontY+panelH/2);c.rotate(-Math.PI/2);
+  c.fillStyle=ink;c.font="600 "+Math.max(11,Math.min(sp*.35,24))+"px Georgia";c.textAlign="center";c.textBaseline="middle";
+  c.fillText(title.slice(0,48),0,0,Math.max(10,panelH*.78));c.restore();
+ }
+ if(withGuides){
+  c.save();c.strokeStyle="#e04b45";c.lineWidth=Math.max(1,unit*.008);c.setLineDash([unit*.05,unit*.035]);
+  c.strokeRect(outer,outer,backW+sp+frontW,panelH);
+  c.strokeStyle="#f0b43c";c.strokeRect(frontX+unit*.125,frontY+unit*.125,frontW-unit*.25,panelH-unit*.25);
+  if(mode==="hardcover-cover"){
+   c.strokeStyle="#3c9a72";c.strokeRect(backX+unit*.635,frontY+unit*.635,backW-unit*1.27,panelH-unit*1.27);
+   c.strokeRect(frontX+unit*.635,frontY+unit*.635,frontW-unit*1.27,panelH-unit*1.27);
+   c.strokeStyle="#4c86c6";c.strokeRect(spineX-unit*.394,frontY,unit*.394,panelH);c.strokeRect(spineX+sp,frontY,unit*.394,panelH);
+  }
+  // Reserva visual de código de barras; nenhum código fictício é criado.
+  const bw=2*unit,bh=1.2*unit;
+  const bx=mode==="hardcover-cover"?backX+backW-bw-unit*.15:backX+backW-bw-unit*.15;
+  const by=frontY+panelH-bh-unit*.15;
+  c.setLineDash([]);c.fillStyle="#fff";c.fillRect(bx,by,bw,bh);c.strokeStyle="#a4aaa5";c.strokeRect(bx,by,bw,bh);
+  c.fillStyle="#333";c.font=Math.max(8,unit*.035)+"px Arial";c.textAlign="center";c.fillText("ÁREA DO CÓDIGO DE BARRAS",bx+bw/2,by+bh/2);
+  c.restore();
+ }
+ if($("#cvDirection").value==="rtl"&&mode!=="universal-cover"){
+  // Espelha a disposição dos painéis para leitura da direita para a esquerda.
+  const temp=document.createElement("canvas");temp.width=W;temp.height=H;temp.getContext("2d").drawImage(target,0,0);c.save();c.clearRect(0,0,W,H);c.translate(W,0);c.scale(-1,1);c.drawImage(temp,0,0);c.restore();
+ }
+ return {w:W,h:H,dimensions:m};
+}
+function refresh(){
+ if(mode==="universal-cover"){drawUniversal();return}
+ const out=drawCover(canvas,96/96,$("#cvGuides").checked);
+ const m=out.dimensions;
+ $("#cvMetrics").innerHTML="<strong>Dimensão calculada:</strong> "+m.w.toFixed(3)+" × "+m.h.toFixed(3)+" pol. ("+(m.w*25.4).toFixed(1)+" × "+(m.h*25.4).toFixed(1)+" mm)<br><strong>Lombada:</strong> "+m.spine.toFixed(3)+" pol. ("+(m.spine*25.4).toFixed(1)+" mm)<br><strong>Resolução de exportação:</strong> 300 DPI";
+ $("#cvNote").textContent=mode==="paperback-cover"?"Capa comum: ficheiro completo com contracapa + lombada + frente e sangria de 0,125 pol. nas extremidades. O código de barras fica reservado para a KDP. Confirma sempre a medida final no Previewer da KDP.":"Capa dura: estrutura case laminate com abas de dobra, dobradiças e lombada. A largura da lombada é uma estimativa calculada; confirma a dimensão exata e descarrega o modelo oficial no calculador KDP antes de enviar.";
+}
+function drawUniversal(){
+ const sizes={kindle:[1600,2560],ebook:[1200,1800],social:[1080,1350],square:[1600,1600]},d=sizes[$("#cvSize").value]||sizes.ebook;
+ canvas.width=600;canvas.height=Math.round(600*d[1]/d[0]);const w=canvas.width,h=canvas.height,c=canvas.getContext("2d"),bg=$("#cvBg").value,ink=$("#cvInk").value,t=$("#cvTemplate").value,a=$("#cvAlign").value;
+ c.fillStyle=bg;c.fillRect(0,0,w,h);if(image){const sc=Math.max(w/image.width,h/image.height),iw=image.width*sc,ih=image.height*sc;c.save();c.globalAlpha=.42;c.drawImage(image,(w-iw)/2,(h-ih)/2,iw,ih);c.restore()}
+ if(t==="editorial"){c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(35,35,w-70,h-70)}else{c.fillStyle=ink;c.globalAlpha=t==="modern"?.13:.18;c.fillRect(0,h*.14,w,h*.7);c.globalAlpha=1}
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),x=a==="left"?w*.13:w/2,y=a==="bottom"?h*.59:t==="editorial"?h*.34:h*.32,max=w*.76;
- ctx.fillStyle=ink;ctx.textAlign=a==="left"?"left":"center";ctx.textBaseline="top";
- let fs=Math.min(58,Math.max(29,Math.floor(w/(Math.max(10,title.length)*.55))));ctx.font="700 "+fs+"px "+(t==="editorial"?"Georgia":"Arial");
- const words=title.split(/\s+/);let line="",lines=[];words.forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>max&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);
- let yy=y;lines.slice(0,5).forEach(v=>{ctx.fillText(v,x,yy,max);yy+=fs*1.16});
- if(sub){yy+=20;ctx.font="400 "+Math.max(18,fs*.38)+"px Arial";wrap(sub,x,yy,max,Math.max(24,fs*.52))}
- if(author){ctx.font="600 "+Math.max(17,fs*.34)+"px Arial";ctx.fillText(author,x,h*.86,max)}
- const d=sizes[$("#cvSize").value]||sizes.ebook;$("#cvCheck").textContent=$("#cvSize").value==="kindle"?"KDP: 1600 × 2560 px; proporção vertical recomendada. Capa frontal apenas; não incluir lombada, contracapa, código de barras ou preço.":"Formato escolhido: "+d[0]+" × "+d[1]+" px. Confirma as especificações da plataforma onde vais publicar.";
+ const fs=Math.min(58,Math.max(29,Math.floor(w/(Math.max(10,title.length)*.55))));
+ const words=title.split(/\\s+/);let line="",lines=[];words.forEach(word=>{const test=line?line+" "+word:word;if(c.measureText(test).width>max&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);
+ c.fillStyle=ink;c.textAlign=a==="left"?"left":"center";c.textBaseline="top";c.font="700 "+fs+"px "+(t==="editorial"?"Georgia":"Arial");
+ let yy=y;lines.slice(0,5).forEach(v=>{c.fillText(v,x,yy,max);yy+=fs*1.16});
+ if(sub){c.font="400 "+Math.max(18,fs*.38)+"px Arial";c.fillText(sub,x,yy+20,max)}
+ if(author){c.font="600 "+Math.max(17,fs*.34)+"px Arial";c.fillText(author,x,h*.86,max)}
+ $("#cvMetrics").textContent="Formato digital: "+d[0]+" × "+d[1]+" px. Capa frontal apenas.";
+ $("#cvNote").textContent="Criador independente para capas digitais e materiais gráficos. Não é um modelo de impressão KDP.";
 }
-function wrap(s,x,y,m,l){let line="";s.split(/\s+/).forEach(word=>{const test=line?line+" "+word:word;if(ctx.measureText(test).width>m&&line){ctx.fillText(line,x,y,m);line=word;y+=l}else line=test});if(line)ctx.fillText(line,x,y,m)}
+function loadProject(){
+ const list=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]");
+ const p=list.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0];projectId=p?.id||null;
+ $("#cvTitle").value=p?.title||"";$("#cvSubtitle").value=p?.subtitle||"";$("#cvAuthor").value=p?.author||"";
+}
 function open(kind){
- mode=kind;image=null;projectId=null;const list=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]");
- if(list.length){const p=list.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0];projectId=p.id;$("#cvTitle").value=p.title||"";$("#cvSubtitle").value=p.subtitle||"";$("#cvAuthor").value=p.author||""}else{$("#cvTitle").value="";$("#cvSubtitle").value="";$("#cvAuthor").value=""}
- $("#cvHeading").textContent=kind==="ebook-cover"?"Criador de capa Kindle":"Criador de capas universal";$("#cvSize").value=kind==="ebook-cover"?"kindle":"ebook";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";
- const saved=list.find(p=>p.id===projectId)?.coverConfig;if(saved){$("#cvTemplate").value=saved.template||"editorial";$("#cvBg").value=saved.bg||"#173c35";$("#cvInk").value=saved.ink||"#ffffff";$("#cvAlign").value=saved.align||"center";$("#cvSize").value=saved.size||$("#cvSize").value}
- resize();dlg.showModal();
+ mode=kind;image=null;$("#cvImage").value="";loadProject();
+ const print=kind!=="universal-cover";
+ $("#cvPrintFields").classList.toggle("cv-hidden",!print);$("#cvUniversalFields").classList.toggle("cv-hidden",print);
+ $("#cvHeading").textContent=kind==="paperback-cover"?"Capa comum KDP":kind==="hardcover-cover"?"Capa dura KDP":"Criador Universal";
+ $("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvBack").value="";
+ if(print){fillTrims();$("#cvInterior").value="bw";$("#cvPaper").value="white";$("#cvPages").value="120";$("#cvDirection").value="ltr";$("#cvGuides").checked=true}
+ else $("#cvSize").value="ebook";
+ refresh();dlg.showModal();
 }
-document.addEventListener("click",e=>{const c=e.target.closest("[data-module]");if(!c||!["ebook-cover","universal-cover"].includes(c.dataset.module))return;e.preventDefault();e.stopImmediatePropagation();open(c.dataset.module)},true);
+document.addEventListener("click",e=>{const card=e.target.closest("[data-module]");if(!card||!["paperback-cover","hardcover-cover","universal-cover"].includes(card.dataset.module))return;e.preventDefault();e.stopImmediatePropagation();open(card.dataset.module)},true);
 $("#cvClose").addEventListener("click",()=>dlg.close());
-["#cvTitle","#cvSubtitle","#cvAuthor","#cvTemplate","#cvBg","#cvInk","#cvAlign"].forEach(s=>$(s).addEventListener("input",draw));$("#cvSize").addEventListener("change",resize);
-$("#cvImage").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>12*1024*1024){alert("Escolhe uma imagem inferior a 12 MB.");return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{image=im;draw()};im.src=r.result};r.readAsDataURL(f)});
-$("#cvDownload").addEventListener("click",()=>{const d=sizes[$("#cvSize").value]||sizes.ebook,out=document.createElement("canvas");out.width=d[0];out.height=d[1];out.getContext("2d").drawImage(canvas,0,0,d[0],d[1]);out.toBlob(blob=>{if(!blob){alert("Não foi possível exportar.");return}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=(($("#cvTitle").value||"capa").trim().replace(/[^\p{L}\p{N}-]+/gu,"-")||"capa")+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},"image/jpeg",.94)});
-$("#cvSave").addEventListener("click",()=>{const list=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]"),p=list.find(x=>x.id===projectId);if(!p){alert("Cria ou abre um livro primeiro para associar a configuração.");return}p.coverConfig={mode:mode,template:$("#cvTemplate").value,bg:$("#cvBg").value,ink:$("#cvInk").value,align:$("#cvAlign").value,size:$("#cvSize").value,title:$("#cvTitle").value,subtitle:$("#cvSubtitle").value,author:$("#cvAuthor").value,updated:Date.now()};localStorage.setItem("editorLivros.projects",JSON.stringify(list));alert("Configuração guardada. Descarrega também o JPEG para manter a imagem final.")});
-$("#cvReset").addEventListener("click",()=>{image=null;$("#cvImage").value="";$("#cvTemplate").value="editorial";$("#cvSubtitle").value="";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvAlign").value="center";draw()});
+["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvSize","#cvAlign"].forEach(s=>$(s).addEventListener("input",refresh));
+$("#cvTrim").addEventListener("change",refresh);$("#cvSize").addEventListener("change",refresh);
+$("#cvImage").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>12*1024*1024){alert("Escolhe uma imagem inferior a 12 MB.");return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{image=im;refresh()};im.src=r.result};r.readAsDataURL(f)});
+function slug(){return ($("#cvTitle").value||"capa").trim().replace(/[^\\p{L}\\p{N}-]+/gu,"-")||"capa"}
+function exportCanvas(){
+ if(mode==="universal-cover"){
+  const d={kindle:[1600,2560],ebook:[1200,1800],social:[1080,1350],square:[1600,1600]}[$("#cvSize").value]||[1200,1800];
+  const out=document.createElement("canvas");out.width=d[0];out.height=d[1];const temp=canvas;const c=out.getContext("2d");c.drawImage(temp,0,0,d[0],d[1]);return out;
+ }
+ const m=dimensions(),dpi=300,out=document.createElement("canvas");
+ const result=drawCover(out,dpi/96,false);return out;
+}
+$("#cvJpg").addEventListener("click",()=>{const out=exportCanvas();out.toBlob(blob=>{if(!blob){alert("Não foi possível gerar o JPG. Tenta reduzir o tamanho do livro.");return}const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=slug()+"-"+(mode==="paperback-cover"?"capa-comum":mode==="hardcover-cover"?"capa-dura":"capa-digital")+".jpg";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)},"image/jpeg",.94)});
+$("#cvPdf").addEventListener("click",()=>{
+ if(mode==="universal-cover"){alert("O PDF de impressão está disponível nas ferramentas KDP. Para esta capa digital, usa o JPG.");return}
+ const m=dimensions(),out=exportCanvas(),url=out.toDataURL("image/jpeg",.96),win=window.open("","_blank");
+ if(!win){alert("Permite abrir pop-ups para preparar o PDF.");return}
+ win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+esc($("#cvTitle").value||"Capa KDP")+'</title><style>@page{size:'+m.w+'in '+m.h+'in;margin:0}html,body{margin:0;padding:0;width:'+m.w+'in;height:'+m.h+'in}img{display:block;width:'+m.w+'in;height:'+m.h+'in}</style></head><body><img src="'+url+'"><script>window.onload=()=>{setTimeout(()=>window.print(),350)};<\\/script></body></html>');
+ win.document.close();
+});
+$("#cvSave").addEventListener("click",()=>{
+ const list=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]"),p=list.find(x=>x.id===projectId);
+ if(!p){alert("Cria ou abre um livro primeiro para associar a configuração.");return}
+ p.coverConfig={mode,template:$("#cvTemplate").value,bg:$("#cvBg").value,ink:$("#cvInk").value,title:$("#cvTitle").value,subtitle:$("#cvSubtitle").value,author:$("#cvAuthor").value,back:$("#cvBack").value,trim:$("#cvTrim").value,pages:$("#cvPages").value,interior:$("#cvInterior").value,paper:$("#cvPaper").value,direction:$("#cvDirection").value,updated:Date.now()};
+ localStorage.setItem("editorLivros.projects",JSON.stringify(list));alert("Configuração guardada neste dispositivo.");
+});
+$("#cvReset").addEventListener("click",()=>{image=null;$("#cvImage").value="";$("#cvTemplate").value="editorial";$("#cvSubtitle").value="";$("#cvBack").value="";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";refresh()});
 })();
