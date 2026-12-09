@@ -219,7 +219,7 @@ function refreshSectionJump(){
  const select=$("#sectionJump");if(!select)return;
  const previous=select.value;
  const headings=[...$("#editor").querySelectorAll("h1,h2,h3")].filter(h=>!h.closest(".title-page,.toc-page,.copyright-page,.dedication-page,.acknowledgements-page,.epigraph-page"));
- select.innerHTML='<option value="">Ir para secção…</option><option value="__start__">↥ Início do texto (após índice)</option>';
+ select.innerHTML='<option value="">Ir para secção…</option><option value="__before_toc__">↥ Antes do índice</option><option value="__start__">Início do texto</option>';
  headings.forEach((h,i)=>{
   if(!h.id)h.id="jump-"+makeSlug(h.textContent)+"-"+(i+1);
   const option=document.createElement("option");option.value=h.id;
@@ -252,7 +252,17 @@ $("#sectionJump").addEventListener("change",()=>{
  const editor=$("#editor");
  const range=document.createRange();
  let target;
- if(id==="__start__"||!id){
+ if(id==="__before_toc__"){
+  target=editor.querySelector(".toc-page");
+  if(target){
+   target.scrollIntoView({behavior:"smooth",block:"center"});
+   range.setStartBefore(target);range.collapse(true);
+  }else{
+   target=firstEditableBookBlock(editor);
+   target.scrollIntoView({behavior:"smooth",block:"center"});
+   range.selectNodeContents(target);range.collapse(true);
+  }
+ }else if(id==="__start__"||!id){
   target=firstEditableBookBlock(editor);
   target.scrollIntoView({behavior:"smooth",block:"center"});
   range.selectNodeContents(target);range.collapse(true);
