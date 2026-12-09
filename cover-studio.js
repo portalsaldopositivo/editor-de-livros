@@ -30,15 +30,18 @@ dlg.innerHTML=`
   <label>Título do livro<input id="cvTitle" maxlength="100" placeholder="Título do livro"></label>
   <label>Subtítulo<input id="cvSubtitle" maxlength="150" placeholder="Subtítulo"></label>
   <label>Autor / marca<input id="cvAuthor" maxlength="80" placeholder="Nome do autor"></label>
-  <label>Texto da contracapa<textarea id="cvBack" maxlength="900" placeholder="Apresentação do livro, resumo ou mensagem ao leitor."></textarea></label>
+  <label>Descrição / sinopse do livro<textarea id="cvBack" maxlength="900" placeholder="Apresenta o tema, o conteúdo e o que o leitor vai encontrar."></textarea></label>
+  <label>Sobre o autor<textarea id="cvBio" maxlength="450" placeholder="Uma breve apresentação do autor."></textarea></label>
+  <label>Layout da contracapa<select id="cvBackLayout"><option value="editorial">Descrição + caixa Sobre o autor</option><option value="divided">Duas secções com divisor</option><option value="minimal">Minimalista — texto e assinatura</option></select></label>
+  <div class="cv-pair"><label>Tipo de letra<select id="cvFontFamily"><option value="Georgia">Georgia — editorial</option><option value="Arial">Arial — moderno</option><option value="Times New Roman">Times New Roman — clássico</option><option value="Trebuchet MS">Trebuchet MS — contemporâneo</option></select></label><label>Cor das letras<input id="cvInk" type="color" value="#ffffff"></label></div>
   <label>Imagem da frente (opcional)<input id="cvImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
   <label class="cv-check"><input id="cvImageHasText" type="checkbox" checked style="width:auto"> A imagem já contém título, subtítulo e autor</label>
-  <p class="cv-note">Clica na contracapa (lado esquerdo) para editar o texto. Clica na frente (lado direito) para escolher/ajustar a imagem. A imagem fica limitada à frente e à sangria exterior — nunca à contracapa ou à lombada.</p>
+  <p class="cv-note">Na contracapa podes separar a sinopse da apresentação do autor e escolher um dos três layouts. O tipo de letra e a cor aplicam-se aos textos da capa. Clica na frente para escolher/ajustar a imagem.</p>
   <label>Zoom da imagem <span id="cvZoomValue">100%</span><input id="cvImageZoom" type="range" min="100" max="250" step="1" value="100"></label>
   <label>Posição horizontal <span id="cvXValue">50%</span><input id="cvImageX" type="range" min="0" max="100" step="1" value="50"></label>
   <label>Posição vertical <span id="cvYValue">50%</span><input id="cvImageY" type="range" min="0" max="100" step="1" value="50"></label>
   <button id="cvImageCenter" type="button">Centrar imagem</button>
-  <div class="cv-pair"><label>Cor principal<input id="cvBg" type="color" value="#173c35"></label><label>Cor do texto<input id="cvInk" type="color" value="#ffffff"></label></div>
+  <div class="cv-pair"><label>Cor de fundo<input id="cvBg" type="color" value="#173c35"></label><label>Cor de destaque<input id="cvAccent" type="color" value="#c69b52"></label></div>
   <div id="cvPrintFields">
    <label>Formato / tamanho<select id="cvTrim"></select></label>
    <div class="cv-pair"><label>Tipo de impressão<select id="cvInterior"><option value="bw">Preto e branco</option><option value="standard">Cor padrão</option><option value="premium">Cor premium</option></select></label><label>Papel<select id="cvPaper"><option value="white">Branco</option><option value="cream">Creme</option></select></label></div>
@@ -126,7 +129,7 @@ function drawCover(target,scale=1,withGuides=false){
  const template=$("#cvTemplate").value;
  // Identidade visual consistente em toda a extensão da capa: contracapa, lombada e frente.
  const panels=[{x:backX,w:backW},{x:frontX,w:frontW}];
- const gold="#c69b52";
+ const gold=$("#cvAccent").value||"#c69b52";
  c.save();
  if(template==="editorial"){
   c.strokeStyle=gold;c.globalAlpha=.96;c.lineWidth=Math.max(1,unit*.018);
@@ -180,15 +183,40 @@ function drawCover(target,scale=1,withGuides=false){
  c.restore();
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),back=$("#cvBack").value.trim();
  const frontCenter=frontX+frontW/2,backCenter=backX+backW/2,margin=frontW*.13;
- const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52)));
+ const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52))),fontFamily=$("#cvFontFamily").value||"Georgia";
  if(!image||!$("#cvImageHasText").checked){
-  drawText(c,title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px "+(template==="editorial"?"Georgia":"Arial"),ink,"center",1.16,5);
-  if(sub)drawText(c,sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px Arial",ink,"center",1.35,4);
-  if(author)drawText(c,author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px Arial",ink,"center",1.2,2);
+  drawText(c,title,frontCenter,frontY+panelH*.29,frontW*.76,"700 "+titleSize+"px \""+fontFamily+"\"",ink,"center",1.16,5);
+  if(sub)drawText(c,sub,frontCenter,frontY+panelH*.53,frontW*.72,"400 "+Math.max(14,titleSize*.34)+"px \""+fontFamily+"\"",ink,"center",1.35,4);
+  if(author)drawText(c,author,frontCenter,frontY+panelH*.86,frontW*.72,"600 "+Math.max(14,titleSize*.3)+"px \""+fontFamily+"\"",ink,"center",1.2,2);
  }
- if(back){
-  const bx=backCenter-backW*.37,by=frontY+panelH*.17;
-  drawText(c,back,bx,by,backW*.74,"400 "+Math.max(12,backW*.035)+"px Arial",ink,"left",1.5,22);
+ if(back||$("#cvBio").value.trim()){
+  const bio=$("#cvBio").value.trim(),layout=$("#cvBackLayout").value||"editorial";
+  const pad=backW*.105,contentX=backX+pad,contentW=backW-pad*2;
+  const fs=Math.max(11,backW*.031),line=1.42;
+  const reservedW=backW*.30,reservedH=panelH*.18;
+  const bioY=frontY+panelH*.66,bioH=panelH*.20;
+  const bioW=layout==="minimal"?contentW:contentW-reservedW*.45;
+  if(layout==="editorial"){
+   if(back)drawText(c,back,contentX,frontY+panelH*.15,contentW,"400 "+fs+"px \""+fontFamily+"\"",ink,"left",line,14);
+   if(bio){
+    const boxX=contentX,boxY=bioY,boxW=bioW,boxH=bioH;
+    c.save();c.strokeStyle=gold;c.globalAlpha=.95;c.lineWidth=Math.max(1,unit*.012);c.strokeRect(boxX,boxY,boxW,boxH);
+    c.fillStyle=gold;c.font="700 "+Math.max(10,fs*.82)+"px \""+fontFamily+"\"";c.textAlign="left";c.textBaseline="top";c.fillText("SOBRE O AUTOR",boxX+unit*.12,boxY+unit*.10);
+    drawText(c,bio,boxX+unit*.12,boxY+unit*.10+fs*1.35,boxW-unit*.24,"400 "+Math.max(10,fs*.88)+"px \""+fontFamily+"\"",ink,"left",1.35,5);
+    c.restore();
+   }
+  }else if(layout==="divided"){
+   if(back)drawText(c,back,contentX,frontY+panelH*.15,contentW,"400 "+fs+"px \""+fontFamily+"\"",ink,"left",line,12);
+   if(bio){
+    const y=bioY;
+    c.save();c.strokeStyle=gold;c.lineWidth=Math.max(1,unit*.012);c.beginPath();c.moveTo(contentX,y-unit*.12);c.lineTo(contentX+bioW,y-unit*.12);c.stroke();
+    c.fillStyle=gold;c.font="700 "+Math.max(10,fs*.82)+"px \""+fontFamily+"\"";c.textAlign="left";c.textBaseline="top";c.fillText("SOBRE O AUTOR",contentX,y);
+    drawText(c,bio,contentX,y+fs*1.35,bioW,"400 "+Math.max(10,fs*.88)+"px \""+fontFamily+"\"",ink,"left",1.35,5);c.restore();
+   }
+  }else{
+   if(back)drawText(c,back,contentX,frontY+panelH*.17,contentW,"400 "+fs+"px \""+fontFamily+"\"",ink,"left",1.5,17);
+   if(bio)drawText(c,"Sobre o autor — "+bio,contentX,frontY+panelH*.72,contentW,"400 "+Math.max(10,fs*.9)+"px \""+fontFamily+"\"",ink,"left",1.35,5);
+  }
  }
  if(m.pages>79&&sp>unit*.24){
   c.save();c.translate(spineX+sp/2,frontY+panelH/2);c.rotate(-Math.PI/2);
@@ -257,7 +285,7 @@ function open(kind){
  const print=kind!=="universal-cover";
  $("#cvPrintFields").classList.toggle("cv-hidden",!print);$("#cvUniversalFields").classList.toggle("cv-hidden",print);
  $("#cvHeading").textContent=kind==="paperback-cover"?"Capa comum KDP":kind==="hardcover-cover"?"Capa dura KDP":"Criador Universal";
- $("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvBack").value="";
+ $("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvAccent").value="#c69b52";$("#cvBack").value="";$("#cvBio").value="";$("#cvBackLayout").value="editorial";$("#cvFontFamily").value="Georgia";
  if(print){fillTrims();$("#cvInterior").value="bw";$("#cvPaper").value="white";$("#cvPages").value="120";$("#cvPages").min=kind==="hardcover-cover"?"76":"24";$("#cvPages").max=kind==="hardcover-cover"?"550":"830";$("#cvDirection").value="ltr";$("#cvGuides").checked=true;$("#cvHardWidth").value="";$("#cvHardHeight").value="";$("#cvHardSpine").value=""}
  else $("#cvSize").value="ebook";
  refresh();dlg.showModal();
@@ -292,7 +320,7 @@ $("#cvCanvas").addEventListener("click",e=>{
   }
  }
 });
-["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvTemplate","#cvBg","#cvInk","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvHardWidth","#cvHardHeight","#cvHardSpine","#cvSize","#cvAlign","#cvImageHasText","#cvImageZoom","#cvImageX","#cvImageY"].forEach(sel=>$(sel).addEventListener("input",()=>{if(sel==="#cvImageZoom")$("#cvZoomValue").textContent=$("#cvImageZoom").value+"%";if(sel==="#cvImageX")$("#cvXValue").textContent=$("#cvImageX").value+"%";if(sel==="#cvImageY")$("#cvYValue").textContent=$("#cvImageY").value+"%";refresh()}));
+["#cvTitle","#cvSubtitle","#cvAuthor","#cvBack","#cvBio","#cvBackLayout","#cvFontFamily","#cvTemplate","#cvBg","#cvInk","#cvAccent","#cvTrim","#cvInterior","#cvPaper","#cvPages","#cvDirection","#cvGuides","#cvHardWidth","#cvHardHeight","#cvHardSpine","#cvSize","#cvAlign","#cvImageHasText","#cvImageZoom","#cvImageX","#cvImageY"].forEach(sel=>$(sel).addEventListener("input",()=>{if(sel==="#cvImageZoom")$("#cvZoomValue").textContent=$("#cvImageZoom").value+"%";if(sel==="#cvImageX")$("#cvXValue").textContent=$("#cvImageX").value+"%";if(sel==="#cvImageY")$("#cvYValue").textContent=$("#cvImageY").value+"%";refresh()}));
 $("#cvImageCenter").addEventListener("click",()=>{$("#cvImageZoom").value="100";$("#cvImageX").value="50";$("#cvImageY").value="50";$("#cvZoomValue").textContent="100%";$("#cvXValue").textContent="50%";$("#cvYValue").textContent="50%";refresh()});
 $("#cvTrim").addEventListener("change",refresh);$("#cvSize").addEventListener("change",refresh);
 $("#cvImage").addEventListener("change",e=>{const f=e.target.files?.[0];if(!f)return;if(f.size>12*1024*1024){alert("Escolhe uma imagem inferior a 12 MB.");return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{image=im;refresh()};im.src=r.result};r.readAsDataURL(f)});
@@ -317,8 +345,8 @@ $("#cvPdf").addEventListener("click",()=>{
 $("#cvSave").addEventListener("click",()=>{
  const list=JSON.parse(localStorage.getItem("editorLivros.projects")||"[]"),p=list.find(x=>x.id===projectId);
  if(!p){alert("Cria ou abre um livro primeiro para associar a configuração.");return}
- p.coverConfig={mode,template:$("#cvTemplate").value,bg:$("#cvBg").value,ink:$("#cvInk").value,title:$("#cvTitle").value,subtitle:$("#cvSubtitle").value,author:$("#cvAuthor").value,back:$("#cvBack").value,trim:$("#cvTrim").value,pages:$("#cvPages").value,interior:$("#cvInterior").value,paper:$("#cvPaper").value,direction:$("#cvDirection").value,updated:Date.now()};
+ p.coverConfig={mode,template:$("#cvTemplate").value,bg:$("#cvBg").value,ink:$("#cvInk").value,title:$("#cvTitle").value,subtitle:$("#cvSubtitle").value,author:$("#cvAuthor").value,back:$("#cvBack").value,bio:$("#cvBio").value,backLayout:$("#cvBackLayout").value,fontFamily:$("#cvFontFamily").value,accent:$("#cvAccent").value,trim:$("#cvTrim").value,pages:$("#cvPages").value,interior:$("#cvInterior").value,paper:$("#cvPaper").value,direction:$("#cvDirection").value,updated:Date.now()};
  localStorage.setItem("editorLivros.projects",JSON.stringify(list));alert("Configuração guardada neste dispositivo.");
 });
-$("#cvReset").addEventListener("click",()=>{image=null;$("#cvImage").value="";$("#cvImageHasText").checked=true;$("#cvImageZoom").value="100";$("#cvImageX").value="50";$("#cvImageY").value="50";$("#cvZoomValue").textContent="100%";$("#cvXValue").textContent="50%";$("#cvYValue").textContent="50%";$("#cvTemplate").value="editorial";$("#cvSubtitle").value="";$("#cvBack").value="";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";refresh()});
+$("#cvReset").addEventListener("click",()=>{image=null;$("#cvImage").value="";$("#cvImageHasText").checked=true;$("#cvImageZoom").value="100";$("#cvImageX").value="50";$("#cvImageY").value="50";$("#cvZoomValue").textContent="100%";$("#cvXValue").textContent="50%";$("#cvYValue").textContent="50%";$("#cvTemplate").value="editorial";$("#cvSubtitle").value="";$("#cvBack").value="";$("#cvBio").value="";$("#cvBackLayout").value="editorial";$("#cvFontFamily").value="Georgia";$("#cvBg").value="#173c35";$("#cvInk").value="#ffffff";$("#cvAccent").value="#c69b52";refresh()});
 })();
