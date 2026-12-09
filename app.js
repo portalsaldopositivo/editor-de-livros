@@ -343,7 +343,7 @@ function setPrintPageSize(){
  const title=($("#bookTitle").value||"").replace(/["\\\\]/g,"");
  const author=($("#authorName").value||"").replace(/["\\\\]/g,"");
  const marginMap={narrow:"15mm",normal:"20mm",wide:"25mm"};const margin=marginMap[$("#pageMargins").value]||"20mm";
- style.textContent="@page{size:"+format+";margin:"+margin+" "+margin+" "+margin+";@top-left{content:"+JSON.stringify(title)+";font:8pt Arial,sans-serif;color:#777} @top-right{content:"+JSON.stringify(author)+";font:8pt Arial,sans-serif;color:#777} @bottom-center{content:counter(page);font:9pt Arial,sans-serif;color:#777}} @page:first{@top-left{content:none}@top-right{content:none}@bottom-center{content:none}}";
+ style.textContent="@page{size:"+format+";margin:"+margin+";}";
 }
 
 
