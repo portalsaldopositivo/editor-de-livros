@@ -97,3 +97,68 @@
 .book-preview.kindle-preview .preview-content{column-count:1;max-width:620px;padding:34px 28px;box-shadow:none;font-family:Georgia,serif;line-height:1.75}
 .book-preview.kindle-preview .preview-content .title-page,.book-preview.kindle-preview .preview-content .toc-page,.book-preview.kindle-preview .preview-content .preliminary-page{min-height:300px}
 @media(max-width:650px){.book-preview{padding:10px}.book-preview .preview-content{column-count:1;padding:28px 22px}.preview-controls label{margin-left:0;width:100%}.preview-controls input{flex:1}}
+
+
+/* === Sistema de paginação editorial === */
+:root{--print-ink:#252a27;--print-muted:#68716b}
+.page-editor{counter-reset:chapter}
+.page-editor h1.chapter-title{counter-increment:chapter;break-before:page;page-break-before:always;position:relative}
+.page-editor h1.chapter-title:before{content:"CAPÍTULO " counter(chapter);display:block;font:700 .43em/1.4 Arial,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:var(--book-accent);margin-bottom:1.2em}
+.page-editor.design-classic h1.chapter-title{text-align:center;padding-top:1.5em}
+.page-editor.design-classic h1.chapter-title:after{content:"";display:block;width:54px;border-top:1px solid #b89b72;margin:1em auto 0}
+.page-editor.design-modern h1.chapter-title{text-align:left;border-left:5px solid #24736b;padding:.2em 0 .2em .55em}
+.page-editor.design-workbook h1.chapter-title{text-align:left;background:#edf5ef;border-radius:8px;padding:1em}
+.page-editor h2{break-after:avoid;page-break-after:avoid}
+.page-editor h3{break-after:avoid;page-break-after:avoid}
+.page-editor p{orphans:3;widows:3}
+.page-editor img{max-width:100%;height:auto}
+.page-editor table{width:100%;border-collapse:collapse;margin:1.2em 0;font-size:.92em}
+.page-editor th,.page-editor td{border:1px solid #d8dfd9;padding:8px;text-align:left}
+.page-editor th{background:#edf2ee}
+.page-editor.design-classic blockquote{border-left:0;border-top:1px solid #b89b72;border-bottom:1px solid #b89b72;background:transparent;text-align:center;padding:1.2em 1em;font:italic 1.08em/1.7 Georgia,serif}
+.page-editor.design-modern blockquote{border-left:4px solid #24736b;background:#f1f7f6;border-radius:0 8px 8px 0}
+.page-editor.design-workbook blockquote{border:1px dashed #6e9b7e;background:#f4f9f4;border-radius:8px}
+.page-editor .running-header,.page-editor .running-footer{display:none}
+.page-editor .chapter-opening{break-before:page;page-break-before:always}
+.page-editor .section-divider{border:0;border-top:1px solid #d6ddd7;margin:2em auto;width:35%}
+
+/* Preview spread mimics fixed print sheets; Kindle remains fluid and single-column. */
+.book-preview.print-preview .preview-content{column-count:1;max-width:760px;padding:0;background:transparent;box-shadow:none}
+.book-preview.print-preview .preview-content>*{box-sizing:border-box}
+.book-preview.print-preview .preview-sheet{position:relative;background:#fff;width:min(100%,520px);min-height:620px;margin:0 auto 22px;padding:64px 58px 66px;box-shadow:0 3px 16px #243b3015;overflow:hidden}
+.book-preview.print-preview .preview-sheet:before{content:attr(data-header);position:absolute;top:25px;left:58px;right:58px;border-bottom:1px solid #e4e8e4;padding-bottom:9px;font:9px Arial,sans-serif;letter-spacing:.08em;color:#879189;text-transform:uppercase}
+.book-preview.print-preview .preview-sheet:after{content:attr(data-page);position:absolute;bottom:25px;left:0;right:0;text-align:center;font:10px Arial,sans-serif;color:#7a847d}
+.book-preview.print-preview .preview-sheet.no-running:before,.book-preview.print-preview .preview-sheet.no-running:after{display:none}
+.book-preview.print-preview .preview-sheet h1,.book-preview.print-preview .preview-sheet h2{break-after:avoid}
+.book-preview.print-preview .preview-sheet .title-page,.book-preview.print-preview .preview-sheet .toc-page,.book-preview.print-preview .preview-sheet .preliminary-page{min-height:480px}
+.book-preview.kindle-preview .preview-content{max-width:620px;background:#fffdf8;color:#292c29}
+@media(max-width:650px){.book-preview.print-preview .preview-sheet{min-height:560px;padding:54px 30px 58px}.book-preview.print-preview .preview-sheet:before{left:30px;right:30px}.book-preview.print-preview .preview-sheet:after{bottom:20px}}
+
+/* Print: separate first pages, chapter starts, mirrored margins and folios. */
+@media print{
+ @page{size:A5;margin:20mm 18mm 20mm}
+ @page:left{margin-left:22mm;margin-right:16mm}
+ @page:right{margin-left:16mm;margin-right:22mm}
+ @page:first{margin:0}
+ body.format-a4{--unused:1}
+ .topbar,.editor-head,.editor-meta,.design-panel,.paper-toolbar,.editor-actions,.helper,footer{display:none!important}
+ body{background:#fff!important;color:var(--print-ink)!important}
+ .shell{max-width:none!important;margin:0!important;padding:0!important}
+ .paper-wrap{background:#fff!important;padding:0!important;border-radius:0!important}
+ .page-editor{max-width:none!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;box-shadow:none!important;background:#fff!important;color:#111!important;font-size:11pt!important;line-height:1.62!important}
+ .page-editor p{orphans:3;widows:3}
+ .page-editor h1,.page-editor h2,.page-editor h3{break-after:avoid-page;page-break-after:avoid}
+ .page-editor .chapter-title{break-before:page;page-break-before:always}
+ .page-editor .page-break{break-before:page;page-break-before:always;height:0!important;margin:0!important;border:0!important}
+ .page-editor .page-break:after{display:none!important}
+ .page-editor .title-page,.page-editor .toc-page,.page-editor .preliminary-page{break-after:page;page-break-after:always;min-height:245mm!important}
+ .page-editor .title-page{break-before:page;page-break-before:always}
+ .page-editor .title-page h1{font-size:28pt!important}
+ .page-editor .copyright-page{justify-content:flex-end}
+ .page-editor .workbook-box{break-inside:avoid;page-break-inside:avoid}
+ .page-editor blockquote,.page-editor table{break-inside:avoid;page-break-inside:avoid}
+ .page-editor img{break-inside:avoid;page-break-inside:avoid}
+}
+@media print and (orientation:portrait){
+ body.format-a4 .page-editor{font-size:11pt!important}
+}
