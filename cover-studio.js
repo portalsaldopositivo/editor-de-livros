@@ -124,33 +124,60 @@ function drawCover(target,scale=1,withGuides=false){
   c.globalCompositeOperation="source-over";c.drawImage(image,dx,dy,dw,dh);c.restore();
  }
  const template=$("#cvTemplate").value;
- // O acabamento editorial dourado deve envolver a contracapa, a lombada e a frente.
+ // Identidade visual consistente em toda a extensão da capa: contracapa, lombada e frente.
+ const panels=[{x:backX,w:backW},{x:frontX,w:frontW}];
+ const gold="#c69b52";
+ c.save();
  if(template==="editorial"){
-  c.save();
-  c.strokeStyle="#c69b52";c.globalAlpha=.95;c.lineWidth=Math.max(1,unit*.018);
-  const frameInset=unit*.22;
-  c.strokeRect(backX+frameInset,frontY+frameInset,backW-frameInset*2,panelH-frameInset*2);
-  c.strokeRect(frontX+frameInset,frontY+frameInset,frontW-frameInset*2,panelH-frameInset*2);
-  // Filetes dourados nas duas extremidades da lombada, sem invadir as dobradiças.
-  const spineInset=Math.min(unit*.045,sp*.12);
-  if(sp>unit*.12){
-   c.strokeRect(spineX+spineInset,frontY+frameInset,Math.max(1,sp-2*spineInset),panelH-frameInset*2);
+  c.strokeStyle=gold;c.globalAlpha=.96;c.lineWidth=Math.max(1,unit*.018);
+  const inset=unit*.22;
+  panels.forEach(p=>{
+   c.strokeRect(p.x+inset,frontY+inset,p.w-2*inset,panelH-2*inset);
+   // Cantos ornamentais duplos, discretos e adequados a vários géneros.
+   const k=unit*.22;
    c.lineWidth=Math.max(1,unit*.012);
-   c.beginPath();
-   c.moveTo(spineX+sp*.25,frontY+frameInset*1.7);c.lineTo(spineX+sp*.75,frontY+frameInset*1.7);
-   c.moveTo(spineX+sp*.25,frontY+panelH-frameInset*1.7);c.lineTo(spineX+sp*.75,frontY+panelH-frameInset*1.7);
-   c.stroke();
+   [[p.x+inset,frontY+inset,1,1],[p.x+p.w-inset,frontY+inset,-1,1],[p.x+inset,frontY+panelH-inset,1,-1],[p.x+p.w-inset,frontY+panelH-inset,-1,-1]].forEach(([x,y,sx,sy])=>{
+    c.beginPath();c.moveTo(x+sx*k,y);c.lineTo(x,y);c.lineTo(x,y+sy*k);c.stroke();
+   });
+  });
+  const si=Math.min(unit*.045,sp*.12);
+  if(sp>unit*.12){
+   c.lineWidth=Math.max(1,unit*.015);c.strokeRect(spineX+si,frontY+unit*.22,Math.max(1,sp-2*si),panelH-unit*.44);
+   c.lineWidth=Math.max(1,unit*.012);c.beginPath();
+   c.moveTo(spineX+sp*.25,frontY+unit*.34);c.lineTo(spineX+sp*.75,frontY+unit*.34);
+   c.moveTo(spineX+sp*.25,frontY+panelH-unit*.34);c.lineTo(spineX+sp*.75,frontY+panelH-unit*.34);c.stroke();
   }
-  c.restore();
  }else if(template==="modern"){
-  c.save();c.globalAlpha=.12;c.fillStyle=ink;
-  c.fillRect(backX,frontY+panelH*.16,backW,panelH*.66);
-  c.fillRect(frontX,frontY+panelH*.16,frontW,panelH*.66);c.restore();
+  panels.forEach(p=>{
+   c.fillStyle=ink;c.globalAlpha=.10;c.fillRect(p.x,frontY+panelH*.12,p.w,panelH*.76);
+   c.globalAlpha=.8;c.fillStyle=gold;c.fillRect(p.x+unit*.18,frontY+panelH*.12,unit*.045,panelH*.76);
+   c.globalAlpha=.45;c.fillRect(p.x+unit*.18,frontY+panelH*.12,p.w-unit*.36,unit*.018);
+   c.fillRect(p.x+unit*.18,frontY+panelH*.88,p.w-unit*.36,unit*.018);
+  });
+  if(sp>unit*.12){c.globalAlpha=.75;c.fillStyle=gold;c.fillRect(spineX+sp*.42,frontY+panelH*.2,Math.max(1,sp*.16),panelH*.6)}
  }else if(template==="bold"){
-  c.save();c.globalAlpha=.16;c.fillStyle=ink;
-  c.fillRect(backX,frontY+panelH*.2,backW,panelH*.6);
-  c.fillRect(frontX,frontY+panelH*.2,frontW,panelH*.6);c.restore();
+  panels.forEach((p,i)=>{
+   c.globalAlpha=.16;c.fillStyle=ink;c.fillRect(p.x,frontY+panelH*.14,p.w,panelH*.72);
+   c.globalAlpha=.9;c.fillStyle=gold;
+   c.fillRect(p.x,frontY+panelH*.14,p.w,unit*.055);
+   c.fillRect(p.x,frontY+panelH*.86,p.w,unit*.055);
+   c.globalAlpha=.65;c.fillRect(p.x+unit*.16,frontY+panelH*.14,unit*.035,panelH*.72);
+   c.fillRect(p.x+p.w-unit*.195,frontY+panelH*.14,unit*.035,panelH*.72);
+  });
+  if(sp>unit*.12){c.globalAlpha=.9;c.fillStyle=gold;c.fillRect(spineX+sp*.38,frontY+panelH*.14,Math.max(1,sp*.24),panelH*.72)}
+ }else if(template==="workbook"){
+  panels.forEach(p=>{
+   c.globalAlpha=.16;c.fillStyle=ink;c.fillRect(p.x+unit*.15,frontY+panelH*.12,p.w-unit*.3,panelH*.76);
+   c.globalAlpha=.85;c.strokeStyle=gold;c.lineWidth=Math.max(1,unit*.014);
+   c.setLineDash([unit*.07,unit*.035]);
+   c.strokeRect(p.x+unit*.19,frontY+panelH*.16,p.w-unit*.38,panelH*.68);
+   c.setLineDash([]);
+   c.fillStyle=gold;c.globalAlpha=.9;
+   c.beginPath();c.arc(p.x+p.w/2,frontY+panelH*.16,unit*.075,0,Math.PI*2);c.fill();
+  });
+  if(sp>unit*.12){c.globalAlpha=.8;c.fillStyle=gold;c.fillRect(spineX+sp*.3,frontY+panelH*.2,Math.max(1,sp*.4),panelH*.6)}
  }
+ c.restore();
  const title=$("#cvTitle").value.trim()||"Título do livro",sub=$("#cvSubtitle").value.trim(),author=$("#cvAuthor").value.trim(),back=$("#cvBack").value.trim();
  const frontCenter=frontX+frontW/2,backCenter=backX+backW/2,margin=frontW*.13;
  const titleSize=Math.max(18,Math.min(frontW*.105,frontW/(Math.max(8,title.length)*.52)));
