@@ -187,3 +187,14 @@
 .book-preview.print-preview .preview-sheet-content{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;box-shadow:none!important;column-count:1!important;column-rule:0!important;min-height:0}
 .book-preview.print-preview .preview-sheet-content p{margin:0 0 .95em}
 .book-preview.print-preview .preview-sheet-content h1,.book-preview.print-preview .preview-sheet-content h2,.book-preview.print-preview .preview-sheet-content h3{break-after:avoid}
+
+
+/* Navegação rápida entre capítulos e secções */
+#sectionJump{max-width:190px;min-width:145px;border:1px solid #d7dfd9;background:#fff;border-radius:7px;padding:8px;color:var(--green);font-size:12px}
+.preview-sheet:before,.preview-sheet:after{content:none!important}
+.preview-sheet{position:relative}
+.preview-sheet-content{display:block!important;column-count:1!important;column-rule:0!important;box-sizing:border-box}
+.preview-sheet-content .title-page,.preview-sheet-content .toc-page,.preview-sheet-content .preliminary-page{min-height:440px}
+#moduleDialog{width:min(92vw,440px)}
+#moduleDialog .primary{margin-top:12px}
+@media(max-width:650px){#sectionJump{flex:1;max-width:none;min-width:100%;font-size:13px}}
