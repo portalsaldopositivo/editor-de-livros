@@ -218,8 +218,8 @@ function refreshPreview(mode){
 function refreshSectionJump(){
  const select=$("#sectionJump");if(!select)return;
  const previous=select.value;
- const headings=[...$("#editor").querySelectorAll("h1,h2,h3")].filter(h=>!h.closest(".title-page,.toc-page"));
- select.innerHTML='<option value="">Ir para secção…</option><option value="__start__">↥ Início / primeira linha</option>';
+ const headings=[...$("#editor").querySelectorAll("h1,h2,h3")].filter(h=>!h.closest(".title-page,.toc-page,.copyright-page,.dedication-page,.acknowledgements-page,.epigraph-page"));
+ select.innerHTML='<option value="">Ir para secção…</option><option value="__start__">↥ Início do texto (após índice)</option>';
  headings.forEach((h,i)=>{
   if(!h.id)h.id="jump-"+makeSlug(h.textContent)+"-"+(i+1);
   const option=document.createElement("option");option.value=h.id;
@@ -228,22 +228,44 @@ function refreshSectionJump(){
  });
  if([...select.options].some(o=>o.value===previous))select.value=previous;
 }
+function firstEditableBookBlock(editor){
+ const excluded=".title-page,.toc-page,.copyright-page,.dedication-page,.acknowledgements-page,.epigraph-page,.page-break,[contenteditable='false']";
+ const children=[...editor.children];
+ for(const child of children){
+  if(child.matches(excluded))continue;
+  if(child.matches("p,h1,h2,h3,blockquote,ul,ol,table,figure,section,div"))return child;
+  const nested=child.querySelector("p,h1,h2,h3,blockquote,ul,ol,table,figure");
+  if(nested&&!nested.closest(excluded))return nested;
+ }
+ const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT,{
+  acceptNode(node){
+   if(!node.textContent.trim())return NodeFilter.FILTER_REJECT;
+   const parent=node.parentElement;
+   if(!parent||parent.closest(excluded)||parent.closest("script,style"))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+  }
+ });
+ return walker.nextNode()?.parentElement||editor;
+}
 $("#sectionJump").addEventListener("change",()=>{
  const id=$("#sectionJump").value;
  const editor=$("#editor");
- editor.focus();
  const range=document.createRange();
+ let target;
  if(id==="__start__"||!id){
-  editor.scrollIntoView({behavior:"smooth",block:"start"});
-  range.selectNodeContents(editor);range.collapse(true);
+  target=firstEditableBookBlock(editor);
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  range.selectNodeContents(target);range.collapse(true);
  }else{
-  const heading=document.getElementById(id);if(!heading)return;
-  heading.scrollIntoView({behavior:"smooth",block:"center"});
-  range.selectNodeContents(heading);range.collapse(false);
+  target=document.getElementById(id);if(!target||!editor.contains(target))return;
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  range.selectNodeContents(target);range.collapse(false);
  }
+ editor.focus({preventScroll:true});
  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
  savedEditorRange=range.cloneRange();
 });
+
 
 let previewMode="print";
 $("#previewBtn").addEventListener("click",()=>{
