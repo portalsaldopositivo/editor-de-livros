@@ -236,11 +236,29 @@ function exportDocx(){
  $("#importMessage").textContent="Documento Word criado com títulos, estilos, formatação de texto, tabelas e "+docxImages.length+" imagem(ns). Abre-o no Word ou LibreOffice e revê a paginação antes de publicar.";
 }
 $("#downloadEpubBtn").addEventListener("click",()=>{
- const btn=$("#downloadEpubBtn"),message=$("#importMessage");btn.disabled=true;btn.textContent="A criar EPUB…";
- try{exportEpub()}catch(err){console.error("Erro ao exportar EPUB:",err);message.textContent="Não foi possível criar o EPUB: "+(err?.message||"erro inesperado")+". O manuscrito foi mantido; tenta novamente ou reduz imagens muito grandes."}
- finally{btn.disabled=false;btn.textContent="Descarregar EPUB para Kindle"}
+ const btn=$("#downloadEpubBtn"),message=$("#importMessage");btn.disabled=true;btn.textContent="A preparar EPUB…";message.textContent="A preparar o ficheiro EPUB. Aguarda um momento…";
+ try{
+  exportEpub();
+  message.textContent="EPUB preparado. Se o descarregamento não começar, verifica se o navegador permite transferências deste site.";
+ }catch(err){
+  console.error("Erro ao exportar EPUB:",err);
+  const reason=err&&err.message?err.message:String(err||"erro inesperado");
+  message.textContent="Falha ao exportar EPUB: "+reason;
+  alert("Não foi possível descarregar o EPUB.\n\n"+reason+"\n\nO teu manuscrito continua guardado.");
+ }finally{btn.disabled=false;btn.textContent="Descarregar EPUB para Kindle"}
 });$("#downloadDocxBtn").addEventListener("click",()=>{const btn=$("#downloadDocxBtn"),message=$("#importMessage");btn.disabled=true;btn.textContent="A criar Word…";try{exportDocx()}catch(err){console.error("Erro ao exportar DOCX:",err);message.textContent="Não foi possível criar o Word: "+(err?.message||"erro inesperado");alert("Não foi possível criar o ficheiro Word. "+(err?.message||"Verifica o espaço disponível e tenta novamente."))}finally{btn.disabled=false;btn.textContent="Descarregar Word (DOCX)"}});
-function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const ext=String(name).split(".").pop().toLowerCase(),mime=ext==="docx"?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":ext==="epub"?"application/epub+zip":ext==="pdf"?"application/pdf":blob.type||"application/octet-stream";const file=new Blob([blob],{type:mime}),url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}
+function download(blob,name){
+ if(!(blob instanceof Blob)||blob.size===0)throw new Error("O ficheiro foi criado vazio. Verifica se o manuscrito tem conteúdo e tenta novamente.");
+ const ext=String(name).split(".").pop().toLowerCase(),mime=ext==="docx"?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":ext==="epub"?"application/epub+zip":ext==="pdf"?"application/pdf":blob.type||"application/octet-stream";
+ const file=new Blob([blob],{type:mime});
+ if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(file,name);return}
+ const url=URL.createObjectURL(file),a=document.createElement("a");
+ a.href=url;a.download=name;a.rel="noopener";a.style.position="fixed";a.style.left="-10000px";a.style.top="0";
+ document.body.appendChild(a);
+ try{a.click()}catch(error){window.open(url,"_blank");throw new Error("O navegador bloqueou o descarregamento. Permite transferências para este site e tenta novamente.")}
+ finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+}
 async function readZipFile(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  let eocd=-1;for(let p=bytes.length-22;p>=Math.max(0,bytes.length-65558);p--){if(view.getUint32(p,true)===0x06054b50){eocd=p;break}}
