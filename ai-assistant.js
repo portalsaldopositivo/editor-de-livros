@@ -78,11 +78,10 @@
       return;
     }
     const fragment = document.createDocumentFragment();
-    const pieces = output.split(/\n{2,}/);
-    pieces.forEach((piece) => {
-      const p = document.createElement("p");
-      p.textContent = piece.replace(/\n/g, " ").trim();
-      if (p.textContent) fragment.appendChild(p);
+    const lines = output.split("\n");
+    lines.forEach((line, index) => {
+      if (index) fragment.appendChild(document.createElement("br"));
+      if (line) fragment.appendChild(document.createTextNode(line));
     });
     if (!fragment.childNodes.length) return;
     selectionRange.deleteContents();
