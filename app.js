@@ -247,7 +247,7 @@ async function importDocx(file){
   const outline=val(pp||p,"outlineLvl");
   let tag=/heading\s*1|título\s*1/.test(style)?"h1":/heading\s*2|título\s*2/.test(style)?"h2":/heading\s*3|título\s*3/.test(style)?"h3":/^(title|subtitle)$/.test(style)?"h1":outline==="0"?"h1":outline==="1"?"h2":outline==="2"?"h3":"p";
   const content=children(p).filter(n=>n.localName!=="pPr").map(inline).join("");
-  if(!content.replace(/&nbsp;|&#9;|<br\\s*\\/?>/g,"").trim())return "";
+  if(!content.replace(/&nbsp;|&#9;|<br\s*\/?>/g,"").trim())return "";
   return "<"+tag+">"+content+"</"+tag+">";
  }
  function table(tbl){
