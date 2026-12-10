@@ -22,12 +22,24 @@ $("#pageBreakBtn").addEventListener("click",()=>{insertAtCursor('<div class="pag
 $("#organizeBtn").addEventListener("click",()=>{organizeManuscript();scheduleSave();queueHistory();$("#importMessage").textContent="Manuscrito organizado: parágrafos, espaços e títulos uniformizados. Confere o resultado antes de exportar."});
 function insertAtCursor(markup){restoreEditorSelection();document.execCommand("insertHTML",false,markup);rememberEditorSelection();queueHistory()}
 
+let insertElementsRange=null;
 function insertFigureData(dataUrl,alt,caption,width,height){
- const figure=document.createElement("figure"),img=document.createElement("img");
+ const editor=$("#editor"),figure=document.createElement("figure"),img=document.createElement("img");
  img.src=dataUrl;img.alt=alt||"";img.setAttribute("width",String(width||1200));img.setAttribute("height",String(height||800));
  figure.appendChild(img);
  if(caption){const cap=document.createElement("figcaption");cap.textContent=caption;figure.appendChild(cap)}
- insertAtCursor(figure.outerHTML+"<p><br></p>");scheduleSave();refreshSectionJump();
+ let range=null;
+ if(insertElementsRange&&editor.contains(insertElementsRange.startContainer)&&editor.contains(insertElementsRange.endContainer))range=insertElementsRange.cloneRange();
+ else if(savedEditorRange&&editor.contains(savedEditorRange.startContainer)&&editor.contains(savedEditorRange.endContainer))range=savedEditorRange.cloneRange();
+ if(!range){range=document.createRange();range.selectNodeContents(editor);range.collapse(false)}
+ editor.focus({preventScroll:true});
+ const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+ range.deleteContents();range.insertNode(figure);
+ const spacer=document.createElement("p");spacer.appendChild(document.createElement("br"));
+ figure.parentNode.insertBefore(spacer,figure.nextSibling);
+ const caret=document.createRange();caret.selectNodeContents(spacer);caret.collapse(true);
+ selection.removeAllRanges();selection.addRange(caret);savedEditorRange=caret.cloneRange();insertElementsRange=caret.cloneRange();
+ scheduleSave();queueHistory();refreshSectionJump();if(typeof refreshChapterManager==="function")refreshChapterManager();
 }
 function optimizeImageFile(file){
  return new Promise((resolve,reject)=>{
@@ -45,7 +57,7 @@ function optimizeImageFile(file){
  });
 }
 function makeBookChart(type,title,raw){
- const rows=raw.split(/\r?\n/).map(line=>{const parts=line.split(/[;,]/),label=(parts.shift()||"").trim(),value=Number(parts.join(",").trim().replace(",", "."));return {label,value}}).filter(x=>x.label&&Number.isFinite(x.value)&&x.value>=0);
+ const rows=raw.split(/\r?\n/).map(line=>{const match=line.trim().match(/^(.+?)[,;\t]\s*(-?\d+(?:[.,]\d+)?)$/);if(!match)return null;return {label:match[1].trim(),value:Number(match[2].replace(",", "."))}}).filter(x=>x&&x.label&&Number.isFinite(x.value)&&x.value>=0);
  if(rows.length<2)throw new Error("Introduz pelo menos dois itens válidos, por exemplo: Janeiro, 120.");
  if(rows.length>12)throw new Error("Usa no máximo 12 itens por gráfico para manter a leitura.");
  if(rows.every(x=>x.value===0))throw new Error("Os valores não podem ser todos zero.");
@@ -69,10 +81,12 @@ function makeBookChart(type,title,raw){
 }
 function setupInsertElements(){
  const dialog=$("#insertElementsDialog");if(!dialog)return;
- $("#insertElementsBtn").addEventListener("click",()=>dialog.showModal());$("#closeInsertElements").addEventListener("click",()=>dialog.close());
+ $("#insertElementsBtn").addEventListener("pointerdown",rememberEditorSelection);
+ $("#insertElementsBtn").addEventListener("click",()=>{rememberEditorSelection();insertElementsRange=savedEditorRange?savedEditorRange.cloneRange():null;dialog.showModal()});
+ $("#closeInsertElements").addEventListener("click",()=>dialog.close());
  let preparedImage=null;
  $("#bookImageFile").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0],status=$("#bookImageStatus"),button=$("#insertBookImageBtn");preparedImage=null;button.disabled=true;if(!file){status.textContent="Escolhe uma imagem para continuar.";return}status.textContent="A preparar imagem…";try{preparedImage=await optimizeImageFile(file);button.disabled=false;status.textContent="Imagem pronta: "+preparedImage.width+" × "+preparedImage.height+" px."}catch(err){status.textContent=err.message}});
- $("#insertBookImageBtn").addEventListener("click",()=>{if(!preparedImage)return;insertFigureData(preparedImage.data,$("#bookImageAlt").value.trim(),$("#bookImageCaption").value.trim(),preparedImage.width,preparedImage.height);$("#bookImageStatus").textContent="Imagem inserida no manuscrito.";$("#bookImageFile").value="";$("#bookImageAlt").value="";$("#bookImageCaption").value="";preparedImage=null;$("#insertBookImageBtn").disabled=true;dialog.close()});
+ $("#insertBookImageBtn").addEventListener("click",()=>{if(!preparedImage)return;try{insertFigureData(preparedImage.data,$("#bookImageAlt").value.trim(),$("#bookImageCaption").value.trim(),preparedImage.width,preparedImage.height);$("#bookImageStatus").textContent="Imagem inserida no manuscrito.";$("#bookImageFile").value="";$("#bookImageAlt").value="";$("#bookImageCaption").value="";preparedImage=null;$("#insertBookImageBtn").disabled=true;dialog.close()}catch(err){$("#bookImageStatus").textContent="Não foi possível inserir a imagem: "+err.message}});
  $("#insertBookChartBtn").addEventListener("click",()=>{const status=$("#bookChartStatus");try{const chart=makeBookChart($("#bookChartType").value,$("#bookChartTitle").value.trim(),$("#bookChartData").value);insertFigureData(chart.data,chart.alt,$("#bookChartTitle").value.trim(),chart.width,chart.height);status.textContent="Gráfico criado e inserido no manuscrito.";$("#bookChartTitle").value="";$("#bookChartData").value="";dialog.close()}catch(err){status.textContent=err.message}});
 }
 setupInsertElements();
@@ -154,7 +168,7 @@ function exportEpub(){
  const xhtml='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt" xml:lang="pt"><head><title>'+xmlEscape(m.title)+'</title><link rel="stylesheet" type="text/css" href="styles.css"/></head><body class="page-editor design-'+design+'"><header epub:type="titlepage" class="title-page"><div class="title-page-inner"><h1>'+xmlEscape(m.title)+'</h1>'+(m.subtitle?'<p>'+xmlEscape(m.subtitle)+'</p>':'')+'<p>'+xmlEscape(m.author)+'</p></div></header><main>'+body+'</main></body></html>';
  const nav='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt" xml:lang="pt"><head><title>Índice</title></head><body><nav epub:type="toc" id="toc"><h1>Índice</h1><ol>'+(navLinks||'<li><a href="content.xhtml">Início</a></li>')+'</ol></nav><nav epub:type="landmarks" hidden="hidden"><ol><li><a epub:type="bodymatter" href="content.xhtml">Início do livro</a></li></ol></nav></body></html>';
  const modified=new Date().toISOString().replace(/\.\d{3}Z$/,"Z");
- const opf='<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="pt"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">'+uid+'</dc:identifier><dc:title>'+xmlEscape(m.title)+'</dc:title><dc:language>pt</dc:language><dc:creator>'+xmlEscape(m.author)+'</dc:creator><meta property="dcterms:modified">'+modified+'</meta>'+(m.publisher?'<dc:publisher>'+xmlEscape(m.publisher)+'</dc:publisher>':'')+(m.year?'<dc:date>'+xmlEscape(m.year)+'</dc:date>':'')+'</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="styles.css" media-type="text/css"/>'+imageItems.join("")+'</manifest><spine><itemref idref="content"/></spine></package>';
+ const opf='<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" version="3.0" unique-identifier="bookid" xml:lang="pt"><metadata><dc:identifier id="bookid">'+uid+'</dc:identifier><dc:title>'+xmlEscape(m.title)+'</dc:title><dc:language>pt</dc:language><dc:creator>'+xmlEscape(m.author)+'</dc:creator><meta property="dcterms:modified">'+modified+'</meta>'+(m.publisher?'<dc:publisher>'+xmlEscape(m.publisher)+'</dc:publisher>':'')+(m.year?'<dc:date>'+xmlEscape(m.year)+'</dc:date>':'')+'</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="styles.css" media-type="text/css"/>'+imageItems.join("")+'</manifest><spine><itemref idref="content"/></spine></package>';
  const chosenFont=$("#fontFamily").value||"auto",epubFonts={georgia:"Georgia,serif",garamond:"Garamond,Georgia,serif",palatino:"Palatino,serif",times:"Times New Roman,serif",arial:"Arial,sans-serif",verdana:"Verdana,sans-serif"},font=epubFonts[chosenFont]||"serif";const cssText="body{margin:5%;color:"+ink+"}.page-editor{font-family:"+epubFontChoice+";font-size:"+($("#bodyFontSize").value||"17")+"px;line-height:"+($("#lineSpacing").value||"1.8")+";text-align:"+($("#textAlignment").value||"justify")+";color:"+ink+"}.page-editor p{orphans:2;widows:2}.page-editor h1,.page-editor h2,.page-editor h3{font-family:"+epubFontChoice+";break-after:avoid;page-break-after:avoid}.page-editor h1{font-size:1.9em;color:"+heading+";margin-top:1.5em}.page-editor h2{font-size:1.35em;color:"+accent+";margin-top:1.4em}.page-editor h3{color:"+accent+"}.page-editor.design-classic h1{text-align:center}.page-editor.design-modern h1{border-left:5px solid "+accent+";padding-left:.55em}.page-editor.design-workbook h1{border-bottom:3px solid #c69b52;padding-bottom:.35em}.page-editor blockquote{margin:1em 5%;padding:.8em 1em;border-left:4px solid "+accent+";background:"+soft+";font-style:italic}.page-editor .workbook-box{border:1px solid #cbd9ce;background:"+soft+";border-radius:10px;padding:16px;margin:1.2em 0}.page-editor .preliminary-page,.page-editor .title-page,.page-editor .toc-page{break-after:page;page-break-after:always;min-height:220mm;display:flex;flex-direction:column;justify-content:center}.page-editor .chapter-title{break-before:page;page-break-before:always}.page-editor .page-break{break-before:page;page-break-before:always;height:0}.page-editor img{max-width:100%;height:auto}.page-editor table{width:100%;border-collapse:collapse}.page-editor td,.page-editor th{border:1px solid #cbd5cc;padding:8px}";
 const epubResponsiveCss=".epub-table-wrap{display:block;max-width:100%;overflow-x:auto;margin:1.2em 0;-webkit-overflow-scrolling:touch}.epub-table{width:100%;max-width:100%;border-collapse:collapse;table-layout:auto;font-size:.86em;line-height:1.4;overflow-wrap:anywhere}.epub-table th,.epub-table td{border:1px solid #cbd5cc;padding:.45em .5em;vertical-align:top;text-align:left}.epub-table th{background:"+soft+";font-weight:bold}.page-editor img{display:block;max-width:100%;height:auto;object-fit:contain;margin:1em auto}.page-editor figure{max-width:100%;margin:1.4em auto;text-align:center;break-inside:avoid}.page-editor figcaption{font-size:.85em;color:#68716b;margin-top:.5em;text-align:center}.page-editor .page-break{break-before:page;page-break-before:always;height:0}.page-editor .workbook-box{break-inside:avoid;page-break-inside:avoid}";
  cssText+=epubResponsiveCss;
@@ -221,7 +235,11 @@ function exportDocx(){
  const hasImages=root.querySelector("img");
  $("#importMessage").textContent="Documento Word criado com títulos, estilos, formatação de texto, tabelas e "+docxImages.length+" imagem(ns). Abre-o no Word ou LibreOffice e revê a paginação antes de publicar.";
 }
-$("#downloadEpubBtn").addEventListener("click",exportEpub);$("#downloadDocxBtn").addEventListener("click",()=>{const btn=$("#downloadDocxBtn"),message=$("#importMessage");btn.disabled=true;btn.textContent="A criar Word…";try{exportDocx()}catch(err){console.error("Erro ao exportar DOCX:",err);message.textContent="Não foi possível criar o Word: "+(err?.message||"erro inesperado");alert("Não foi possível criar o ficheiro Word. "+(err?.message||"Verifica o espaço disponível e tenta novamente."))}finally{btn.disabled=false;btn.textContent="Descarregar Word (DOCX)"}});
+$("#downloadEpubBtn").addEventListener("click",()=>{
+ const btn=$("#downloadEpubBtn"),message=$("#importMessage");btn.disabled=true;btn.textContent="A criar EPUB…";
+ try{exportEpub()}catch(err){console.error("Erro ao exportar EPUB:",err);message.textContent="Não foi possível criar o EPUB: "+(err?.message||"erro inesperado")+". O manuscrito foi mantido; tenta novamente ou reduz imagens muito grandes."}
+ finally{btn.disabled=false;btn.textContent="Descarregar EPUB para Kindle"}
+});$("#downloadDocxBtn").addEventListener("click",()=>{const btn=$("#downloadDocxBtn"),message=$("#importMessage");btn.disabled=true;btn.textContent="A criar Word…";try{exportDocx()}catch(err){console.error("Erro ao exportar DOCX:",err);message.textContent="Não foi possível criar o Word: "+(err?.message||"erro inesperado");alert("Não foi possível criar o ficheiro Word. "+(err?.message||"Verifica o espaço disponível e tenta novamente."))}finally{btn.disabled=false;btn.textContent="Descarregar Word (DOCX)"}});
 function safeName(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"manuscrito"}function download(blob,name){const ext=String(name).split(".").pop().toLowerCase(),mime=ext==="docx"?"application/vnd.openxmlformats-officedocument.wordprocessingml.document":ext==="epub"?"application/epub+zip":ext==="pdf"?"application/pdf":blob.type||"application/octet-stream";const file=new Blob([blob],{type:mime}),url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 async function readZipFile(file){
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
