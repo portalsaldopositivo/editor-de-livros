@@ -46,10 +46,12 @@
       </section>
       <section class="tool-panel" data-panel="image" hidden>
         <div class="panel-heading"><div><span class="step">03 / ILUSTRAÇÃO</span><h2>Image Studio</h2><p>Transforma uma ideia numa imagem para o teu livro.</p></div><span class="panel-icon">▧</span></div>
-        <label for="imagePrompt">Descreve a imagem que desejas</label><textarea id="imagePrompt" maxlength="2048" rows="5" placeholder="Ex.: Ilustração infantil em aguarela de uma raposa a ler debaixo de uma árvore..."></textarea>
-        <p class="hint">Descreve o tema, o estilo artístico, as cores e o enquadramento. Evita pedir texto dentro da imagem.</p>
+        <label for="imagePrompt">Descreve a imagem que desejas</label><textarea id="imagePrompt" maxlength="2048" rows="5" placeholder="Ex.: Cria uma capa infantil com a menina e o gato num jardim mágico. Mantém os personagens da referência..."></textarea>
+        <label for="referenceFile">Imagem de referência (opcional)</label><input id="referenceFile" type="file" accept="image/png,image/jpeg,image/webp">
+        <p class="hint">Carrega uma imagem JPG, PNG ou WEBP para servir de referência. A imagem será ajustada automaticamente para o modelo. Sem referência, a IA cria uma imagem de raiz.</p>
+        <div id="referencePreviewWrap" class="reference-preview" hidden><img id="referencePreview" alt="Imagem de referência selecionada"><div><strong id="referenceFileName"></strong><button id="removeReference" class="text-btn" type="button">Remover imagem</button></div></div>
         <button id="imageBtn" class="primary-btn" type="button">✦ Gerar imagem</button>
-        <div class="result-wrap" id="imageResultWrap" hidden><div class="result-heading"><strong>A tua imagem</strong><span class="result-tag">Imagem gerada</span></div><div class="image-preview"><img id="generatedImage" alt="Imagem gerada pela IA"></div><div class="result-actions"><a id="downloadImage" class="secondary-btn" download="ilustracao-estudio-ia.jpg">Descarregar imagem</a></div></div>
+        <div class="result-wrap" id="imageResultWrap" hidden><div class="result-heading"><strong>A tua imagem</strong><span class="result-tag">Imagem gerada</span></div><div class="image-preview"><img id="generatedImage" alt="Imagem gerada pela IA"></div><div class="result-actions"><a id="downloadImage" class="secondary-btn" download="imagem-estudio-ia.jpg">Descarregar JPG</a></div></div>
       </section>
       <section class="tool-panel" data-panel="ebook" hidden>
         <div class="panel-heading"><div><span class="step">04 / PUBLICAÇÃO</span><h2>Criador de E-books</h2><p>Constrói o teu livro por etapas, aprovando o plano antes da escrita.</p></div><span class="panel-icon">▤</span></div>
