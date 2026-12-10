@@ -5,12 +5,48 @@ const $=s=>document.querySelector(s), notice=$("#notice");
 let currentPlan=null, currentBook=null, referenceImageData=null, imageDownloadUrl=null;
 function msg(t,err=false){notice.textContent=t;notice.classList.toggle("error",err)}
 function busy(btn,on,label){if(on){btn.dataset.old=btn.textContent;btn.textContent=label;btn.disabled=true}else{btn.textContent=btn.dataset.old||btn.textContent;btn.disabled=false}}
-async function askAI(payload){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error("Resposta não JSON (HTTP "+r.status+"). "+raw.slice(0,180))}if(!r.ok||!d.success)throw new Error(d.details||d.error||"Erro HTTP "+r.status);return d}
+async function askAI(payload){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error("Resposta não JSON (HTTP "+r.status+"). "+raw.slice(0,180))}if(!r.ok||!d.success)throw new Error(d.details||d.error||"Erro HTTP "+r.status);recordAIUsage(payload.action,d.usage||null);return d}
 function dataUrlBlob(dataUrl){const parts=dataUrl.split(",");const bin=atob(parts[1]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-document.querySelectorAll("[data-tab]").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab.dataset.tab);msg("Ferramenta selecionada. O teu conteúdo só é enviado quando solicitares o processamento.")}));
+const USAGE_KEY="estudio-ia-neurons-v1", DAILY_NEURON_REFERENCE=10000;
+const usageLabels={review:"Revisor IA",translate:"Tradutor IA",image:"Image Studio",create_outline:"Plano de e-book",create_chapter:"Escrita de capítulos"};
+function readUsageLog(){try{const v=JSON.parse(localStorage.getItem(USAGE_KEY)||"[]");return Array.isArray(v)?v:[]}catch{return []}}
+function recordAIUsage(action,usage){
+  const neurons=Number(usage?.neurons);
+  const hasNeurons=usage?.neurons!==null&&usage?.neurons!==undefined&&Number.isFinite(neurons)&&neurons>=0;
+  const rows=readUsageLog();
+  rows.push({at:new Date().toISOString(),action:String(action||"outra"),neurons:hasNeurons?neurons:null,model:usage?.model||"",inputTokens:Number(usage?.inputTokens)||null,outputTokens:Number(usage?.outputTokens)||null});
+  try{localStorage.setItem(USAGE_KEY,JSON.stringify(rows.slice(-1000)))}catch(e){console.warn("Não foi possível guardar o histórico de consumo",e)}
+  renderUsagePanel();
+}
+function renderUsagePanel(){
+  const root=$("#usageSpent");if(!root)return;
+  const today=new Date().toISOString().slice(0,10),all=readUsageLog(),rows=all.filter(x=>String(x.at||"").slice(0,10)===today);
+  const confirmed=rows.filter(x=>Number.isFinite(x.neurons)),unknown=rows.length-confirmed.length;
+  const spent=confirmed.reduce((n,x)=>n+x.neurons,0),remaining=Math.max(0,DAILY_NEURON_REFERENCE-spent),complete=unknown===0;
+  root.textContent=Math.round(spent).toLocaleString("pt-PT");
+  $("#usageCalls").textContent=rows.length.toLocaleString("pt-PT");
+  $("#usageUnknown").textContent=unknown+" sem consumo reportado";
+  $("#usageRemaining").textContent=complete?Math.round(remaining).toLocaleString("pt-PT"):"—";
+  $("#usageRemainingNote").textContent=complete?"Saldo calculado pelas operações registadas":"Há operações sem dados de Neurons";
+  const pct=Math.min(100,spent/DAILY_NEURON_REFERENCE*100);
+  $("#usageBar").style.width=pct+"%";
+  $("#usagePercent").textContent=rows.length?(complete?pct.toFixed(1).replace(".",",")+"%":"Parcial: "+pct.toFixed(1).replace(".",",")+"% confirmado"):"Sem dados suficientes";
+  $("#usageStatus").textContent=!rows.length?"Ainda não há operações registadas hoje.":unknown?"A Cloudflare não reportou Neurons em "+unknown+" operação(ões); o consumo total pode ser superior.":"Valores confirmados apenas para as chamadas registadas neste navegador.";
+  const groups={};for(const row of rows){const key=usageLabels[row.action]||row.action;groups[key]??={calls:0,neurons:0,unknown:0};groups[key].calls++;if(Number.isFinite(row.neurons))groups[key].neurons+=row.neurons;else groups[key].unknown++}
+  const breakdown=$("#usageBreakdown");breakdown.replaceChildren();
+  if(!Object.keys(groups).length){const p=document.createElement("p");p.className="hint";p.textContent="Ainda não existem operações registadas.";breakdown.append(p)}
+  Object.entries(groups).forEach(([name,g])=>{const row=document.createElement("div");row.className="usage-row";const left=document.createElement("span");left.textContent=name+" · "+g.calls+" operação(ões)";const right=document.createElement("strong");right.textContent=g.unknown?Math.round(g.neurons).toLocaleString("pt-PT")+" + por apurar":Math.round(g.neurons).toLocaleString("pt-PT")+" Neurons";row.append(left,right);breakdown.append(row)});
+  const history=$("#usageHistory");history.replaceChildren();
+  rows.slice(-8).reverse().forEach(item=>{const row=document.createElement("div");row.className="usage-history-row";const left=document.createElement("span");left.textContent=(usageLabels[item.action]||item.action)+" · "+new Date(item.at).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});const right=document.createElement("strong");right.textContent=Number.isFinite(item.neurons)?Math.round(item.neurons).toLocaleString("pt-PT")+" N":"Neurons não reportados";row.append(left,right);history.append(row)});
+  if(!rows.length){const p=document.createElement("p");p.className="hint";p.textContent="As operações aparecerão aqui.";history.append(p)}
+}
+document.querySelectorAll("[data-tab]").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab.dataset.tab);if(tab.dataset.tab==="usage")renderUsagePanel();msg("Ferramenta selecionada. O teu conteúdo só é enviado quando solicitares o processamento.")}));
 function counter(id,out){const el=$(id),target=$(out);const update=()=>target.textContent=id==="#reviewInput"?el.value.length.toLocaleString("pt-PT")+" caracteres":el.value.length.toLocaleString("pt-PT")+" / 12.000 caracteres";el.addEventListener("input",update);update()}
 counter("#reviewInput","#reviewCount");counter("#translateInput","#translateCount");
+$("#refreshUsageBtn")?.addEventListener("click",renderUsagePanel);
+$("#cloudflareUsageBtn")?.addEventListener("click",()=>window.open("https://dash.cloudflare.com/","_blank","noopener,noreferrer"));
+renderUsagePanel();
 $("#reviewBtn").addEventListener("click",async()=>{const b=$("#reviewBtn"),text=$("#reviewInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes rever.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A rever texto…");try{const d=await askAI({action:"review",text});$("#reviewOutput").value=d.result||"";$("#reviewResultWrap").hidden=!d.result;msg("Revisão concluída. Confere o resultado antes de o utilizares.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
 $("#translateBtn").addEventListener("click",async()=>{const b=$("#translateBtn"),text=$("#translateInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes traduzir.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A traduzir…");try{const d=await askAI({action:"translate",text,language:$("#targetLanguage").value});$("#translateOutput").value=d.result||"";$("#translateResultWrap").hidden=!d.result;msg("Tradução concluída. Confere o resultado.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
 async function resizeReferenceImage(file){
