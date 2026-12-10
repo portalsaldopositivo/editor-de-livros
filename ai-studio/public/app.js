@@ -26,11 +26,15 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
+    const raw = await response.text();
     let data;
-    try { data = await response.json(); }
-    catch { throw new Error("O serviço respondeu num formato inesperado."); }
+    try { data = JSON.parse(raw); }
+    catch {
+      const detail = raw.replace(/\\s+/g, " ").slice(0, 300);
+      throw new Error("Resposta não JSON (HTTP " + response.status + "). " + (detail || "O serviço devolveu uma resposta vazia."));
+    }
     if (!response.ok || !data.success) {
-      throw new Error(data.details || data.error || "Não foi possível concluir o pedido.");
+      throw new Error(data.details || data.error || ("Erro HTTP " + response.status + "."));
     }
     return data;
   }
