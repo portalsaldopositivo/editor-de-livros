@@ -68,6 +68,28 @@ function exportEpub(){
    imageItems.push('<item id="img'+(i+1)+'" href="images/'+name+'" media-type="'+mime+'"/>');
   }else if(src&&!/^https?:\/\//i.test(src)){img.remove()}
  });
+ const epubTableCount=root.querySelectorAll("table").length;
+ root.querySelectorAll("table").forEach((table,index)=>{
+  table.classList.add("epub-table");
+  const wrapper=document.createElement("div");
+  wrapper.className="epub-table-wrap";
+  wrapper.setAttribute("role","group");
+  wrapper.setAttribute("aria-label","Tabela "+(index+1));
+  table.parentNode.insertBefore(wrapper,table);
+  wrapper.appendChild(table);
+  table.querySelectorAll("tr").forEach((tr,rowIndex)=>{
+   [...tr.children].forEach(cell=>{
+    if(cell.tagName==="TH"&&!cell.hasAttribute("scope"))cell.setAttribute("scope",rowIndex===0?"col":"row");
+   });
+  });
+ });
+ let externalImageCount=0;
+ root.querySelectorAll("img").forEach(img=>{
+  const src=img.getAttribute("src")||"";
+  if(/^https?:\\/\\//i.test(src))externalImageCount++;
+  if(!img.hasAttribute("alt"))img.setAttribute("alt","");
+  img.removeAttribute("width");img.removeAttribute("height");
+ });
  const headings=[...root.querySelectorAll("h1,h2,h3")];
  headings.forEach((h,i)=>{if(!h.id)h.id="chapter-"+(i+1)});
  const navLinks=headings.map(h=>'<li><a href="content.xhtml#'+xmlEscape(h.id)+'">'+xmlEscape(h.textContent.trim())+'</a></li>').join("");
@@ -78,9 +100,11 @@ function exportEpub(){
  const modified=new Date().toISOString().replace(/\.\d{3}Z$/,"Z");
  const opf='<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="pt"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">'+uid+'</dc:identifier><dc:title>'+xmlEscape(m.title)+'</dc:title><dc:language>pt</dc:language><dc:creator>'+xmlEscape(m.author)+'</dc:creator><meta property="dcterms:modified">'+modified+'</meta>'+(m.publisher?'<dc:publisher>'+xmlEscape(m.publisher)+'</dc:publisher>':'')+(m.year?'<dc:date>'+xmlEscape(m.year)+'</dc:date>':'')+'</metadata><manifest><item id="content" href="content.xhtml" media-type="application/xhtml+xml"/><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="css" href="styles.css" media-type="text/css"/>'+imageItems.join("")+'</manifest><spine><itemref idref="content"/></spine></package>';
  const chosenFont=$("#fontFamily").value||"auto",epubFonts={georgia:"Georgia,serif",garamond:"Garamond,Georgia,serif",palatino:"Palatino,serif",times:"Times New Roman,serif",arial:"Arial,sans-serif",verdana:"Verdana,sans-serif"},font=epubFonts[chosenFont]||"serif";const cssText="body{margin:5%;color:"+ink+"}.page-editor{font-family:"+epubFontChoice+";font-size:"+($("#bodyFontSize").value||"17")+"px;line-height:"+($("#lineSpacing").value||"1.8")+";text-align:"+($("#textAlignment").value||"justify")+";color:"+ink+"}.page-editor p{orphans:2;widows:2}.page-editor h1,.page-editor h2,.page-editor h3{font-family:"+epubFontChoice+";break-after:avoid;page-break-after:avoid}.page-editor h1{font-size:1.9em;color:"+heading+";margin-top:1.5em}.page-editor h2{font-size:1.35em;color:"+accent+";margin-top:1.4em}.page-editor h3{color:"+accent+"}.page-editor.design-classic h1{text-align:center}.page-editor.design-modern h1{border-left:5px solid "+accent+";padding-left:.55em}.page-editor.design-workbook h1{border-bottom:3px solid #c69b52;padding-bottom:.35em}.page-editor blockquote{margin:1em 5%;padding:.8em 1em;border-left:4px solid "+accent+";background:"+soft+";font-style:italic}.page-editor .workbook-box{border:1px solid #cbd9ce;background:"+soft+";border-radius:10px;padding:16px;margin:1.2em 0}.page-editor .preliminary-page,.page-editor .title-page,.page-editor .toc-page{break-after:page;page-break-after:always;min-height:220mm;display:flex;flex-direction:column;justify-content:center}.page-editor .chapter-title{break-before:page;page-break-before:always}.page-editor .page-break{break-before:page;page-break-before:always;height:0}.page-editor img{max-width:100%;height:auto}.page-editor table{width:100%;border-collapse:collapse}.page-editor td,.page-editor th{border:1px solid #cbd5cc;padding:8px}";
+const epubResponsiveCss=".epub-table-wrap{display:block;max-width:100%;overflow-x:auto;margin:1.2em 0;-webkit-overflow-scrolling:touch}.epub-table{width:100%;max-width:100%;border-collapse:collapse;table-layout:auto;font-size:.86em;line-height:1.4;overflow-wrap:anywhere}.epub-table th,.epub-table td{border:1px solid #cbd5cc;padding:.45em .5em;vertical-align:top;text-align:left}.epub-table th{background:"+soft+";font-weight:bold}.page-editor img{display:block;max-width:100%;height:auto;object-fit:contain;margin:1em auto}.page-editor figure{max-width:100%;margin:1.4em auto;text-align:center;break-inside:avoid}.page-editor figcaption{font-size:.85em;color:#68716b;margin-top:.5em;text-align:center}.page-editor .page-break{break-before:page;page-break-before:always;height:0}.page-editor .workbook-box{break-inside:avoid;page-break-inside:avoid}";
  const files=[{name:"mimetype",data:"application/epub+zip"},{name:"META-INF/container.xml",data:'<?xml version="1.0" encoding="UTF-8"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'},{name:"OEBPS/content.opf",data:opf},{name:"OEBPS/content.xhtml",data:xhtml},{name:"OEBPS/nav.xhtml",data:nav},{name:"OEBPS/styles.css",data:cssText},...imageFiles];
+ cssText+=epubResponsiveCss;
  download(zipStore(files),safeName(m.title)+".epub");
- $("#importMessage").textContent="EPUB 3 criado com índice de navegação. Confirma o ficheiro no Kindle Previewer ou no pré-visualizador do KDP antes de publicar.";
+ $("#importMessage").textContent="EPUB 3 criado com índice, tabelas adaptáveis e imagens incorporadas quando inseridas no manuscrito. "+epubTableCount+" tabela(s). "+(externalImageCount?externalImageCount+" imagem(ns) usam endereços externos e podem não aparecer offline; substitui-as por imagens carregadas no manuscrito. ":"")+"Revê no Kindle Previewer antes de publicar.";
 }
 function wordRun(node,formatting=[]){
  if(node.nodeType===Node.TEXT_NODE){const value=node.nodeValue||"";if(!value)return "";const props=formatting.join("");return '<w:r>'+(props?'<w:rPr>'+props+'</w:rPr>':'')+'<w:t xml:space="preserve">'+xmlEscape(value)+'</w:t></w:r>'}
