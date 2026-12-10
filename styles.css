@@ -247,3 +247,19 @@
 #editor>.title-page,#editor>.toc-page{outline-offset:3px}
 #editor>.title-page:focus-within,#editor>.toc-page:focus-within{outline:1px dashed #c6d7cb}
 #editor .toc-page a{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Assistente IA — módulo independente */
+#openAiAssistantBtn{border-color:#c69b52;color:#24584d;font-weight:800}
+.ai-assistant-dialog{width:min(680px,calc(100vw - 24px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;background:#fff;color:var(--ink);box-shadow:0 20px 70px #102b241f}
+.ai-assistant-dialog::backdrop{background:#102b2480}
+.ai-assistant-dialog .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ai-assistant-dialog .dialog-head h2{margin:0 0 4px}.ai-assistant-dialog .dialog-head p{margin:0 0 12px}
+.ai-tabs{display:flex;gap:8px;margin:12px 0 18px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.ai-tabs button{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 13px;color:var(--ink);font-weight:700}
+.ai-tabs button.active{background:#eaf2ed;border-color:#24584d;color:#173c35}
+.ai-panel{display:grid;gap:10px}.ai-panel h3,.ai-panel p{margin:0}.ai-panel label{font-size:13px;font-weight:750;color:var(--muted)}
+.ai-panel textarea,.ai-panel select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;line-height:1.5}
+.ai-panel textarea{resize:vertical}.ai-panel button{justify-self:start}
+.ai-image-result img{display:block;max-width:100%;max-height:420px;object-fit:contain;margin:8px auto;border-radius:10px}
+.ai-image-result:empty{display:none}
+@media(max-width:650px){.ai-assistant-dialog{padding:15px}.ai-tabs{gap:5px}.ai-tabs button{padding:8px 9px;font-size:13px}}
