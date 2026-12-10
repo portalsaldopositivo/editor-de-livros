@@ -196,41 +196,95 @@ function safeImportedHtml(source){
  return fragment;
 }
 async function importDocx(file){
- const zip=await readZipFile(file),xml=await zip.text("word/document.xml");if(!xml)throw new Error("O Word não contém o documento principal esperado.");
- const doc=xmlDoc(xml),stylesText=await zip.text("word/styles.xml"),styles={};
- if(stylesText){const sd=xmlDoc(stylesText);sd.getElementsByTagNameNS("*","style").forEach(s=>{const id=s.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","styleId")||s.getAttribute("w:styleId"),name=s.getElementsByTagNameNS("*","name")[0]?.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main","val");if(id)styles[id]=(name||id).toLowerCase()})}
- const ns="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
- function runNode(node){
-  const name=node.localName;
-  if(name==="t")return escapeHtml(node.textContent||"");
-  if(name==="tab")return "&#9;";
-  if(name==="br"||name==="cr")return "<br>";
-  if(name==="drawing"||name==="pict")return "";
-  return [...node.childNodes].map(runNode).join("");
+ const zip=await readZipFile(file);
+ const xml=await zip.text("word/document.xml");
+ if(!xml)throw new Error("O Word não contém word/document.xml. Confirma se o ficheiro é .docx e não .doc.");
+ const doc=xmlDoc(xml);
+ const byLocal=(root,name)=>[...root.getElementsByTagNameNS("*",name)];
+ const body=byLocal(doc,"body")[0]||doc.documentElement;
+ if(!body||body.localName!=="body")throw new Error("Não foi possível localizar o corpo do documento Word.");
+ const styles={},stylesText=await zip.text("word/styles.xml");
+ if(stylesText){
+  const sd=xmlDoc(stylesText);
+  byLocal(sd,"style").forEach(st=>{
+   const id=st.getAttribute("styleId")||st.getAttribute("w:styleId");
+   const name=byLocal(st,"name")[0]?.getAttribute("val")||byLocal(st,"name")[0]?.getAttribute("w:val");
+   if(id)styles[id]=(name||id).toLowerCase();
+  });
+ }
+ const children=(node)=>[...node.childNodes].filter(n=>n.nodeType===Node.ELEMENT_NODE);
+ const child=(node,name)=>children(node).find(n=>n.localName===name);
+ const val=(node,name)=>child(node,name)?.getAttribute("val")||child(node,name)?.getAttribute("w:val")||"";
+ function inline(node){
+  if(node.nodeType===Node.TEXT_NODE)return escapeHtml(node.nodeValue||"");
+  if(node.nodeType!==Node.ELEMENT_NODE)return "";
+  const n=node.localName;
+  if(n==="pPr"||n==="rPr"||n==="sectPr"||n==="bookmarkStart"||n==="bookmarkEnd"||n==="proofErr"||n==="commentRangeStart"||n==="commentRangeEnd")return "";
+  if(n==="t"||n==="delText")return escapeHtml(node.textContent||"");
+  if(n==="tab")return "&#9;";
+  if(n==="br"||n==="cr")return "<br>";
+  if(n==="noBreakHyphen")return "&#8209;";
+  if(n==="softHyphen")return "&#173;";
+  if(n==="drawing"||n==="pict"||n==="object")return "";
+  let content=children(node).map(inline).join("");
+  if(n==="r"){
+   const rp=child(node,"rPr");
+   if(rp){
+    if(child(rp,"b")||child(rp,"bCs"))content="<strong>"+content+"</strong>";
+    if(child(rp,"i")||child(rp,"iCs"))content="<em>"+content+"</em>";
+    if(child(rp,"u"))content="<u>"+content+"</u>";
+    if(child(rp,"strike")||child(rp,"dstrike"))content="<s>"+content+"</s>";
+    const va=val(rp,"vertAlign");
+    if(va==="superscript")content="<sup>"+content+"</sup>";
+    if(va==="subscript")content="<sub>"+content+"</sub>";
+   }
+  }
+  if(n==="hyperlink"||n==="ins"||n==="moveTo"||n==="smartTag"||n==="sdtContent"||n==="customXml")return content;
+  return content;
  }
  function paragraph(p){
-  const pPr=p.getElementsByTagNameNS(ns,"pPr")[0],styleId=pPr?.getElementsByTagNameNS(ns,"pStyle")[0]?.getAttributeNS(ns,"val"),style=(styles[styleId]||styleId||"").toLowerCase(),outline=pPr?.getElementsByTagNameNS(ns,"outlineLvl")[0]?.getAttributeNS(ns,"val");
-  let tag=/heading\s*1|title|título 1/.test(style)?"h1":/heading\s*2|título 2/.test(style)?"h2":/heading\s*3|título 3/.test(style)?"h3":outline==="0"?"h1":outline==="1"?"h2":outline==="2"?"h3":"p";
-  const content=[...p.childNodes].filter(n=>n.localName!=="pPr").map(n=>{
-   if(n.localName!=="r")return runNode(n);
-   const rPr=n.getElementsByTagNameNS(ns,"rPr")[0];let t= [...n.childNodes].filter(x=>x.localName!=="rPr").map(runNode).join("");
-   if(rPr?.getElementsByTagNameNS(ns,"b").length)t="<strong>"+t+"</strong>";
-   if(rPr?.getElementsByTagNameNS(ns,"i").length)t="<em>"+t+"</em>";
-   if(rPr?.getElementsByTagNameNS(ns,"u").length)t="<u>"+t+"</u>";
-   return t;
-  }).join("");
-  if(!content.trim())return "";
+  const pp=child(p,"pPr"),styleId=val(pp||p,"pStyle"),style=(styles[styleId]||styleId||"").toLowerCase();
+  const outline=val(pp||p,"outlineLvl");
+  let tag=/heading\s*1|título\s*1/.test(style)?"h1":/heading\s*2|título\s*2/.test(style)?"h2":/heading\s*3|título\s*3/.test(style)?"h3":/^(title|subtitle)$/.test(style)?"h1":outline==="0"?"h1":outline==="1"?"h2":outline==="2"?"h3":"p";
+  const content=children(p).filter(n=>n.localName!=="pPr").map(inline).join("");
+  if(!content.replace(/&nbsp;|&#9;|<br\\s*\\/?>/g,"").trim())return "";
   return "<"+tag+">"+content+"</"+tag+">";
  }
- const body=doc.getElementsByTagNameNS(ns,"body")[0];if(!body)throw new Error("O documento Word está vazio ou tem uma estrutura não reconhecida.");
- const blocks=[...body.children].map(el=>{
-  if(el.localName==="p")return paragraph(el);
-  if(el.localName==="tbl"){const rows=[...el.getElementsByTagNameNS(ns,"tr")].map(tr=>"<tr>"+[...tr.children].filter(c=>c.localName==="tc").map(tc=>"<td>"+[...tc.getElementsByTagNameNS(ns,"p")].map(paragraph).join("")+"</td>").join("")+"</tr>").join("");return rows?'<table><tbody>'+rows+'</tbody></table>':""}
-  return "";
- }).join("");
- if(!blocks.trim())throw new Error("Não encontrei texto importável neste documento Word.");
- $("#editor").innerHTML=blocks;
- return {images:false};
+ function table(tbl){
+  const rows=[];
+  const collectRows=(node)=>{
+   for(const el of children(node)){
+    if(el.localName==="tr"){
+     const cells=children(el).filter(c=>c.localName==="tc").map(tc=>{
+      const inner=blocks(tc);
+      const content=inner||children(tc).filter(x=>x.localName==="p").map(paragraph).join("")||"<p></p>";
+      return "<td>"+content+"</td>";
+     }).join("");
+     rows.push("<tr>"+cells+"</tr>");
+    }else if(el.localName==="sdt"||el.localName==="sdtContent"||el.localName==="customXml")collectRows(el);
+   }
+  };
+  collectRows(tbl);
+  return rows.length?"<table><tbody>"+rows.join("")+"</tbody></table>":"";
+ }
+ function blocks(container){
+  let out="";
+  for(const el of children(container)){
+   if(el.localName==="p")out+=paragraph(el);
+   else if(el.localName==="tbl")out+=table(el);
+   else if(["sdt","sdtContent","customXml","ins","moveTo","smartTag"].includes(el.localName))out+=blocks(el);
+  }
+  return out;
+ }
+ const html=blocks(body);
+ if(!html.trim())throw new Error("O Word foi aberto, mas não encontrei parágrafos ou tabelas reconhecíveis. O documento pode estar protegido, vazio ou usar uma estrutura especial.");
+ const holder=document.createElement("div");
+ holder.innerHTML=html;
+ const clean=safeImportedHtml(holder.innerHTML);
+ const count=holder.querySelectorAll("p,h1,h2,h3,td").length;
+ if(!count)throw new Error("O documento foi lido, mas não foi possível converter o texto para o editor.");
+ $("#editor").replaceChildren(clean);
+ return {images:false,blocks:count};
 }
 async function importEpub(file){
  const zip=await readZipFile(file),container=await zip.text("META-INF/container.xml");if(!container)throw new Error("Este EPUB não contém o ficheiro de navegação interno.");
@@ -268,7 +322,7 @@ window.importBookFile=async function(input){
   else if(ext==="docx")await importDocx(file);
   else await importEpub(file);
   resetHistory();refreshSectionJump();if(typeof refreshChapterManager==="function")refreshChapterManager();scheduleSave();queueHistory();
-  message.textContent=ext.toUpperCase()+" importado com sucesso. Revê títulos, imagens e paginação antes de exportar."+(ext==="docx"?" As imagens incorporadas no Word ainda não são importadas nesta versão.":"");
+  message.textContent=ext.toUpperCase()+" importado com sucesso. "+($("#editor").querySelectorAll("p,h1,h2,h3,table").length)+" blocos de conteúdo encontrados. Revê títulos, imagens e paginação antes de exportar."+(ext==="docx"?" As imagens incorporadas no Word ainda não são importadas nesta versão.":"");
  }catch(err){console.error(err);message.textContent="Falha na importação: "+(err&&err.message?err.message:"formato inválido")+". O conteúdo anterior foi mantido quando possível."}
  finally{if(button)button.classList.remove("loading");input.value=""}
 };$("#languageBtn").addEventListener("click",()=>{state.lang=state.lang==="pt"?"en":"pt";$("#languageBtn").textContent=state.lang.toUpperCase();$("#saveStatus").textContent=copy[state.lang].saved;renderProjects()});document.querySelectorAll("[data-module]").forEach(b=>b.addEventListener("click",()=>{
