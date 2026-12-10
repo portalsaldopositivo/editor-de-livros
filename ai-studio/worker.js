@@ -1,3 +1,10 @@
+function extractUsage(result, model) {
+  const usage = result?.usage || result?.meta?.usage || {};
+  const rawNeurons = usage.neurons ?? result?.neurons ?? result?.meta?.neurons;
+  const neurons = rawNeurons === undefined || rawNeurons === null ? null : Number(rawNeurons);
+  return { model, neurons: Number.isFinite(neurons) ? neurons : null, inputTokens: Number(usage.prompt_tokens ?? usage.input_tokens ?? usage.inputTokens) || null, outputTokens: Number(usage.completion_tokens ?? usage.output_tokens ?? usage.outputTokens) || null };
+}
+
 function parseModelJson(value) {
   if (value && typeof value === "object" && !Array.isArray(value)) return value;
   if (typeof value !== "string") return null;
@@ -13,8 +20,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    const requestOrigin = request.headers.get("Origin");
+    const originAllowed = !requestOrigin || requestOrigin === url.origin;
     const corsHeaders = {
-      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Origin": url.origin,
       "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
       "Access-Control-Allow-Headers": "Content-Type"
     };
@@ -29,6 +38,7 @@ export default {
 
     // Preflight CORS
     if (request.method === "OPTIONS") {
+      if (!originAllowed) return new Response(null, { status: 403 });
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
@@ -54,6 +64,7 @@ export default {
     if (request.method !== "POST") {
       return json({ error: "Método não permitido." }, 405);
     }
+    if (!originAllowed) return json({ error: "Origem não autorizada para utilizar o Estúdio IA." }, 403);
 
     try {
       const payload = await request.json();
@@ -92,7 +103,7 @@ export default {
           return json({ error: "A IA não conseguiu devolver um plano estruturado. Tenta novamente com uma descrição mais específica.", details: String(raw || "").slice(0, 500) }, 502);
         }
         parsed.chapters = parsed.chapters.slice(0, count);
-        return json({ success: true, plan: parsed });
+        return json({ success: true, plan: parsed, usage: extractUsage(modelResult, "@cf/meta/llama-3.3-70b-instruct-fp8-fast") });
       }
 
       // ESCRITA DE CAPÍTULO APÓS APROVAÇÃO DO PLANO
@@ -129,7 +140,7 @@ export default {
         if (!parsed || typeof parsed.content !== "string" || !parsed.content.trim()) {
           return json({ error: "A IA não conseguiu concluir este capítulo. Podes tentar novamente.", details: String(raw || "").slice(0, 500) }, 502);
         }
-        return json({ success: true, chapter: parsed });
+        return json({ success: true, chapter: parsed, usage: extractUsage(modelResult, "@cf/meta/llama-3.3-70b-instruct-fp8-fast") });
       }
 
       // GERADOR DE IMAGENS (texto ou imagem de referência)
@@ -139,6 +150,7 @@ export default {
         }
 
         let imageResult;
+        let imageModel;
         if (typeof payload.referenceImage === "string" && payload.referenceImage.length > 0) {
           if (payload.referenceImage.length > 1000000) {
             return json({ error: "A imagem de referência é demasiado grande. Tenta uma imagem mais pequena." }, 413);
@@ -152,11 +164,13 @@ export default {
           form.append("width", "1024");
           form.append("height", "1024");
           const formResponse = new Response(form);
-          imageResult = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
+          imageModel = "@cf/black-forest-labs/flux-2-klein-9b";
+          imageResult = await env.AI.run(imageModel, {
             multipart: { body: formResponse.body, contentType: formResponse.headers.get("content-type") }
           });
         } else {
-          imageResult = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+          imageModel = "@cf/black-forest-labs/flux-1-schnell";
+          imageResult = await env.AI.run(imageModel, {
             prompt: text.trim(),
             steps: 4
           });
@@ -169,7 +183,8 @@ export default {
         return json({
           success: true,
           image: imageResult.image,
-          dataUrl: `data:image/jpeg;base64,${imageResult.image}`
+          dataUrl: `data:image/jpeg;base64,${imageResult.image}`,
+          usage: extractUsage(imageResult, imageModel)
         });
       }
       // VALIDAÇÃO DO TEXTO
@@ -207,7 +222,7 @@ ${text}`;
         messages: [{ role: "user", content: prompt }]
       });
 
-      return json({ success: true, result: result.response });
+      return json({ success: true, result: result.response, usage: extractUsage(result, model) });
     } catch (error) {
       return json({
         error: "Não foi possível processar o pedido.",
