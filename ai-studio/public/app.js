@@ -38,7 +38,7 @@ $("#imageBtn").addEventListener("click",async()=>{
   busy(b,true,"A criar imagem…");$("#imageResultWrap").hidden=true;
   try{
     const d=await askAI({action:"image",text,referenceImage:referenceImageData||undefined});
-    const src="data:image/png;base64,"+d.image;
+    const src=d.dataUrl||"data:image/jpeg;base64,"+d.image;
     const img=$("#generatedImage");img.onload=()=>{
       const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
       const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
