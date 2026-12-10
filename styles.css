@@ -242,3 +242,8 @@
 .page-editor figcaption{margin:.55em auto 0;color:#647168;font-size:.88em;line-height:1.45;text-align:center}
 @media(max-width:650px){.insert-elements-grid{grid-template-columns:1fr}.insert-elements-dialog{padding:14px}.paper-toolbar #insertElementsBtn{white-space:nowrap}}
 @media print{.page-editor figure{break-inside:avoid;page-break-inside:avoid}.page-editor figure img{max-height:none}}
+
+/* A folha de rosto e o índice continuam editáveis no manuscrito */
+#editor>.title-page,#editor>.toc-page{outline-offset:3px}
+#editor>.title-page:focus-within,#editor>.toc-page:focus-within{outline:1px dashed #c6d7cb}
+#editor .toc-page a{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
