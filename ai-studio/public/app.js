@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API_URL = "https://editor-ia-api.portalsaldopositivo.workers.dev/";
+  const API_URL = "https://editor-ia-api.portalsaldopositivo.workers.dev/api/";
   const $ = (selector) => document.querySelector(selector);
   const notice = $("#notice");
 
