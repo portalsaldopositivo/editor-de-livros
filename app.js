@@ -239,9 +239,14 @@ async function readZipFile(file){
   const nameLen=view.getUint16(p+26,true),extraLen=view.getUint16(p+28,true),start=p+30+nameLen+extraLen,raw=bytes.slice(start,start+entry.compressed);
   if(entry.method===0)return raw;
   if(entry.method!==8)throw new Error("O ficheiro usa um método de compressão não suportado.");
-  if(typeof DecompressionStream==="undefined")throw new Error("Este navegador não suporta a descompressão necessária. Atualiza o Chrome e tenta novamente.");
-  const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  if(window.fflate&&typeof window.fflate.inflateSync==="function"){
+   try{return window.fflate.inflateSync(raw)}catch(error){throw new Error("Não foi possível descomprimir este ficheiro ZIP. Confirma se o documento não está danificado.")}
+  }
+  if(typeof DecompressionStream!=="undefined"){
+   try{const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return new Uint8Array(await new Response(stream).arrayBuffer())}
+   catch(error){throw new Error("O navegador não suporta a descompressão deste DOCX/EPUB. Verifica a ligação à internet e tenta novamente.")}
+  }
+  throw new Error("Não foi possível carregar o módulo de descompressão. Verifica a ligação à internet e tenta novamente.");
  }
  return {files,get,text:async path=>{const b=await get(path);return b?new TextDecoder("utf-8").decode(b):null}};
 }
@@ -407,14 +412,14 @@ function makeSlug(text){return String(text||"secao").normalize("NFD").replace(/[
 function insertOrUpdateFrontPage(){
  const root=$("#editor"), title=$("#bookTitle").value.trim()||"Título do livro";
  let page=root.querySelector(".title-page");
- if(!page){page=document.createElement("section");page.className="title-page";page.setAttribute("contenteditable","false");root.prepend(page)}
+ if(!page){page=document.createElement("section");page.className="title-page";page.setAttribute("contenteditable","true");root.prepend(page)}
  page.innerHTML='<div class="title-page-inner"><p class="title-author">'+escapeHtml($("#authorName").value.trim())+'</p><h1>'+escapeHtml(title)+'</h1>'+(($("#bookSubtitle").value.trim())?'<p class="title-subtitle">'+escapeHtml($("#bookSubtitle").value.trim())+'</p>':'')+'<div class="title-page-bottom">'+($("#publisherName").value.trim()?'<p>'+escapeHtml($("#publisherName").value.trim())+'</p>':'')+($("#publicationYear").value.trim()?'<p>'+escapeHtml($("#publicationYear").value.trim())+'</p>':'')+'</div></div>';
  scheduleSave();queueHistory();$("#importMessage").textContent="Folha de rosto criada/atualizada no início do manuscrito.";
 }
 function generateTableOfContents(){
  const root=$("#editor");
  let toc=root.querySelector(".toc-page");
- if(!toc){toc=document.createElement("section");toc.className="toc-page";toc.setAttribute("contenteditable","false");const cover=root.querySelector(".title-page");if(cover)cover.after(toc);else root.prepend(toc)}
+ if(!toc){toc=document.createElement("section");toc.className="toc-page";toc.setAttribute("contenteditable","true");const cover=root.querySelector(".title-page");if(cover)cover.after(toc);else root.prepend(toc)}
  const headings=[...root.querySelectorAll("h1,h2")].filter(h=>!h.closest(".title-page,.toc-page"));
  const used=new Set();const entries=headings.map((h,i)=>{let id=h.id||("sec-"+makeSlug(h.textContent)+"-"+(i+1));while(used.has(id))id+="-x";used.add(id);h.id=id;return '<li class="'+(h.tagName==="H2"?"toc-sub":"")+'"><a href="#'+id+'">'+escapeHtml(h.textContent.trim()||"Secção sem título")+'</a></li>'});
  toc.innerHTML='<h1>Índice</h1>'+(entries.length?'<ol>'+entries.join("")+'</ol>':'<p>Adiciona títulos H1 ou H2 aos capítulos para preencher o índice.</p>');
@@ -622,33 +627,28 @@ function firstEditableBookBlock(editor){
  });
  return walker.nextNode()?.parentElement||editor;
 }
-$("#sectionJump").addEventListener("change",()=>{
- const id=$("#sectionJump").value;
- const editor=$("#editor");
- const range=document.createRange();
- let target;
- if(id==="__before_toc__"){
-  target=editor.querySelector(".toc-page");
-  if(target){
-   target.scrollIntoView({behavior:"smooth",block:"center"});
-   range.setStartBefore(target);range.collapse(true);
-  }else{
-   target=firstEditableBookBlock(editor);
-   target.scrollIntoView({behavior:"smooth",block:"center"});
-   range.selectNodeContents(target);range.collapse(true);
-  }
- }else if(id==="__start__"||!id){
-  target=firstEditableBookBlock(editor);
-  target.scrollIntoView({behavior:"smooth",block:"center"});
-  range.selectNodeContents(target);range.collapse(true);
- }else{
-  target=document.getElementById(id);if(!target||!editor.contains(target))return;
-  target.scrollIntoView({behavior:"smooth",block:"center"});
-  range.selectNodeContents(target);range.collapse(false);
- }
+function focusEditorTarget(target,atStart=true){
+ const editor=$("#editor");if(!target||!editor.contains(target))return;
  editor.focus({preventScroll:true});
- const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+ target.scrollIntoView({behavior:"smooth",block:"center"});
+ const range=document.createRange();
+ if(target.matches("h1,h2,h3,p,li,figcaption")){range.selectNodeContents(target);range.collapse(atStart)}
+ else {const first=target.querySelector("h1,h2,h3,p,li")||target;range.selectNodeContents(first);range.collapse(atStart)}
+ const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
  savedEditorRange=range.cloneRange();
+}
+$("#sectionJump").addEventListener("change",()=>{
+ const id=$("#sectionJump").value,editor=$("#editor");let target;
+ if(id==="__before_toc__")target=editor.querySelector(".toc-page")||firstEditableBookBlock(editor);
+ else if(id==="__start__"||!id)target=firstEditableBookBlock(editor);
+ else target=document.getElementById(id);
+ if(target&&editor.contains(target))focusEditorTarget(target,id!=="__before_toc__");
+});
+$("#editor").addEventListener("click",event=>{
+ const link=event.target.closest('a[href^="#"]');if(!link)return;
+ const id=decodeURIComponent((link.getAttribute("href")||"").slice(1)),target=document.getElementById(id);
+ if(!target||!$("#editor").contains(target))return;
+ event.preventDefault();focusEditorTarget(target,false);
 });
 
 
