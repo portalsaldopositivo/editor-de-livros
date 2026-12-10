@@ -84,10 +84,10 @@
       </div>
       <div class="editor-actions">
         <button class="file-button" type="button" onclick="document.getElementById('importFile').click()">Importar Word / EPUB / TXT</button><input id="importFile" type="file" accept=".docx,.epub,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain" hidden onchange="importBookFile(this)">
-        <button id="downloadHtmlBtn" class="secondary" type="button">Descarregar HTML</button><button id="downloadEpubBtn" class="secondary" type="button">Descarregar EPUB (Kindle)</button><button id="downloadDocxBtn" class="secondary" type="button">Descarregar Word (DOCX)</button>
-        <button id="printBtn" class="secondary" type="button">Imprimir / PDF</button>
+        <button id="downloadHtmlBtn" class="secondary" type="button">Descarregar HTML</button><button id="downloadEpubBtn" class="secondary" type="button">Descarregar EPUB para Kindle</button><button id="downloadDocxBtn" class="secondary" type="button">Descarregar Word (DOCX)</button>
+        <button id="printBtn" class="secondary" type="button">Preparar PDF para impressão KDP</button>
       </div>
-      <p class="helper print-help">A numeração e os cabeçalhos editoriais são aplicados na impressão quando o navegador suporta margens de página CSS. Desativa os cabeçalhos automáticos do navegador para evitar duplicações.</p>
+      <p class="helper print-help">PDF KDP: escolhe A5 ou A4 e usa “Guardar como PDF” na janela de impressão. O EPUB é uma versão separada e adaptável para Kindle.</p>
       <p id="importMessage" class="helper">O EPUB é indicado para eBooks; o DOCX pode ser editado no Word e enviado ao KDP. Para gerar KPF, abre o EPUB no Kindle Create. Importa Word (.docx), EPUB (.epub) ou TXT (.txt) para continuar a editar. PDF ainda não está disponível.</p>
     </section>
   </main>
@@ -108,7 +108,7 @@
     </div>
   </dialog>
   <footer><span>Editor de Livros</span><span>Feito para escrever melhor, em qualquer lugar.</span></footer>
-  <script src="./app.js?v=20261209-8"></script>
+  <script src="./app.js?v=20261210-1"></script>
   <script src="./cover-studio.js?v=20261209-6"></script>
 </body>
 </html>
