@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153f36">
+  <meta name="description" content="Estúdio IA: revisão, tradução e criação de ilustrações para os teus livros.">
+  <title>Estúdio IA — Ferramentas para os teus livros</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Estúdio IA, início">
+      <span class="brand-mark">✦</span>
+      <span><strong>Estúdio IA</strong><small>Ferramentas para autores</small></span>
+    </a>
+    <span class="status-pill"><i></i> Serviço IA ligado</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <span class="eyebrow">O TEU ESPAÇO CRIATIVO</span>
+      <h1>Escreve melhor.<br><em>Cria sem limites.</em></h1>
+      <p>Revê os teus textos, traduz capítulos e cria ilustrações para dar vida aos teus livros — num só lugar.</p>
+    </section>
+
+    <nav class="tool-nav" aria-label="Ferramentas">
+      <button class="tool-tab active" data-tab="review" type="button"><span>✎</span> Revisor IA</button>
+      <button class="tool-tab" data-tab="translate" type="button"><span>文</span> Tradutor IA</button>
+      <button class="tool-tab" data-tab="image" type="button"><span>▧</span> Image Studio</button>
+    </nav>
+
+    <section class="workspace">
+      <section class="tool-panel" data-panel="review">
+        <div class="panel-heading"><div><span class="step">01 / TEXTO</span><h2>Revisor IA</h2><p>Corrige a escrita sem apagar a tua voz de autor.</p></div><span class="panel-icon">✎</span></div>
+        <label for="reviewInput">Texto original</label>
+        <textarea id="reviewInput" maxlength="12000" rows="9" placeholder="Cola aqui o parágrafo, capítulo ou texto que pretendes rever..."></textarea>
+        <div class="field-meta"><span id="reviewCount">0 / 12.000 caracteres</span><span>Português</span></div>
+        <button id="reviewBtn" class="primary-btn" type="button">✦ Rever texto</button>
+        <div class="result-wrap" id="reviewResultWrap" hidden>
+          <div class="result-heading"><strong>Texto revisto</strong><span class="result-tag">Resultado IA</span></div>
+          <textarea id="reviewOutput" rows="9" readonly aria-label="Texto revisto"></textarea>
+          <div class="result-actions"><button class="secondary-btn" data-copy="reviewOutput" type="button">Copiar resultado</button><button class="secondary-btn" data-use="reviewOutput" data-input="reviewInput" type="button">Usar como texto original</button></div>
+        </div>
+      </section>
+
+      <section class="tool-panel" data-panel="translate" hidden>
+        <div class="panel-heading"><div><span class="step">02 / IDIOMAS</span><h2>Tradutor IA</h2><p>Traduz mantendo o sentido, a estrutura e os parágrafos.</p></div><span class="panel-icon">文</span></div>
+        <label for="translateInput">Texto original</label>
+        <textarea id="translateInput" maxlength="12000" rows="9" placeholder="Cola aqui o texto que pretendes traduzir..."></textarea>
+        <div class="field-row"><div class="field-meta"><span id="translateCount">0 / 12.000 caracteres</span></div><label class="select-label" for="targetLanguage">Idioma de destino</label></div>
+        <select id="targetLanguage">
+          <option value="Inglês">Inglês</option><option value="Português">Português</option><option value="Português do Brasil">Português do Brasil</option><option value="Português de Portugal">Português de Portugal</option><option value="Espanhol">Espanhol</option><option value="Francês">Francês</option><option value="Alemão">Alemão</option><option value="Italiano">Italiano</option>
+        </select>
+        <button id="translateBtn" class="primary-btn" type="button">✦ Traduzir texto</button>
+        <div class="result-wrap" id="translateResultWrap" hidden>
+          <div class="result-heading"><strong>Tradução</strong><span class="result-tag">Resultado IA</span></div>
+          <textarea id="translateOutput" rows="9" readonly aria-label="Texto traduzido"></textarea>
+          <div class="result-actions"><button class="secondary-btn" data-copy="translateOutput" type="button">Copiar tradução</button><button class="secondary-btn" data-use="translateOutput" data-input="translateInput" type="button">Usar como texto original</button></div>
+        </div>
+      </section>
+
+      <section class="tool-panel" data-panel="image" hidden>
+        <div class="panel-heading"><div><span class="step">03 / ILUSTRAÇÃO</span><h2>Image Studio</h2><p>Transforma uma ideia numa imagem para o teu livro.</p></div><span class="panel-icon">▧</span></div>
+        <label for="imagePrompt">Descreve a imagem que desejas</label>
+        <textarea id="imagePrompt" maxlength="2048" rows="5" placeholder="Ex.: Ilustração editorial de uma jovem a estudar numa biblioteca acolhedora, estilo aguarela, composição elegante, sem texto..."></textarea>
+        <p class="hint">Dica: descreve o tema, o estilo artístico, as cores e o enquadramento. Evita pedir texto escrito dentro da imagem.</p>
+        <button id="imageBtn" class="primary-btn" type="button">✦ Gerar imagem</button>
+        <div class="result-wrap" id="imageResultWrap" hidden>
+          <div class="result-heading"><strong>A tua imagem</strong><span class="result-tag">Imagem gerada</span></div>
+          <div class="image-preview"><img id="generatedImage" alt="Imagem gerada pela IA"></div>
+          <div class="result-actions"><a id="downloadImage" class="secondary-btn" download="ilustracao-estudio-ia.png">Descarregar imagem</a></div>
+        </div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite">Escolhe uma ferramenta para começar. O resultado só é apresentado aqui; nada é alterado no teu manuscrito automaticamente.</div>
+    </section>
+
+    <section class="privacy-note"><span>◇</span><p><strong>O teu trabalho merece cuidado.</strong> Evita colar palavras-passe, dados bancários ou informações pessoais sensíveis. Guarda sempre uma cópia do teu manuscrito original.</p></section>
+  </main>
+
+  <footer><span>Estúdio IA</span><span>Uma ferramenta independente do Editor de Livros.</span></footer>
+  <script src="./app.js"></script>
+</body>
+</html>
