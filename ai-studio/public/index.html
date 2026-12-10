@@ -28,8 +28,25 @@
       <button class="tool-tab" data-tab="translate" type="button">文 Tradutor IA</button>
       <button class="tool-tab" data-tab="image" type="button">▧ Image Studio</button>
       <button class="tool-tab" data-tab="ebook" type="button">▤ Criador de E-books</button>
+      <button class="tool-tab" data-tab="usage" type="button">▥ Painel de consumo</button>
     </nav>
     <section class="workspace">
+      <section class="tool-panel" data-panel="usage" hidden>
+        <div class="panel-heading"><div><span class="step">PAINEL / CONSUMO</span><h2>Consumo de IA</h2><p>Acompanha os Neurons reportados nas operações deste navegador.</p></div><span class="panel-icon">▥</span></div>
+        <div class="usage-grid">
+          <article class="usage-card"><span>Limite diário de referência</span><strong id="usageLimit">10.000</strong><small>Neurons</small></article>
+          <article class="usage-card"><span>Consumo confirmado</span><strong id="usageSpent">0</strong><small>Neurons reportados</small></article>
+          <article class="usage-card"><span>Saldo confirmado</span><strong id="usageRemaining">—</strong><small id="usageRemainingNote">A aguardar dados de utilização</small></article>
+          <article class="usage-card"><span>Operações registadas</span><strong id="usageCalls">0</strong><small id="usageUnknown">0 sem consumo reportado</small></article>
+        </div>
+        <div class="usage-progress-wrap"><div class="usage-progress-label"><strong>Utilização diária</strong><span id="usagePercent">Sem dados suficientes</span></div><div class="usage-progress"><span id="usageBar"></span></div><p id="usageStatus" class="hint">O painel só soma os valores de Neurons devolvidos pela API.</p></div>
+        <div class="usage-lower">
+          <div><h3>Consumo por ferramenta</h3><div id="usageBreakdown" class="usage-breakdown"><p class="hint">Ainda não existem operações registadas.</p></div></div>
+          <div><h3>Atividade recente</h3><div id="usageHistory" class="usage-history"><p class="hint">As operações aparecerão aqui.</p></div></div>
+        </div>
+        <p class="usage-disclaimer">Nota: este histórico é local a este navegador e dispositivo. Não representa o consumo total da conta Cloudflare nem substitui o painel oficial Workers AI. Os valores só são considerados confirmados quando a resposta da Cloudflare inclui o campo de Neurons.</p>
+        <div class="result-actions"><button id="refreshUsageBtn" class="secondary-btn" type="button">Atualizar painel</button><button id="cloudflareUsageBtn" class="secondary-btn" type="button">Abrir painel Cloudflare</button></div>
+      </section>
       <section class="tool-panel" data-panel="review">
         <div class="panel-heading"><div><span class="step">01 / TEXTO</span><h2>Revisor IA</h2><p>Corrige a escrita sem apagar a tua voz de autor.</p></div><span class="panel-icon">✎</span></div>
         <label for="reviewTitle">Título do manuscrito (opcional)</label><input id="reviewTitle" maxlength="160" placeholder="Ex.: O meu primeiro e-book"><label for="reviewFile">Importar manuscrito Word ou EPUB</label><input id="reviewFile" type="file" accept=".docx,.epub,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip"><p class="hint">Podes escrever diretamente abaixo ou importar um livro completo. Manuscritos longos são revistos automaticamente por blocos.</p><label for="reviewInput">Escreve ou cola o teu manuscrito</label><textarea id="reviewInput" rows="16" placeholder="Começa a escrever o teu e-book aqui, ou importa um ficheiro Word/EPUB..."></textarea>
