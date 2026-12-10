@@ -36,7 +36,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/health") {
       return json({
         message: "Editor IA API ativa.",
-        functions: ["review", "translate", "image", "create_outline", "create_chapter"]
+        functions: ["review", "translate", "image", "image_reference", "create_outline", "create_chapter"]
       });
     }
 
@@ -132,22 +132,35 @@ export default {
         return json({ success: true, chapter: parsed });
       }
 
-      // GERADOR DE IMAGENS
+      // GERADOR DE IMAGENS (texto ou imagem de referência)
       if (action === "image") {
         if (typeof text !== "string" || !text.trim() || text.length > 2048) {
-          return json(
-            { error: "Descrição inválida. Máximo de 2048 caracteres." },
-            400
-          );
+          return json({ error: "Descrição inválida. Máximo de 2048 caracteres." }, 400);
         }
 
-        const imageResult = await env.AI.run(
-          "@cf/black-forest-labs/flux-1-schnell",
-          {
+        let imageResult;
+        if (typeof payload.referenceImage === "string" && payload.referenceImage.length > 0) {
+          if (payload.referenceImage.length > 1000000) {
+            return json({ error: "A imagem de referência é demasiado grande. Tenta uma imagem mais pequena." }, 413);
+          }
+          const binary = atob(payload.referenceImage.replace(/^data:image\\/[^;]+;base64,/, ""));
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          const form = new FormData();
+          form.append("prompt", text.trim());
+          form.append("input_image_0", new Blob([bytes], { type: "image/jpeg" }), "reference.jpg");
+          form.append("width", "1024");
+          form.append("height", "1024");
+          const formResponse = new Response(form);
+          imageResult = await env.AI.run("@cf/black-forest-labs/flux-2-klein-9b", {
+            multipart: { body: formResponse.body, contentType: formResponse.headers.get("content-type") }
+          });
+        } else {
+          imageResult = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
             prompt: text.trim(),
             steps: 4
-          }
-        );
+          });
+        }
 
         if (!imageResult || !imageResult.image) {
           throw new Error("O modelo não devolveu uma imagem.");
@@ -159,7 +172,6 @@ export default {
           dataUrl: `data:image/jpeg;base64,${imageResult.image}`
         });
       }
-
       // VALIDAÇÃO DO TEXTO
       if (typeof text !== "string" || !text.trim() || text.length > 12000) {
         return json(
