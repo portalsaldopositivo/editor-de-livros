@@ -18,3 +18,7 @@ label{display:block;font-size:12px;font-weight:800;color:#425b51;margin:12px 0 7
 .library-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .library-actions .text-btn{padding:8px 2px}
 @media(max-width:520px){.library-row{align-items:flex-start;flex-direction:column}.library-actions{width:100%}.library-actions>*{flex:1}}
+
+/* Revisor IA: editor de manuscritos longos */
+[data-panel="review"] #reviewInput{min-height:280px;line-height:1.7}
+[data-panel="review"] #reviewTitle{margin-bottom:4px}
