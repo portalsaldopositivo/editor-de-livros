@@ -2,7 +2,7 @@
 "use strict";
 const API_URL="https://editor-ia-api.portalsaldopositivo.workers.dev/api/";
 const $=s=>document.querySelector(s), notice=$("#notice");
-let currentPlan=null, currentBook=null;
+let currentPlan=null, currentBook=null, referenceImageData=null, imageDownloadUrl=null;
 function msg(t,err=false){notice.textContent=t;notice.classList.toggle("error",err)}
 function busy(btn,on,label){if(on){btn.dataset.old=btn.textContent;btn.textContent=label;btn.disabled=true}else{btn.textContent=btn.dataset.old||btn.textContent;btn.disabled=false}}
 async function askAI(payload){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error("Resposta não JSON (HTTP "+r.status+"). "+raw.slice(0,180))}if(!r.ok||!d.success)throw new Error(d.details||d.error||"Erro HTTP "+r.status);return d}
@@ -13,7 +13,41 @@ function counter(id,out){const el=$(id),target=$(out);const update=()=>target.te
 counter("#reviewInput","#reviewCount");counter("#translateInput","#translateCount");
 $("#reviewBtn").addEventListener("click",async()=>{const b=$("#reviewBtn"),text=$("#reviewInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes rever.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A rever texto…");try{const d=await askAI({action:"review",text});$("#reviewOutput").value=d.result||"";$("#reviewResultWrap").hidden=!d.result;msg("Revisão concluída. Confere o resultado antes de o utilizares.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
 $("#translateBtn").addEventListener("click",async()=>{const b=$("#translateBtn"),text=$("#translateInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes traduzir.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A traduzir…");try{const d=await askAI({action:"translate",text,language:$("#targetLanguage").value});$("#translateOutput").value=d.result||"";$("#translateResultWrap").hidden=!d.result;msg("Tradução concluída. Confere o resultado.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
-$("#imageBtn").addEventListener("click",async()=>{const b=$("#imageBtn"),text=$("#imagePrompt").value.trim();if(!text)return msg("Escreve uma descrição para a imagem.",true);busy(b,true,"A criar imagem…");$("#imageResultWrap").hidden=true;try{const d=await askAI({action:"image",text});const src=d.dataUrl||"data:image/jpeg;base64,"+d.image;$("#generatedImage").src=src;$("#downloadImage").href=src;$("#imageResultWrap").hidden=false;msg("Imagem criada. Já podes descarregá-la.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
+async function resizeReferenceImage(file){
+  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Escolhe uma imagem JPG, PNG ou WEBP.");
+  if(file.size>12*1024*1024)throw new Error("A imagem deve ter menos de 12 MB.");
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  return canvas.toDataURL("image/jpeg",0.86);
+}
+$("#referenceFile").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{referenceImageData=await resizeReferenceImage(file);$("#referencePreview").src=referenceImageData;$("#referenceFileName").textContent=file.name;$("#referencePreviewWrap").hidden=false;msg("Imagem de referência carregada e otimizada. A IA poderá usá-la para criar a nova imagem.");}
+  catch(err){referenceImageData=null;e.target.value="";$("#referencePreviewWrap").hidden=true;msg(err.message,true)}
+});
+$("#removeReference").addEventListener("click",()=>{$("#referenceFile").value="";referenceImageData=null;$("#referencePreviewWrap").hidden=true;msg("Imagem de referência removida. Podes gerar uma imagem de raiz.")});
+$("#imageBtn").addEventListener("click",async()=>{
+  const b=$("#imageBtn"),text=$("#imagePrompt").value.trim();
+  if(!text)return msg("Escreve uma descrição para a imagem.",true);
+  busy(b,true,"A criar imagem…");$("#imageResultWrap").hidden=true;
+  try{
+    const d=await askAI({action:"image",text,referenceImage:referenceImageData||undefined});
+    const src="data:image/png;base64,"+d.image;
+    const img=$("#generatedImage");img.onload=()=>{
+      const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+      const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
+      canvas.toBlob(blob=>{if(!blob)return msg("Não foi possível preparar o JPG.",true);if(imageDownloadUrl)URL.revokeObjectURL(imageDownloadUrl);imageDownloadUrl=URL.createObjectURL(blob);const a=$("#downloadImage");a.href=imageDownloadUrl;a.download="imagem-estudio-ia.jpg";},"image/jpeg",0.92);
+    };
+    img.src=src;$("#imageResultWrap").hidden=false;
+    msg(referenceImageData?"Imagem criada a partir da tua referência. Podes descarregar em JPG.":"Imagem criada. Podes descarregar em JPG.");
+  }catch(e){msg(e.message,true)}finally{busy(b,false)}
+});
 document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#"+b.dataset.copy).value);msg("Resultado copiado.")}catch{const el=$("#"+b.dataset.copy);el.select();msg("Texto selecionado. Usa a opção Copiar do dispositivo.")}}));
 document.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>{$("#"+b.dataset.input).value=$("#"+b.dataset.use).value;msg("Resultado colocado no campo original.")}));
 $("#bookType").addEventListener("change",()=>{$("#bookAudience").placeholder=$("#bookType").value==="children"?"Ex.: crianças dos 5 aos 8 anos":"Ex.: iniciantes, famílias, estudantes";$("#bookBrief").placeholder=$("#bookType").value==="children"?"Descreve a história, personagens e mensagem que queres transmitir...":"Indica o tema, tipo de cozinha, refeições ou receitas que pretendes incluir..."});
