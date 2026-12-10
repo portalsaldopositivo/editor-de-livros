@@ -9,7 +9,7 @@ async function askAI(payload){const r=await fetch(API_URL,{method:"POST",headers
 function dataUrlBlob(dataUrl){const parts=dataUrl.split(",");const bin=atob(parts[1]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 document.querySelectorAll("[data-tab]").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab.dataset.tab);msg("Ferramenta selecionada. O teu conteúdo só é enviado quando solicitares o processamento.")}));
-function counter(id,out){const el=$(id),target=$(out);const update=()=>target.textContent=el.value.length.toLocaleString("pt-PT")+" / 12.000 caracteres";el.addEventListener("input",update);update()}
+function counter(id,out){const el=$(id),target=$(out);const update=()=>target.textContent=id==="#reviewInput"?el.value.length.toLocaleString("pt-PT")+" caracteres":el.value.length.toLocaleString("pt-PT")+" / 12.000 caracteres";el.addEventListener("input",update);update()}
 counter("#reviewInput","#reviewCount");counter("#translateInput","#translateCount");
 $("#reviewBtn").addEventListener("click",async()=>{const b=$("#reviewBtn"),text=$("#reviewInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes rever.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A rever texto…");try{const d=await askAI({action:"review",text});$("#reviewOutput").value=d.result||"";$("#reviewResultWrap").hidden=!d.result;msg("Revisão concluída. Confere o resultado antes de o utilizares.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
 $("#translateBtn").addEventListener("click",async()=>{const b=$("#translateBtn"),text=$("#translateInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes traduzir.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A traduzir…");try{const d=await askAI({action:"translate",text,language:$("#targetLanguage").value});$("#translateOutput").value=d.result||"";$("#translateResultWrap").hidden=!d.result;msg("Tradução concluída. Confere o resultado.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
@@ -145,10 +145,13 @@ function splitForAI(text,max=9000){
   if(part)chunks.push(part);return chunks;
 }
 async function processImportedBook(kind){
-  const source=kind==="review"?reviewImportedBook:translateImportedBook;if(!source)throw new Error("Carrega primeiro um ficheiro.");
+  let source=kind==="review"?reviewImportedBook:translateImportedBook;
+  if(kind==="review"&&!source){const manuscript=$("#reviewInput").value.trim();if(!manuscript)throw new Error("Escreve o manuscrito ou importa um ficheiro antes de rever.");source={title:$("#reviewTitle").value.trim()||"Manuscrito",subtitle:"",description:"Manuscrito escrito no Estúdio IA",language:"pt",coverImage:null,chapters:[{title:"Texto",content:manuscript,image:null,illustrationPrompt:""}]};}
+  if(!source)throw new Error("Carrega primeiro um ficheiro.");
   const result={...source,chapters:[]},total=source.chapters.reduce((n,c)=>n+splitForAI(c.content).length,0);let done=0;
   for(const ch of source.chapters){const output=[];for(const part of splitForAI(ch.content)){done++;msg((kind==="review"?"A corrigir":"A traduzir")+" bloco "+done+" de "+total+" — "+ch.title);const payload={action:kind==="review"?"review":"translate",text:part};if(kind==="translate")payload.language=$("#targetLanguage").value;const d=await askAI(payload);output.push(d.result||"")}result.chapters.push({...ch,content:output.join("\n\n")})}
-  currentBook={title:result.title+(kind==="review"?" — revisto":" — "+$("#targetLanguage").value),subtitle:result.subtitle,description:result.description,type:"document",language:kind==="review"?result.language:$("#targetLanguage").value,coverImage:result.coverImage,chapters:result.chapters};
+  const finalTitle=kind==="review"&&$("#reviewTitle").value.trim()?$("#reviewTitle").value.trim():result.title;
+  currentBook={title:finalTitle+(kind==="review"?" — revisto":" — "+$("#targetLanguage").value),subtitle:result.subtitle,description:result.description,type:"document",language:kind==="review"?result.language:$("#targetLanguage").value,coverImage:result.coverImage,chapters:result.chapters};
   renderBook();$("#bookReady").hidden=false;const all=result.chapters.map(c=>c.title+"\n\n"+c.content).join("\n\n");
   const output=kind==="review"?"#reviewOutput":"#translateOutput";$(output).value=all;
   $(kind==="review"?"#reviewResultWrap":"#translateResultWrap").hidden=false;
@@ -157,9 +160,10 @@ async function processImportedBook(kind){
 }
 function setupDocumentTool(kind){
   const input=$(kind==="review"?"#reviewFile":"#translateFile");
-  input.addEventListener("change",async()=>{const file=input.files?.[0];if(!file)return;try{msg("A ler e organizar o documento…");const book=await readBookFile(file);if(kind==="review")reviewImportedBook=book;else translateImportedBook=book;$(kind==="review"?"#reviewInput":"#translateInput").value="Documento carregado: "+file.name+" ("+book.chapters.length+" secções). Clica no botão para processar o livro completo.";msg("Documento carregado. "+book.chapters.length+" secções encontradas.")}catch(e){if(kind==="review")reviewImportedBook=null;else translateImportedBook=null;input.value="";msg(e.message,true)}});
+  input.addEventListener("change",async()=>{const file=input.files?.[0];if(!file)return;try{msg("A ler e organizar o documento…");const book=await readBookFile(file);if(kind==="review"){reviewImportedBook=book;$("#reviewTitle").value=book.title||"";$("#reviewInput").value=book.chapters.map(c=>c.content).filter(Boolean).join("\n\n");}else{translateImportedBook=book;$("#translateInput").value="Documento carregado: "+file.name+" ("+book.chapters.length+" secções). Clica no botão para processar o livro completo.";}msg("Documento carregado. "+book.chapters.length+" secções encontradas. Podes rever o conteúdo antes de iniciar.")}catch(e){if(kind==="review")reviewImportedBook=null;else translateImportedBook=null;input.value="";msg(e.message,true)}});
+  if(kind==="review")$("#reviewInput").addEventListener("input",()=>{if(reviewImportedBook)reviewImportedBook=null;});
   const btn=$(kind==="review"?"#reviewBtn":"#translateBtn");
-  btn.addEventListener("click",e=>{const source=kind==="review"?reviewImportedBook:translateImportedBook;if(!source)return;e.preventDefault();e.stopImmediatePropagation();busy(btn,true,kind==="review"?"A corrigir livro…":"A traduzir livro…");processImportedBook(kind).catch(err=>msg(err.message,true)).finally(()=>busy(btn,false))},true);
+  btn.addEventListener("click",e=>{const source=kind==="review"?reviewImportedBook:translateImportedBook;if(kind==="translate"&&!source)return;e.preventDefault();e.stopImmediatePropagation();busy(btn,true,kind==="review"?"A rever manuscrito…":"A traduzir livro…");processImportedBook(kind).catch(err=>msg(err.message,true)).finally(()=>busy(btn,false))},true);
 }
 setupDocumentTool("review");setupDocumentTool("translate");
 $("#reviewDocxBtn").addEventListener("click",()=>exportWith($("#reviewDocxBtn"),exportDocx,"A preparar Word…"));
