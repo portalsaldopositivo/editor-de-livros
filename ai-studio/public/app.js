@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const API_URL = "/";
+  const API_URL = "/api/";
   const $ = (selector) => document.querySelector(selector);
   const notice = $("#notice");
 
