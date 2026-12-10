@@ -60,7 +60,6 @@ export default {
 
       // PLANEAMENTO ORIENTADO DE E-BOOK
       if (action === "create_outline") {
-        const { type, title, audience, brief, chapterCount, language } = await Promise.resolve({});
         const bookType = payload.type === "recipes" ? "livro de receitas" : "livro infantil";
         if (!payload.brief || typeof payload.brief !== "string" || payload.brief.trim().length < 12 || payload.brief.length > 5000) {
           return json({ error: "Descreve o livro em pelo menos 12 caracteres (máximo 5.000)." }, 400);
@@ -69,7 +68,7 @@ export default {
         const prompt = [
           "És um editor profissional especializado em livros.",
           "Cria um plano editorial para um " + bookType + ".",
-          "Idioma: " + (payload.language || "Português").",
+          "Idioma: " + (payload.language || "Português") + ".",
           "Título pretendido: " + (payload.title || "Propõe um título adequado") + ".",
           "Público: " + (payload.audience || "Público geral") + ".",
           "Pedido do autor: " + payload.brief.trim(),
