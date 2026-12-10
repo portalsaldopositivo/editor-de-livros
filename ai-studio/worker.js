@@ -65,7 +65,7 @@ export default {
         if (!payload.brief || typeof payload.brief !== "string" || payload.brief.trim().length < 12 || payload.brief.length > 5000) {
           return json({ error: "Descreve o livro em pelo menos 12 caracteres (máximo 5.000)." }, 400);
         }
-        const count = Math.min(8, Math.max(3, Number(payload.chapterCount) || 5));
+        const count = Math.min(20, Math.max(3, Number(payload.chapterCount) || 5));
         const prompt = [
           "És um editor profissional especializado em livros.",
           "Cria um plano editorial para um " + bookType + ".",
@@ -84,7 +84,7 @@ export default {
         const modelResult = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
           messages: [{ role: "user", content: prompt }],
           response_format: { type: "json_object" },
-          max_tokens: 1800
+          max_tokens: 3500
         });
         const raw = modelResult && modelResult.response;
         const parsed = parseModelJson(raw);
