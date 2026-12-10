@@ -1,148 +1,41 @@
 (() => {
-  "use strict";
-  const API_URL = "https://editor-ia-api.portalsaldopositivo.workers.dev/api/";
-  const $ = (selector) => document.querySelector(selector);
-  const notice = $("#notice");
-
-  function showNotice(message, isError = false) {
-    notice.textContent = message;
-    notice.classList.toggle("error", isError);
-  }
-
-  function busy(button, isBusy, label) {
-    if (isBusy) {
-      button.dataset.label = button.textContent;
-      button.textContent = label;
-      button.disabled = true;
-    } else {
-      button.textContent = button.dataset.label || button.textContent;
-      button.disabled = false;
-    }
-  }
-
-  async function askAI(payload) {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const raw = await response.text();
-    let data;
-    try { data = JSON.parse(raw); }
-    catch {
-      const detail = raw.replace(/\\s+/g, " ").slice(0, 300);
-      throw new Error("Resposta não JSON (HTTP " + response.status + "). " + (detail || "O serviço devolveu uma resposta vazia."));
-    }
-    if (!response.ok || !data.success) {
-      throw new Error(data.details || data.error || ("Erro HTTP " + response.status + "."));
-    }
-    return data;
-  }
-
-  document.querySelectorAll("[data-tab]").forEach((tab) => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("active", item === tab));
-      document.querySelectorAll("[data-panel]").forEach((panel) => {
-        panel.hidden = panel.dataset.panel !== tab.dataset.tab;
-      });
-      showNotice("Ferramenta selecionada. O teu texto só será enviado à IA quando carregares no botão de processamento.");
-    });
-  });
-
-  function counter(inputSelector, outputSelector) {
-    const input = $(inputSelector);
-    const output = $(outputSelector);
-    const update = () => { output.textContent = input.value.length.toLocaleString("pt-PT") + " / 12.000 caracteres"; };
-    input.addEventListener("input", update);
-    update();
-  }
-  counter("#reviewInput", "#reviewCount");
-  counter("#translateInput", "#translateCount");
-
-  $("#reviewBtn").addEventListener("click", async () => {
-    const button = $("#reviewBtn");
-    const text = $("#reviewInput").value.trim();
-    if (!text) return showNotice("Cola primeiro o texto que pretendes rever.", true);
-    if (text.length > 12000) return showNotice("O limite por pedido é de 12.000 caracteres. Divide o texto em partes.", true);
-    busy(button, true, "A rever texto…");
-    showNotice("A IA está a analisar a escrita. Aguarda um momento…");
-    try {
-      const data = await askAI({ action: "review", text });
-      $("#reviewOutput").value = data.result || "";
-      $("#reviewResultWrap").hidden = !data.result;
-      showNotice("Revisão concluída. Lê o resultado antes de o copiares para o teu manuscrito.");
-    } catch (error) {
-      showNotice(error.message, true);
-    } finally {
-      busy(button, false);
-    }
-  });
-
-  $("#translateBtn").addEventListener("click", async () => {
-    const button = $("#translateBtn");
-    const text = $("#translateInput").value.trim();
-    if (!text) return showNotice("Cola primeiro o texto que pretendes traduzir.", true);
-    if (text.length > 12000) return showNotice("O limite por pedido é de 12.000 caracteres. Divide o texto em partes.", true);
-    busy(button, true, "A traduzir…");
-    showNotice("A tradução está a ser preparada. Aguarda um momento…");
-    try {
-      const data = await askAI({ action: "translate", text, language: $("#targetLanguage").value });
-      $("#translateOutput").value = data.result || "";
-      $("#translateResultWrap").hidden = !data.result;
-      showNotice("Tradução concluída. Revê o resultado antes de o utilizares.");
-    } catch (error) {
-      showNotice(error.message, true);
-    } finally {
-      busy(button, false);
-    }
-  });
-
-  $("#imageBtn").addEventListener("click", async () => {
-    const button = $("#imageBtn");
-    const prompt = $("#imagePrompt").value.trim();
-    if (!prompt) return showNotice("Escreve uma descrição para a imagem.", true);
-    if (prompt.length > 2048) return showNotice("A descrição não pode ultrapassar 2.048 caracteres.", true);
-    busy(button, true, "A criar imagem…");
-    $("#imageResultWrap").hidden = true;
-    showNotice("A imagem está a ser gerada. Este processo pode demorar um pouco…");
-    try {
-      const data = await askAI({ action: "image", text: prompt });
-      const imageData = data.dataUrl || (data.image ? "data:image/jpeg;base64," + data.image : "");
-      if (!imageData) throw new Error("A IA não devolveu uma imagem utilizável.");
-      $("#generatedImage").src = imageData;
-      $("#downloadImage").href = imageData;
-      $("#imageResultWrap").hidden = false;
-      showNotice("Imagem criada. Podes visualizá-la e descarregá-la.");
-    } catch (error) {
-      showNotice(error.message, true);
-    } finally {
-      busy(button, false);
-    }
-  });
-
-  document.querySelectorAll("[data-copy]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const text = $("#" + button.dataset.copy).value;
-      try {
-        await navigator.clipboard.writeText(text);
-        showNotice("Resultado copiado. Já podes colá-lo no teu manuscrito.");
-      } catch {
-        const field = $("#" + button.dataset.copy);
-        field.focus();
-        field.select();
-        showNotice("Selecionámos o resultado. Usa a opção Copiar do teu dispositivo.");
-      }
-    });
-  });
-
-  document.querySelectorAll("[data-use]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const output = $("#" + button.dataset.use).value;
-      const input = $("#" + button.dataset.input);
-      input.value = output;
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.scrollIntoView({ behavior: "smooth", block: "center" });
-      showNotice("O resultado foi colocado no campo original. Podes continuar a editar.");
-    });
-  });
+"use strict";
+const API_URL="https://editor-ia-api.portalsaldopositivo.workers.dev/api/";
+const $=s=>document.querySelector(s), notice=$("#notice");
+let currentPlan=null, currentBook=null;
+function msg(t,err=false){notice.textContent=t;notice.classList.toggle("error",err)}
+function busy(btn,on,label){if(on){btn.dataset.old=btn.textContent;btn.textContent=label;btn.disabled=true}else{btn.textContent=btn.dataset.old||btn.textContent;btn.disabled=false}}
+async function askAI(payload){const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const raw=await r.text();let d;try{d=JSON.parse(raw)}catch{throw new Error("Resposta não JSON (HTTP "+r.status+"). "+raw.slice(0,180))}if(!r.ok||!d.success)throw new Error(d.details||d.error||"Erro HTTP "+r.status);return d}
+function dataUrlBlob(dataUrl){const parts=dataUrl.split(",");const bin=atob(parts[1]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return bytes}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+document.querySelectorAll("[data-tab]").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===tab));document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==tab.dataset.tab);msg("Ferramenta selecionada. O teu conteúdo só é enviado quando solicitares o processamento.")}));
+function counter(id,out){const el=$(id),target=$(out);const update=()=>target.textContent=el.value.length.toLocaleString("pt-PT")+" / 12.000 caracteres";el.addEventListener("input",update);update()}
+counter("#reviewInput","#reviewCount");counter("#translateInput","#translateCount");
+$("#reviewBtn").addEventListener("click",async()=>{const b=$("#reviewBtn"),text=$("#reviewInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes rever.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A rever texto…");try{const d=await askAI({action:"review",text});$("#reviewOutput").value=d.result||"";$("#reviewResultWrap").hidden=!d.result;msg("Revisão concluída. Confere o resultado antes de o utilizares.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
+$("#translateBtn").addEventListener("click",async()=>{const b=$("#translateBtn"),text=$("#translateInput").value.trim();if(!text)return msg("Cola primeiro o texto que pretendes traduzir.",true);if(text.length>12000)return msg("O limite por pedido é de 12.000 caracteres.",true);busy(b,true,"A traduzir…");try{const d=await askAI({action:"translate",text,language:$("#targetLanguage").value});$("#translateOutput").value=d.result||"";$("#translateResultWrap").hidden=!d.result;msg("Tradução concluída. Confere o resultado.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
+$("#imageBtn").addEventListener("click",async()=>{const b=$("#imageBtn"),text=$("#imagePrompt").value.trim();if(!text)return msg("Escreve uma descrição para a imagem.",true);busy(b,true,"A criar imagem…");$("#imageResultWrap").hidden=true;try{const d=await askAI({action:"image",text});const src=d.dataUrl||"data:image/jpeg;base64,"+d.image;$("#generatedImage").src=src;$("#downloadImage").href=src;$("#imageResultWrap").hidden=false;msg("Imagem criada. Já podes descarregá-la.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#"+b.dataset.copy).value);msg("Resultado copiado.")}catch{const el=$("#"+b.dataset.copy);el.select();msg("Texto selecionado. Usa a opção Copiar do dispositivo.")}}));
+document.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>{$("#"+b.dataset.input).value=$("#"+b.dataset.use).value;msg("Resultado colocado no campo original.")}));
+$("#bookType").addEventListener("change",()=>{$("#bookAudience").placeholder=$("#bookType").value==="children"?"Ex.: crianças dos 5 aos 8 anos":"Ex.: iniciantes, famílias, estudantes";$("#bookBrief").placeholder=$("#bookType").value==="children"?"Descreve a história, personagens e mensagem que queres transmitir...":"Indica o tema, tipo de cozinha, refeições ou receitas que pretendes incluir..."});
+function renderPlan(plan){$("#plannedTitle").value=plan.title||"";$("#plannedSubtitle").value=plan.subtitle||"";$("#plannedDescription").value=plan.description||"";const list=$("#chapterPlanList");list.replaceChildren();(plan.chapters||[]).forEach((ch,i)=>{const card=document.createElement("div");card.className="chapter-plan";const title=document.createElement("strong");title.textContent="Capítulo "+(i+1);const titleLabel=document.createElement("label");titleLabel.textContent="Título";const titleInput=document.createElement("input");titleInput.value=ch.title||"";titleInput.maxLength=160;titleInput.dataset.chapterTitle=""+i;const summaryLabel=document.createElement("label");summaryLabel.textContent="O que acontece neste capítulo";const summary=document.createElement("textarea");summary.rows=3;summary.value=ch.summary||"";summary.dataset.chapterSummary=""+i;const imgLabel=document.createElement("label");imgLabel.textContent="Ideia para ilustração";const image=document.createElement("textarea");image.rows=2;image.value=ch.illustration_prompt||"";image.dataset.chapterImage=""+i;card.append(title,titleLabel,titleInput,summaryLabel,summary,imgLabel,image);list.append(card)})}
+$("#outlineBtn").addEventListener("click",async()=>{const brief=$("#bookBrief").value.trim();if(brief.length<12)return msg("Descreve o teu livro com pelo menos 12 caracteres.",true);const b=$("#outlineBtn");busy(b,true,"A preparar o plano…");msg("A IA está a estruturar o livro. Aguarda…");try{const d=await askAI({action:"create_outline",type:$("#bookType").value,title:$("#bookTitle").value.trim(),audience:$("#bookAudience").value.trim(),brief,chapterCount:Number($("#chapterCount").value),language:$("#bookLanguage").value});currentPlan=d.plan;renderPlan(currentPlan);$("#ebookForm").hidden=true;$("#planArea").hidden=false;$("#step1").classList.remove("current");$("#step2").classList.add("current");msg("Plano criado. Podes editar o título, os capítulos e as propostas de ilustração antes de aprovar.")}catch(e){msg(e.message,true)}finally{busy(b,false)}});
+$("#revisePlanBtn").addEventListener("click",()=>{$("#planArea").hidden=true;$("#ebookForm").hidden=false;$("#step2").classList.remove("current");$("#step1").classList.add("current")});
+function readApprovedPlan(){currentPlan.title=$("#plannedTitle").value.trim();currentPlan.subtitle=$("#plannedSubtitle").value.trim();currentPlan.description=$("#plannedDescription").value.trim();currentPlan.chapters=currentPlan.chapters.map((ch,i)=>({...ch,title:$('[data-chapter-title="'+i+'"]').value.trim(),summary:$('[data-chapter-summary="'+i+'"]').value.trim(),illustration_prompt:$('[data-chapter-image="'+i+'"]').value.trim()}));if(!currentPlan.title||currentPlan.chapters.some(c=>!c.title||!c.summary))throw new Error("Preenche o título e o resumo de todos os capítulos.");return currentPlan}
+async function makeImage(prompt){if(!prompt)return null;const d=await askAI({action:"image",text:prompt.slice(0,2048)});return d.dataUrl||"data:image/jpeg;base64,"+d.image}
+function setProgress(percent,title,detail){$("#progressTitle").textContent=title;$("#progressText").textContent=detail;$("#progressBar").style.width=percent+"%"}
+$("#approvePlanBtn").addEventListener("click",async()=>{const b=$("#approvePlanBtn");let plan;try{plan=readApprovedPlan()}catch(e){return msg(e.message,true)}busy(b,true,"A criar o livro…");$("#planArea").hidden=true;$("#bookProgress").hidden=false;$("#step2").classList.remove("current");$("#step3").classList.add("current");const includeImages=$("#includeImages").checked;currentBook={title:plan.title,subtitle:plan.subtitle,description:plan.description,type:$("#bookType").value,language:$("#bookLanguage").value,coverImage:null,chapters:[]};try{
+if(includeImages&&plan.cover_prompt){setProgress(3,"A criar a capa…","A IA está a preparar a ilustração da capa.");try{currentBook.coverImage=await makeImage(plan.cover_prompt)}catch(e){console.warn(e)}}
+for(let i=0;i<plan.chapters.length;i++){const ch=plan.chapters[i];setProgress(Math.round((i/plan.chapters.length)*85)+5,"A escrever capítulo "+(i+1)+" de "+plan.chapters.length,"A IA está a desenvolver: "+ch.title);const previousSummary=currentBook.chapters.slice(-2).map(x=>x.title+": "+x.content.slice(0,500)).join("\n");const d=await askAI({action:"create_chapter",type:currentBook.type,bookTitle:currentBook.title,brief:$("#bookBrief").value.trim(),audience:$("#bookAudience").value.trim(),chapterTitle:ch.title,chapterSummary:ch.summary,previousSummary});const item={title:ch.title,content:d.chapter.content,illustrationPrompt:ch.illustration_prompt||d.chapter.illustration_prompt||"",image:null};if(includeImages&&item.illustrationPrompt){setProgress(Math.round(((i+.5)/plan.chapters.length)*85)+5,"A ilustrar capítulo "+(i+1),"A criar a imagem de "+ch.title);try{item.image=await makeImage(item.illustrationPrompt)}catch(e){console.warn("Imagem omitida",e)}}currentBook.chapters.push(item)}
+setProgress(100,"Livro criado!","O texto foi produzido. As imagens que falharam podem ser acrescentadas mais tarde.");renderBook();$("#bookProgress").hidden=true;$("#bookReady").hidden=false;msg("O teu livro foi criado. Escolhe DOCX, PDF ou EPUB para exportar.")}catch(e){$("#bookProgress").hidden=true;$("#planArea").hidden=false;$("#step2").classList.add("current");$("#step3").classList.remove("current");msg("A criação foi interrompida: "+e.message+". Podes tentar novamente.",true)}finally{busy(b,false)}});
+function renderBook(){const root=$("#bookPreview");root.replaceChildren();const cover=document.createElement("div");cover.className="book-cover";if(currentBook.coverImage){const im=document.createElement("img");im.src=currentBook.coverImage;im.alt="Ilustração da capa";cover.append(im)}const h=document.createElement("h2");h.textContent=currentBook.title;const sub=document.createElement("p");sub.textContent=currentBook.subtitle||currentBook.description;cover.append(h,sub);root.append(cover);currentBook.chapters.forEach((ch,i)=>{const el=document.createElement("article");el.className="preview-chapter";const title=document.createElement("h3");title.textContent=(i+1)+". "+ch.title;el.append(title);if(ch.image){const im=document.createElement("img");im.src=ch.image;im.alt="Ilustração: "+ch.title;el.append(im)}const p=document.createElement("p");p.textContent=ch.content;el.append(p);root.append(el)})}
+function paragraphs(text){return text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean)}
+async function exportDocx(){if(!window.docx)throw new Error("A biblioteca DOCX não carregou. Verifica a ligação à internet e tenta novamente.");const {Document,Packer,Paragraph,TextRun,HeadingLevel,ImageRun,AlignmentType}=window.docx;const children=[new Paragraph({text:currentBook.title,heading:HeadingLevel.TITLE,alignment:AlignmentType.CENTER}),new Paragraph({text:currentBook.subtitle||"",alignment:AlignmentType.CENTER}),new Paragraph({text:" "})];if(currentBook.coverImage){children.push(new Paragraph({children:[new ImageRun({data:dataUrlBlob(currentBook.coverImage),transformation:{width:420,height:280}})],alignment:AlignmentType.CENTER}))}for(const ch of currentBook.chapters){children.push(new Paragraph({text:ch.title,heading:HeadingLevel.HEADING_1,spacing:{before:360,after:180}}));if(ch.image)children.push(new Paragraph({children:[new ImageRun({data:dataUrlBlob(ch.image),transformation:{width:420,height:280}})],alignment:AlignmentType.CENTER}));paragraphs(ch.content).forEach(p=>children.push(new Paragraph({children:[new TextRun(p)],spacing:{after:160,line:360}})))}const doc=new Document({sections:[{properties:{page:{size:{width:8391,height:11906},margin:{top:900,right:850,bottom:900,left:850}}},children}]});download(await Packer.toBlob(doc),safeName(currentBook.title)+".docx")}
+function safeName(s){return(s||"ebook").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"ebook"}
+async function exportPdf(){if(!window.jspdf?.jsPDF)throw new Error("A biblioteca PDF não carregou. Verifica a ligação à internet e tenta novamente.");const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:"mm",format:"a5"});const w=148,h=210,margin=16;let y=24;pdf.setFont("helvetica","bold");pdf.setFontSize(22);const titleLines=pdf.splitTextToSize(currentBook.title,w-2*margin);pdf.text(titleLines,w/2,35,{align:"center"});y=35+titleLines.length*10;if(currentBook.subtitle){pdf.setFont("helvetica","normal");pdf.setFontSize(12);pdf.text(pdf.splitTextToSize(currentBook.subtitle,w-2*margin),w/2,y+5,{align:"center"});y+=18}if(currentBook.coverImage){pdf.addPage();addPdfImage(pdf,currentBook.coverImage,margin,20,w-2*margin,100);y=130}else y+=15;for(const ch of currentBook.chapters){pdf.addPage();y=22;pdf.setFont("helvetica","bold");pdf.setFontSize(17);const lines=pdf.splitTextToSize(ch.title,w-2*margin);pdf.text(lines,margin,y);y+=lines.length*8+5;if(ch.image){addPdfImage(pdf,ch.image,margin,y,w-2*margin,75);y+=82}pdf.setFont("helvetica","normal");pdf.setFontSize(10.5);for(const para of paragraphs(ch.content)){const ls=pdf.splitTextToSize(para,w-2*margin);for(const line of ls){if(y>h-17){pdf.addPage();y=20}pdf.text(line,margin,y);y+=5.2}y+=3}}pdf.save(safeName(currentBook.title)+".pdf")}
+function addPdfImage(pdf,src,x,y,w,h){const fmt=src.includes("image/png")?"PNG":"JPEG";try{pdf.addImage(src,fmt,x,y,w,h,undefined,"FAST")}catch(e){console.warn(e)}}
+async function exportEpub(){if(!window.JSZip)throw new Error("A biblioteca EPUB não carregou. Verifica a ligação à internet e tenta novamente.");const zip=new JSZip();zip.file("mimetype","application/epub+zip",{compression:"STORE"});zip.folder("META-INF").file("container.xml",'<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');const o=zip.folder("OEBPS"),imgs=o.folder("images");let manifest="",spine="",nav="";const chapters=[];if(currentBook.coverImage){imgs.file("cover.jpg",dataUrlBlob(currentBook.coverImage));manifest+='<item id="cover-image" href="images/cover.jpg" media-type="image/jpeg" properties="cover-image"/>'; }for(let i=0;i<currentBook.chapters.length;i++){const ch=currentBook.chapters[i],id="chapter"+(i+1),imageId="image"+(i+1);let imageHtml="";if(ch.image){imgs.file(id+".jpg",dataUrlBlob(ch.image));manifest+='<item id="'+imageId+'" href="images/'+id+'.jpg" media-type="image/jpeg"/>';imageHtml='<img src="images/'+id+'.jpg" alt="Ilustração de '+xml(ch.title)+'"/>'}const body=paragraphs(ch.content).map(p=>"<p>"+xml(p).replace(/\n/g,"<br/>")+"</p>").join("");const xhtml='<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><title>'+xml(ch.title)+'</title><link rel="stylesheet" type="text/css" href="style.css"/></head><body><h1>'+xml(ch.title)+'</h1>'+imageHtml+body+'</body></html>';o.file(id+".xhtml",xhtml);manifest+='<item id="'+id+'" href="'+id+'.xhtml" media-type="application/xhtml+xml"/>';spine+='<itemref idref="'+id+'"/>';nav+='<li><a href="'+id+'.xhtml">'+xml(ch.title)+'</a></li>';chapters.push(id)}o.file("style.css","body{font-family:serif;line-height:1.55;margin:5%;}h1{text-align:center;}img{display:block;max-width:100%;height:auto;margin:1em auto;}p{text-align:justify;}");o.file("nav.xhtml",'<?xml version="1.0" encoding="UTF-8"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Índice</title></head><body><nav epub:type="toc"><h1>Índice</h1><ol>'+nav+'</ol></nav></body></html>');manifest+='<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="style" href="style.css" media-type="text/css"/>';o.file("content.opf",'<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="pt"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">urn:uuid:'+crypto.randomUUID()+'</dc:identifier><dc:title>'+xml(currentBook.title)+'</dc:title><dc:language>pt</dc:language><dc:creator>Estúdio IA</dc:creator></metadata><manifest>'+manifest+'</manifest><spine>'+spine+'</spine></package>');const blob=await zip.generateAsync({type:"blob",mimeType:"application/epub+zip",compression:"DEFLATE"});download(blob,safeName(currentBook.title)+".epub")}
+function xml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]))}
+async function exportWith(btn,fn,label){busy(btn,true,label);try{await fn();msg("Ficheiro preparado para descarregar.")}catch(e){msg(e.message,true)}finally{busy(btn,false)}}
+$("#docxBtn").addEventListener("click",()=>exportWith($("#docxBtn"),exportDocx,"A preparar DOCX…"));$("#pdfBtn").addEventListener("click",()=>exportWith($("#pdfBtn"),exportPdf,"A preparar PDF…"));$("#epubBtn").addEventListener("click",()=>exportWith($("#epubBtn"),exportEpub,"A preparar EPUB…"));
+$("#newBookBtn").addEventListener("click",()=>{currentPlan=null;currentBook=null;$("#bookReady").hidden=true;$("#ebookForm").hidden=false;$("#step1").classList.add("current");$("#step2").classList.remove("current");$("#step3").classList.remove("current");$("#bookBrief").value="";$("#bookTitle").value="";msg("Podes começar um novo e-book.")});
 })();
