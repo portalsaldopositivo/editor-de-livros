@@ -90,4 +90,94 @@ function xml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 async function exportWith(btn,fn,label){busy(btn,true,label);try{await fn();msg("Ficheiro preparado para descarregar.")}catch(e){msg(e.message,true)}finally{busy(btn,false)}}
 $("#docxBtn").addEventListener("click",()=>exportWith($("#docxBtn"),exportDocx,"A preparar DOCX…"));$("#pdfBtn").addEventListener("click",()=>exportWith($("#pdfBtn"),exportPdf,"A preparar PDF…"));$("#epubBtn").addEventListener("click",()=>exportWith($("#epubBtn"),exportEpub,"A preparar EPUB…"));
 $("#newBookBtn").addEventListener("click",()=>{currentPlan=null;currentBook=null;$("#bookReady").hidden=true;$("#ebookForm").hidden=false;$("#step1").classList.add("current");$("#step2").classList.remove("current");$("#step3").classList.remove("current");$("#bookBrief").value="";$("#bookTitle").value="";msg("Podes começar um novo e-book.")});
+
+/* FICHEIROS COMPLETOS: DOCX/EPUB, processamento por blocos e exportação */
+let reviewImportedBook=null, translateImportedBook=null;
+async function readBookFile(file){
+  if(!file)throw new Error("Seleciona primeiro um ficheiro.");
+  if(file.size>30*1024*1024)throw new Error("O ficheiro deve ter menos de 30 MB.");
+  if(!window.JSZip)throw new Error("A biblioteca EPUB não carregou. Atualiza a página.");
+  const zip=await JSZip.loadAsync(file);
+  if(zip.file("META-INF/container.xml")){
+    const container=await zip.file("META-INF/container.xml").async("text");
+    const cdoc=new DOMParser().parseFromString(container,"application/xml");
+    const opfPath=cdoc.querySelector("rootfile")?.getAttribute("full-path");
+    if(!opfPath||!zip.file(opfPath))throw new Error("Não foi possível localizar o conteúdo deste EPUB.");
+    const opf=new DOMParser().parseFromString(await zip.file(opfPath).async("text"),"application/xml");
+    const base=opfPath.split("/").slice(0,-1).join("/");
+    const meta=opf.querySelector("metadata");
+    const title=meta?.getElementsByTagNameNS("*","title")[0]?.textContent?.trim()||file.name.replace(/\.epub$/i,"");
+    const manifest=new Map([...opf.querySelectorAll("manifest item")].map(x=>[x.id,{href:x.getAttribute("href"),type:x.getAttribute("media-type")}]));
+    const chapters=[];
+    for(const ref of opf.querySelectorAll("spine itemref")){
+      const item=manifest.get(ref.getAttribute("idref"));
+      if(!item?.href||!item.type?.includes("xhtml"))continue;
+      const entry=zip.file((base?base+"/":"")+decodeURIComponent(item.href).split("#")[0]);if(!entry)continue;
+      const doc=new DOMParser().parseFromString(await entry.async("text"),"text/html"),body=doc.body||doc.documentElement;
+      const heading=body.querySelector("h1,h2,h3"),chapterTitle=heading?.textContent?.trim()||doc.title||"Secção "+(chapters.length+1);
+      let content=[...body.querySelectorAll("p,li,blockquote")].map(n=>n.textContent.trim()).filter(Boolean).join("\n\n");
+      if(!content)content=body.textContent.trim();
+      let image=null;const img=body.querySelector("img");
+      if(img?.getAttribute("src")){const p=(base?base+"/":"")+decodeURIComponent(img.getAttribute("src")).split("#")[0],fimg=zip.file(p);if(fimg){const ext=p.split(".").pop().toLowerCase(),mime=ext==="png"?"image/png":"image/jpeg";image="data:"+mime+";base64,"+await fimg.async("base64")}}
+      if(content)chapters.push({title:chapterTitle,content,image,illustrationPrompt:""});
+    }
+    if(!chapters.length)throw new Error("Não encontrei texto neste EPUB.");
+    return {title,subtitle:"",description:"Importado de EPUB",language:opf.documentElement.getAttribute("xml:lang")||"pt",coverImage:null,chapters};
+  }
+  if(!window.mammoth)throw new Error("A biblioteca Word não carregou. Atualiza a página.");
+  if(!zip.file("word/document.xml"))throw new Error("Formato não reconhecido. Envia um DOCX ou EPUB válido.");
+  const html=await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()},{convertImage:mammoth.images.imgElement(img=>img.read("base64").then(data=>({src:"data:"+img.contentType+";base64,"+data})))});
+  const doc=new DOMParser().parseFromString("<div>"+html.value+"</div>","text/html"),root=doc.body.firstElementChild,chapters=[];
+  let active={title:"Texto principal",content:"",image:null,illustrationPrompt:""};
+  const flush=()=>{if(active.content.trim()||active.image)chapters.push({...active,content:active.content.trim()})};
+  for(const node of [...root.children]){
+    const tag=node.tagName.toLowerCase();
+    if(/^h[1-3]$/.test(tag)){flush();active={title:node.textContent.trim()||"Capítulo "+(chapters.length+1),content:"",image:null,illustrationPrompt:""}}
+    else if(tag==="img"){if(!active.image)active.image=node.getAttribute("src")}
+    else if(["p","ul","ol","blockquote","table"].includes(tag)){const t=node.innerText||node.textContent||"";if(t.trim())active.content+=(active.content?"\n\n":"")+t.trim();const im=node.querySelector("img");if(im&&!active.image)active.image=im.getAttribute("src")}
+  }
+  flush();if(!chapters.length)throw new Error("Não foi encontrado texto no documento Word.");
+  return {title:file.name.replace(/\.docx$/i,""),subtitle:"",description:"Importado de Word",language:"pt",coverImage:null,chapters};
+}
+function splitForAI(text,max=9000){
+  const chunks=[];let part="";
+  for(const p of String(text||"").split(/\n\s*\n/)){const v=p.trim();if(!v)continue;if(v.length>max){if(part){chunks.push(part);part=""}for(let i=0;i<v.length;i+=max)chunks.push(v.slice(i,i+max));continue}if(part&&part.length+v.length+2>max){chunks.push(part);part=v}else part+=(part?"\n\n":"")+v}
+  if(part)chunks.push(part);return chunks;
+}
+async function processImportedBook(kind){
+  const source=kind==="review"?reviewImportedBook:translateImportedBook;if(!source)throw new Error("Carrega primeiro um ficheiro.");
+  const result={...source,chapters:[]},total=source.chapters.reduce((n,c)=>n+splitForAI(c.content).length,0);let done=0;
+  for(const ch of source.chapters){const output=[];for(const part of splitForAI(ch.content)){done++;msg((kind==="review"?"A corrigir":"A traduzir")+" bloco "+done+" de "+total+" — "+ch.title);const payload={action:kind==="review"?"review":"translate",text:part};if(kind==="translate")payload.language=$("#targetLanguage").value;const d=await askAI(payload);output.push(d.result||"")}result.chapters.push({...ch,content:output.join("\n\n")})}
+  currentBook={title:result.title+(kind==="review"?" — revisto":" — "+$("#targetLanguage").value),subtitle:result.subtitle,description:result.description,type:"document",language:kind==="review"?result.language:$("#targetLanguage").value,coverImage:result.coverImage,chapters:result.chapters};
+  renderBook();$("#bookReady").hidden=false;const all=result.chapters.map(c=>c.title+"\n\n"+c.content).join("\n\n");
+  const output=kind==="review"?"#reviewOutput":"#translateOutput";$(output).value=all;
+  $(kind==="review"?"#reviewResultWrap":"#translateResultWrap").hidden=false;
+  $(kind==="review"?"#reviewFileExports":"#translateFileExports").hidden=false;
+  msg((kind==="review"?"Correção":"Tradução")+" concluída. O documento completo está pronto para exportação.");
+}
+function setupDocumentTool(kind){
+  const input=$(kind==="review"?"#reviewFile":"#translateFile");
+  input.addEventListener("change",async()=>{const file=input.files?.[0];if(!file)return;try{msg("A ler e organizar o documento…");const book=await readBookFile(file);if(kind==="review")reviewImportedBook=book;else translateImportedBook=book;$(kind==="review"?"#reviewInput":"#translateInput").value="Documento carregado: "+file.name+" ("+book.chapters.length+" secções). Clica no botão para processar o livro completo.";msg("Documento carregado. "+book.chapters.length+" secções encontradas.")}catch(e){if(kind==="review")reviewImportedBook=null;else translateImportedBook=null;input.value="";msg(e.message,true)}});
+  const btn=$(kind==="review"?"#reviewBtn":"#translateBtn");
+  btn.addEventListener("click",e=>{const source=kind==="review"?reviewImportedBook:translateImportedBook;if(!source)return;e.preventDefault();e.stopImmediatePropagation();busy(btn,true,kind==="review"?"A corrigir livro…":"A traduzir livro…");processImportedBook(kind).catch(err=>msg(err.message,true)).finally(()=>busy(btn,false))},true);
+}
+setupDocumentTool("review");setupDocumentTool("translate");
+$("#reviewDocxBtn").addEventListener("click",()=>exportWith($("#reviewDocxBtn"),exportDocx,"A preparar Word…"));
+$("#reviewEpubBtn").addEventListener("click",()=>exportWith($("#reviewEpubBtn"),exportEpub,"A preparar EPUB…"));
+$("#translateDocxBtn").addEventListener("click",()=>exportWith($("#translateDocxBtn"),exportDocx,"A preparar Word…"));
+$("#translateEpubBtn").addEventListener("click",()=>exportWith($("#translateEpubBtn"),exportEpub,"A preparar EPUB…"));
+
+/* Biblioteca local guardada no navegador */
+const LIB_DB="estudio-ia-biblioteca",LIB_STORE="livros";
+function openBookDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(LIB_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(LIB_STORE,{keyPath:"id"});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function libraryRequest(mode,fn){const db=await openBookDB();return new Promise((resolve,reject)=>{const tx=db.transaction(LIB_STORE,mode),req=fn(tx.objectStore(LIB_STORE));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);tx.oncomplete=()=>db.close();tx.onerror=()=>reject(tx.error)})}
+async function showLocalLibrary(){
+ const area=$("#localLibrary"),books=await libraryRequest("readonly",s=>s.getAll());area.replaceChildren();area.hidden=false;
+ if(!books.length){area.textContent="Ainda não tens livros guardados neste navegador.";return}
+ books.sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+ books.forEach(book=>{const row=document.createElement("div");row.className="library-row";const info=document.createElement("div"),name=document.createElement("strong"),date=document.createElement("small");name.textContent=book.title;date.textContent=new Date(book.savedAt).toLocaleString("pt-PT")+" · "+book.chapters.length+" capítulos";info.append(name,date);const actions=document.createElement("div");actions.className="library-actions";const open=document.createElement("button");open.className="secondary-btn";open.textContent="Abrir";open.addEventListener("click",()=>{currentBook=book;renderBook();$("#bookReady").hidden=false;$("#ebookForm").hidden=true;$("#planArea").hidden=true;$("#bookProgress").hidden=true;msg("Livro aberto da biblioteca local.")});const del=document.createElement("button");del.className="text-btn";del.textContent="Eliminar";del.addEventListener("click",async()=>{if(!confirm("Eliminar este livro guardado neste navegador?"))return;await libraryRequest("readwrite",s=>s.delete(book.id));showLocalLibrary();msg("Livro eliminado.")});actions.append(open,del);row.append(info,actions);area.append(row)})
+}
+$("#saveBookBtn").addEventListener("click",async()=>{const b=$("#saveBookBtn");if(!currentBook)return msg("Não existe um livro para guardar.",true);busy(b,true,"A guardar…");try{await libraryRequest("readwrite",s=>s.put({...JSON.parse(JSON.stringify(currentBook)),id:crypto.randomUUID(),savedAt:new Date().toISOString()}));await showLocalLibrary();msg("Livro guardado nesta biblioteca local.")}catch(e){msg("Não foi possível guardar. O armazenamento pode estar cheio: "+e.message,true)}finally{busy(b,false)}});
+$("#refreshLibraryBtn").addEventListener("click",()=>showLocalLibrary().catch(e=>msg(e.message,true)));
+
 })();
