@@ -143,7 +143,7 @@ export default {
           if (payload.referenceImage.length > 1000000) {
             return json({ error: "A imagem de referência é demasiado grande. Tenta uma imagem mais pequena." }, 413);
           }
-          const binary = atob(payload.referenceImage.replace(/^data:image\\/[^;]+;base64,/, ""));
+          const binary = atob(payload.referenceImage.replace(/^data:image\/[^;]+;base64,/, ""));
           const bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
           const form = new FormData();
