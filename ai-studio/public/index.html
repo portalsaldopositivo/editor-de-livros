@@ -10,6 +10,7 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -31,18 +32,18 @@
     <section class="workspace">
       <section class="tool-panel" data-panel="review">
         <div class="panel-heading"><div><span class="step">01 / TEXTO</span><h2>Revisor IA</h2><p>Corrige a escrita sem apagar a tua voz de autor.</p></div><span class="panel-icon">✎</span></div>
-        <label for="reviewInput">Texto original</label><textarea id="reviewInput" maxlength="12000" rows="9" placeholder="Cola aqui o texto que pretendes rever..."></textarea>
+        <label for="reviewFile">Ou carregar um livro/documento (DOCX ou EPUB)</label><input id="reviewFile" type="file" accept=".docx,.epub,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip"><p class="hint">Podes carregar um documento completo. O conteúdo será processado por partes para evitar cortes.</p><label for="reviewInput">Texto original (também podes colar texto)</label><textarea id="reviewInput" maxlength="12000" rows="9" placeholder="Cola aqui o texto que pretendes rever..."></textarea>
         <div class="field-meta"><span id="reviewCount">0 / 12.000 caracteres</span><span>Português</span></div>
         <button id="reviewBtn" class="primary-btn" type="button">✦ Rever texto</button>
-        <div class="result-wrap" id="reviewResultWrap" hidden><div class="result-heading"><strong>Texto revisto</strong><span class="result-tag">Resultado IA</span></div><textarea id="reviewOutput" rows="9" readonly></textarea><div class="result-actions"><button class="secondary-btn" data-copy="reviewOutput" type="button">Copiar resultado</button><button class="secondary-btn" data-use="reviewOutput" data-input="reviewInput" type="button">Usar como original</button></div></div>
+        <div class="result-wrap" id="reviewResultWrap" hidden><div class="result-heading"><strong>Texto revisto</strong><span class="result-tag">Resultado IA</span></div><textarea id="reviewOutput" rows="9" readonly></textarea><div class="result-actions"><button class="secondary-btn" data-copy="reviewOutput" type="button">Copiar resultado</button><button class="secondary-btn" data-use="reviewOutput" data-input="reviewInput" type="button">Usar como original</button></div><div id="reviewFileExports" class="result-actions" hidden><button id="reviewDocxBtn" class="secondary-btn" type="button">Descarregar Word</button><button id="reviewEpubBtn" class="secondary-btn" type="button">Descarregar EPUB</button></div></div>
       </section>
       <section class="tool-panel" data-panel="translate" hidden>
         <div class="panel-heading"><div><span class="step">02 / IDIOMAS</span><h2>Tradutor IA</h2><p>Traduz preservando o sentido e a estrutura.</p></div><span class="panel-icon">文</span></div>
-        <label for="translateInput">Texto original</label><textarea id="translateInput" maxlength="12000" rows="9" placeholder="Cola aqui o texto que pretendes traduzir..."></textarea>
+        <label for="translateFile">Ou carregar um livro/documento (DOCX ou EPUB)</label><input id="translateFile" type="file" accept=".docx,.epub,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip"><p class="hint">O livro será traduzido por partes, mantendo os capítulos e a ordem do documento.</p><label for="translateInput">Texto original (também podes colar texto)</label><textarea id="translateInput" maxlength="12000" rows="9" placeholder="Cola aqui o texto que pretendes traduzir..."></textarea>
         <div class="field-row"><span id="translateCount" class="field-meta">0 / 12.000 caracteres</span><label class="select-label" for="targetLanguage">Idioma de destino</label></div>
         <select id="targetLanguage"><option>Inglês</option><option>Português</option><option>Português do Brasil</option><option>Português de Portugal</option><option>Espanhol</option><option>Francês</option><option>Alemão</option><option>Italiano</option></select>
         <button id="translateBtn" class="primary-btn" type="button">✦ Traduzir texto</button>
-        <div class="result-wrap" id="translateResultWrap" hidden><div class="result-heading"><strong>Tradução</strong><span class="result-tag">Resultado IA</span></div><textarea id="translateOutput" rows="9" readonly></textarea><div class="result-actions"><button class="secondary-btn" data-copy="translateOutput" type="button">Copiar tradução</button><button class="secondary-btn" data-use="translateOutput" data-input="translateInput" type="button">Usar como original</button></div></div>
+        <div class="result-wrap" id="translateResultWrap" hidden><div class="result-heading"><strong>Tradução</strong><span class="result-tag">Resultado IA</span></div><textarea id="translateOutput" rows="9" readonly></textarea><div class="result-actions"><button class="secondary-btn" data-copy="translateOutput" type="button">Copiar tradução</button><button class="secondary-btn" data-use="translateOutput" data-input="translateInput" type="button">Usar como original</button></div><div id="translateFileExports" class="result-actions" hidden><button id="translateDocxBtn" class="secondary-btn" type="button">Descarregar Word</button><button id="translateEpubBtn" class="secondary-btn" type="button">Descarregar EPUB</button></div></div>
       </section>
       <section class="tool-panel" data-panel="image" hidden>
         <div class="panel-heading"><div><span class="step">03 / ILUSTRAÇÃO</span><h2>Image Studio</h2><p>Transforma uma ideia numa imagem para o teu livro.</p></div><span class="panel-icon">▧</span></div>
@@ -82,7 +83,7 @@
         <div id="bookReady" class="book-ready" hidden>
           <div class="result-heading"><strong>O teu e-book está pronto para exportação</strong><span class="result-tag">Rascunho criado</span></div>
           <div id="bookPreview" class="book-preview"></div>
-          <div class="export-area"><h3>Descarregar o teu livro</h3><p>Escolhe o formato. Confere o conteúdo e as imagens antes de publicar.</p><div class="export-buttons"><button id="docxBtn" class="secondary-btn" type="button">Descarregar DOCX</button><button id="pdfBtn" class="secondary-btn" type="button">Descarregar PDF</button><button id="epubBtn" class="primary-btn" type="button">Descarregar EPUB</button></div></div>
+          <div class="export-area"><h3>Biblioteca local</h3><p>Guarda este e-book neste navegador para o reabrir e descarregar novamente.</p><div class="result-actions"><button id="saveBookBtn" class="secondary-btn" type="button">Guardar na minha biblioteca</button><button id="refreshLibraryBtn" class="secondary-btn" type="button">Ver livros guardados</button></div><div id="localLibrary" class="local-library" hidden></div></div><div class="export-area"><h3>Descarregar o teu livro</h3><p>Escolhe o formato. Confere o conteúdo e as imagens antes de publicar.</p><div class="export-buttons"><button id="docxBtn" class="secondary-btn" type="button">Descarregar DOCX</button><button id="pdfBtn" class="secondary-btn" type="button">Descarregar PDF</button><button id="epubBtn" class="primary-btn" type="button">Descarregar EPUB</button></div></div>
           <button id="newBookBtn" class="text-btn" type="button">Criar outro e-book</button>
         </div>
       </section>
