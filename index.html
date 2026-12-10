@@ -73,6 +73,7 @@
           <select id="textStyle" aria-label="Estilo do texto"><option value="p">Texto normal</option><option value="h1">Título do capítulo</option><option value="h2">Título de secção</option><option value="h3">Subtítulo</option><option value="quote">Citação</option><option value="box">Caixa prática</option></select><select id="sectionJump" aria-label="Ir para uma secção"><option value="">Ir para secção…</option></select>
           
           <button id="insertElementsBtn" type="button" aria-label="Inserir imagem ou gráfico">＋ Inserir elementos</button>
+          <button id="openAiAssistantBtn" type="button" aria-label="Abrir assistente de inteligência artificial">✦ Assistente IA</button>
           <button id="templateBtn" aria-label="Inserir estrutura">＋ Estrutura</button>
           <button id="frontPageBtn" type="button">▤ Folha de rosto</button>
           <button id="tocBtn" type="button">☷ Gerar índice</button>
@@ -110,9 +111,40 @@
   </dialog>
 
   <dialog id="insertElementsDialog" class="insert-elements-dialog"><div class="dialog-head"><h2>Inserir elementos no livro</h2><button id="closeInsertElements" class="ghost" type="button" aria-label="Fechar">✕</button></div><div class="insert-elements-grid"><section class="insert-element-card"><h3>Imagem</h3><p class="muted">Carrega uma fotografia ou ilustração do teu dispositivo. A imagem será otimizada para o livro.</p><label>Escolher imagem<input id="bookImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Texto alternativo<input id="bookImageAlt" type="text" maxlength="180" placeholder="Descreve a imagem"></label><label>Legenda (opcional)<input id="bookImageCaption" type="text" maxlength="180" placeholder="Ex.: Figura 1 — ..."></label><button id="insertBookImageBtn" class="primary" type="button" disabled>Inserir imagem</button><p id="bookImageStatus" class="helper" aria-live="polite">Formatos: PNG, JPG, WEBP ou GIF. Máximo 10 MB.</p></section><section class="insert-element-card"><h3>Gráfico</h3><p class="muted">Cria um gráfico a partir dos teus dados. Escreve um item por linha no formato Nome, valor.</p><label>Tipo de gráfico<select id="bookChartType"><option value="bar">Barras</option><option value="line">Linhas</option><option value="pie">Circular</option></select></label><label>Título do gráfico<input id="bookChartTitle" type="text" maxlength="120" placeholder="Ex.: Evolução das poupanças"></label><label>Dados (um por linha)<textarea id="bookChartData" rows="5" placeholder="Janeiro, 120&#10;Fevereiro, 180&#10;Março, 150"></textarea></label><button id="insertBookChartBtn" class="primary" type="button">Criar e inserir gráfico</button><p id="bookChartStatus" class="helper" aria-live="polite">Usa valores numéricos positivos. O gráfico será inserido como imagem PNG.</p></section></div></dialog>
+
+  <dialog id="aiAssistantDialog" class="ai-assistant-dialog">
+    <div class="dialog-head"><div><h2>Assistente IA</h2><p class="muted">Revê, traduz e cria ilustrações para o teu livro.</p></div><button id="closeAiAssistant" class="ghost" type="button" aria-label="Fechar">✕</button></div>
+    <div class="ai-tabs" role="tablist" aria-label="Ferramentas de IA">
+      <button type="button" class="active" data-ai-tab="review">Revisor</button><button type="button" data-ai-tab="translate">Tradutor</button><button type="button" data-ai-tab="image">Imagem</button>
+    </div>
+    <section class="ai-panel" data-ai-panel="review">
+      <h3>Revisor IA</h3><p class="muted">Seleciona um trecho no manuscrito antes de abrir o assistente.</p>
+      <label for="aiReviewInput">Texto a rever</label><textarea id="aiReviewInput" rows="6" maxlength="12000" placeholder="O trecho selecionado aparecerá aqui."></textarea>
+      <button id="runAiReview" class="primary" type="button">Rever texto</button>
+      <label for="aiReviewOutput">Resultado — confirma antes de substituir</label><textarea id="aiReviewOutput" rows="7" placeholder="O texto revisto aparecerá aqui." readonly></textarea>
+      <button id="applyAiReview" type="button" disabled>Substituir trecho selecionado</button>
+    </section>
+    <section class="ai-panel" data-ai-panel="translate" hidden>
+      <h3>Tradutor IA</h3><p class="muted">Seleciona um trecho no manuscrito e escolhe o idioma de destino.</p>
+      <label for="aiTranslateLanguage">Traduzir para</label><select id="aiTranslateLanguage"><option>Inglês</option><option>Português</option><option>Espanhol</option><option>Francês</option><option>Alemão</option><option>Italiano</option><option>Português do Brasil</option><option>Português de Portugal</option></select>
+      <label for="aiTranslateInput">Texto a traduzir</label><textarea id="aiTranslateInput" rows="6" maxlength="12000" placeholder="O trecho selecionado aparecerá aqui."></textarea>
+      <button id="runAiTranslate" class="primary" type="button">Traduzir texto</button>
+      <label for="aiTranslateOutput">Tradução — confirma antes de substituir</label><textarea id="aiTranslateOutput" rows="7" placeholder="A tradução aparecerá aqui." readonly></textarea>
+      <button id="applyAiTranslate" type="button" disabled>Substituir trecho selecionado</button>
+    </section>
+    <section class="ai-panel" data-ai-panel="image" hidden>
+      <h3>Image Studio</h3><p class="muted">Descreve a ilustração que desejas criar para o livro.</p>
+      <label for="aiImagePrompt">Descrição da imagem</label><textarea id="aiImagePrompt" rows="4" maxlength="2048" placeholder="Ex.: Ilustração editorial de uma pequena biblioteca acolhedora, estilo aguarela..."></textarea>
+      <button id="runAiImage" class="primary" type="button">Gerar imagem</button><div id="aiImageResult" class="ai-image-result" aria-live="polite"></div>
+      <button id="insertAiImage" type="button" disabled>Inserir imagem no manuscrito</button>
+    </section>
+    <p id="aiAssistantStatus" class="helper" role="status" aria-live="polite">As funções usam o serviço de IA configurado no Cloudflare.</p>
+  </dialog>
+
   <footer><span>Editor de Livros</span><span>Feito para escrever melhor, em qualquer lugar.</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
   <script src="./app.js?v=20261210-8"></script>
   <script src="./cover-studio.js?v=20261209-6"></script>
+  <script src="./ai-assistant.js?v=20261210-2"></script>
 </body>
 </html>
