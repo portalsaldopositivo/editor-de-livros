@@ -1,3 +1,13 @@
+function parseModelJson(value) {
+  if (typeof value !== "string") return null;
+  const cleaned = value.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/i, "");
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try { return JSON.parse(cleaned.slice(start, end + 1)); }
+  catch { return null; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -45,7 +55,78 @@ export default {
     }
 
     try {
-      const { action, text, language } = await request.json();
+      const payload = await request.json();
+      const { action, text, language } = payload;
+
+      // PLANEAMENTO ORIENTADO DE E-BOOK
+      if (action === "create_outline") {
+        const { type, title, audience, brief, chapterCount, language } = await Promise.resolve({});
+        const bookType = payload.type === "recipes" ? "livro de receitas" : "livro infantil";
+        if (!payload.brief || typeof payload.brief !== "string" || payload.brief.trim().length < 12 || payload.brief.length > 5000) {
+          return json({ error: "Descreve o livro em pelo menos 12 caracteres (máximo 5.000)." }, 400);
+        }
+        const count = Math.min(8, Math.max(3, Number(payload.chapterCount) || 5));
+        const prompt = [
+          "És um editor profissional especializado em livros.",
+          "Cria um plano editorial para um " + bookType + ".",
+          "Idioma: " + (payload.language || "Português").",
+          "Título pretendido: " + (payload.title || "Propõe um título adequado") + ".",
+          "Público: " + (payload.audience || "Público geral") + ".",
+          "Pedido do autor: " + payload.brief.trim(),
+          "Cria exatamente " + count + " capítulos.",
+          payload.type === "recipes"
+            ? "Organiza um livro de receitas. Cada capítulo deve reunir um pequeno conjunto coerente de receitas. O plano deve prever receitas com ingredientes, quantidades, rendimento, tempo e preparação. Não inventes alegações médicas ou nutricionais."
+            : "Cria uma história infantil original, com personagens consistentes, sequência narrativa clara, linguagem adequada à idade e uma mensagem positiva sem ser moralista.",
+          "Devolve APENAS JSON válido, sem Markdown nem comentários, neste formato:",
+          '{"title":"...","subtitle":"...","description":"...","cover_prompt":"...","chapters":[{"title":"...","summary":"...","illustration_prompt":"..."}]}',
+          "Os prompts de imagem devem estar em inglês, ser visuais e não pedir palavras ou letras dentro da imagem."
+        ].join("\n");
+        const modelResult = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+          messages: [{ role: "user", content: prompt }]
+        });
+        const raw = modelResult && modelResult.response;
+        const parsed = parseModelJson(raw);
+        if (!parsed || !Array.isArray(parsed.chapters) || !parsed.title) {
+          return json({ error: "A IA não conseguiu devolver um plano estruturado. Tenta novamente com uma descrição mais específica.", details: String(raw || "").slice(0, 500) }, 502);
+        }
+        parsed.chapters = parsed.chapters.slice(0, count);
+        return json({ success: true, plan: parsed });
+      }
+
+      // ESCRITA DE CAPÍTULO APÓS APROVAÇÃO DO PLANO
+      if (action === "create_chapter") {
+        const required = ["type", "bookTitle", "brief", "chapterTitle", "chapterSummary"];
+        for (const key of required) {
+          if (!payload[key] || typeof payload[key] !== "string") {
+            return json({ error: "Falta informação para escrever o capítulo: " + key }, 400);
+          }
+        }
+        const recipeBook = payload.type === "recipes";
+        const prompt = [
+          "És um autor e editor profissional. Escreve o capítulo de um e-book em português.",
+          "Tipo de livro: " + (recipeBook ? "livro de receitas" : "livro infantil"),
+          "Título do livro: " + payload.bookTitle,
+          "Pedido original: " + payload.brief,
+          "Público: " + (payload.audience || "Público geral"),
+          "Capítulo: " + payload.chapterTitle,
+          "Resumo aprovado: " + payload.chapterSummary,
+          payload.previousSummary ? "Continuidade dos capítulos anteriores: " + payload.previousSummary : "",
+          recipeBook
+            ? "Inclui 2 a 3 receitas completas. Para cada uma: título, ingredientes com quantidades realistas, rendimento, tempo de preparação/cozedura e passos numerados. Acrescenta uma nota breve de conservação ou segurança alimentar quando pertinente. Não inventes benefícios médicos, calorias ou dados nutricionais."
+            : "Escreve uma cena/capítulo completo, envolvente e adequado à idade do público. Mantém nomes, aparência e personalidade dos personagens consistentes. Inclui diálogo natural e uma progressão narrativa clara. Não incluas instruções para ilustrador no corpo.",
+          "Devolve APENAS JSON válido, sem Markdown nem comentários, neste formato:",
+          '{"content":"texto completo do capítulo com parágrafos separados por \\n\\n","illustration_prompt":"descrição visual em inglês para uma ilustração deste capítulo, sem texto na imagem"}'
+        ].filter(Boolean).join("\n");
+        const modelResult = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+          messages: [{ role: "user", content: prompt }]
+        });
+        const raw = modelResult && modelResult.response;
+        const parsed = parseModelJson(raw);
+        if (!parsed || typeof parsed.content !== "string" || !parsed.content.trim()) {
+          return json({ error: "A IA não conseguiu concluir este capítulo. Podes tentar novamente.", details: String(raw || "").slice(0, 500) }, 502);
+        }
+        return json({ success: true, chapter: parsed });
+      }
 
       // GERADOR DE IMAGENS
       if (action === "image") {
