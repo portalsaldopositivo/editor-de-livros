@@ -225,3 +225,20 @@
 @media print{body{background:#fff!important}body *{visibility:hidden!important}#editorView,#editorView .paper-wrap,#editorView #editor,#editorView #editor *{visibility:visible!important}#editorView{display:block!important;position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:0!important}#editorView>*:not(.paper-wrap){display:none!important}#editorView .paper-wrap{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;box-shadow:none!important}#editorView #editor{display:block!important;position:static!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}#editorView #editor>.title-page:first-child{break-before:auto!important;page-break-before:auto!important}#editorView #editor>.page-break:first-child{display:none!important}.page-editor .title-page,.page-editor .toc-page{break-after:page!important;page-break-after:always!important}.page-editor .chapter-title{break-before:page!important;page-break-before:always!important}.topbar,.editor-head,.editor-meta,.design-panel,.typography-panel,.chapter-manager,.paper-toolbar,.editor-actions,.helper,.editor-writing-tip,.print-help,#importMessage,footer{display:none!important}}
 
 @media print{@page{margin:18mm!important}html,body{background:#fff!important}#editorView{position:static!important}#editorView .paper-wrap{overflow:visible!important}.page-editor{color:#111!important}}
+
+/* Inserção editorial de imagens e gráficos */
+.insert-elements-dialog{width:min(900px,calc(100% - 24px));max-width:900px;max-height:90vh;overflow:auto;border:1px solid #dce5de;border-radius:16px;padding:20px;background:#fff;color:var(--ink);box-shadow:0 22px 70px #15251d33}
+.insert-elements-dialog::backdrop{background:#18251f88}
+.insert-elements-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.insert-element-card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fbfcfb}
+.insert-element-card h3{margin:0;color:var(--green);font:600 18px Georgia,serif}
+.insert-element-card p{margin:0;line-height:1.5}
+.insert-element-card label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;font-weight:700}
+.insert-element-card input,.insert-element-card select,.insert-element-card textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.insert-element-card textarea{resize:vertical}
+.insert-element-card button:disabled{opacity:.45;cursor:not-allowed}
+.page-editor figure{max-width:100%;margin:1.4em auto;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.page-editor figure img{display:block;width:auto;max-width:100%;height:auto;max-height:75vh;object-fit:contain;margin:0 auto}
+.page-editor figcaption{margin:.55em auto 0;color:#647168;font-size:.88em;line-height:1.45;text-align:center}
+@media(max-width:650px){.insert-elements-grid{grid-template-columns:1fr}.insert-elements-dialog{padding:14px}.paper-toolbar #insertElementsBtn{white-space:nowrap}}
+@media print{.page-editor figure{break-inside:avoid;page-break-inside:avoid}.page-editor figure img{max-height:none}}
