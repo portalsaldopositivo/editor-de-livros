@@ -22,3 +22,19 @@ label{display:block;font-size:12px;font-weight:800;color:#425b51;margin:12px 0 7
 /* Revisor IA: editor de manuscritos longos */
 [data-panel="review"] #reviewInput{min-height:280px;line-height:1.7}
 [data-panel="review"] #reviewTitle{margin-bottom:4px}
+
+/* Painel de consumo Workers AI */
+.usage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.usage-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfb;min-width:0}
+.usage-card span,.usage-card small{display:block;color:var(--muted);font-size:10px}
+.usage-card strong{display:block;font-size:clamp(19px,3vw,27px);line-height:1.3;margin:7px 0 3px;overflow-wrap:anywhere;color:var(--green-dark)}
+.usage-progress-wrap{padding:16px;background:#f5f8f5;border-radius:12px;margin:15px 0}
+.usage-progress-label{display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.usage-progress{height:10px;background:#dfe8e1;border-radius:20px;overflow:hidden;margin:11px 0 5px}
+.usage-progress span{display:block;height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.usage-lower{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
+.usage-lower h3{font-family:Georgia,serif;font-size:17px;margin:0 0 10px}
+.usage-row,.usage-history-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
+.usage-row strong,.usage-history-row strong{text-align:right;overflow-wrap:anywhere}
+.usage-disclaimer{font-size:10px;line-height:1.5;color:#7b8981;padding:12px;background:#f7f8f6;border-radius:9px;margin-top:17px}
+@media(max-width:700px){.usage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.usage-lower{grid-template-columns:1fr;gap:16px}}
