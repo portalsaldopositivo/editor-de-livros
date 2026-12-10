@@ -35,7 +35,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/health") {
       return json({
         message: "Editor IA API ativa.",
-        functions: ["review", "translate", "image"]
+        functions: ["review", "translate", "image", "create_outline", "create_chapter"]
       });
     }
 
