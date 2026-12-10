@@ -1,4 +1,5 @@
 function parseModelJson(value) {
+  if (value && typeof value === "object" && !Array.isArray(value)) return value;
   if (typeof value !== "string") return null;
   const cleaned = value.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/i, "");
   const start = cleaned.indexOf("{");
@@ -81,7 +82,9 @@ export default {
           "Os prompts de imagem devem estar em inglês, ser visuais e não pedir palavras ou letras dentro da imagem."
         ].join("\n");
         const modelResult = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-          messages: [{ role: "user", content: prompt }]
+          messages: [{ role: "user", content: prompt }],
+          response_format: { type: "json_object" },
+          max_tokens: 1800
         });
         const raw = modelResult && modelResult.response;
         const parsed = parseModelJson(raw);
@@ -117,7 +120,9 @@ export default {
           '{"content":"texto completo do capítulo com parágrafos separados por \\n\\n","illustration_prompt":"descrição visual em inglês para uma ilustração deste capítulo, sem texto na imagem"}'
         ].filter(Boolean).join("\n");
         const modelResult = await env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
-          messages: [{ role: "user", content: prompt }]
+          messages: [{ role: "user", content: prompt }],
+          response_format: { type: "json_object" },
+          max_tokens: 3500
         });
         const raw = modelResult && modelResult.response;
         const parsed = parseModelJson(raw);
