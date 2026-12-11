@@ -1,3 +1,13 @@
+
+function gatewayOptions(tool) {
+  return {
+    gateway: {
+      id: "estudio-ia",
+      metadata: { project: "estudio-ia", tool }
+    }
+  };
+}
+
 function extractUsage(result, model) {
   const usage = result?.usage || result?.meta?.usage || {};
   const rawNeurons = usage.neurons ?? result?.neurons ?? result?.meta?.neurons;
@@ -96,7 +106,7 @@ export default {
           messages: [{ role: "user", content: prompt }],
           response_format: { type: "json_object" },
           max_tokens: 3500
-        });
+        }, gatewayOptions("create_outline"));
         const raw = modelResult && modelResult.response;
         const parsed = parseModelJson(raw);
         if (!parsed || !Array.isArray(parsed.chapters) || !parsed.title) {
@@ -134,7 +144,7 @@ export default {
           messages: [{ role: "user", content: prompt }],
           response_format: { type: "json_object" },
           max_tokens: 3500
-        });
+        }, gatewayOptions("create_chapter"));
         const raw = modelResult && modelResult.response;
         const parsed = parseModelJson(raw);
         if (!parsed || typeof parsed.content !== "string" || !parsed.content.trim()) {
@@ -167,13 +177,13 @@ export default {
           imageModel = "@cf/black-forest-labs/flux-2-klein-9b";
           imageResult = await env.AI.run(imageModel, {
             multipart: { body: formResponse.body, contentType: formResponse.headers.get("content-type") }
-          });
+          }, gatewayOptions("image"));
         } else {
           imageModel = "@cf/black-forest-labs/flux-1-schnell";
           imageResult = await env.AI.run(imageModel, {
             prompt: text.trim(),
             steps: 4
-          });
+          }, gatewayOptions("image"));
         }
 
         if (!imageResult || !imageResult.image) {
@@ -220,7 +230,7 @@ ${text}`;
 
       const result = await env.AI.run(model, {
         messages: [{ role: "user", content: prompt }]
-      });
+      }, gatewayOptions("review_or_translate"));
 
       return json({ success: true, result: result.response, usage: extractUsage(result, model) });
     } catch (error) {
