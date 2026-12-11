@@ -31,15 +31,11 @@ export default {
     const url = new URL(request.url);
 
     const requestOrigin = request.headers.get("Origin");
-    // A interface pública e a API estão em subdomínios Workers diferentes.
-    // Permitir apenas a origem real do Estúdio IA e a própria API.
-    const allowedOrigins = new Set([
-      "https://editor-de-livros.portalsaldopositivo.workers.dev",
-      url.origin
-    ]);
-    const originAllowed = !requestOrigin || allowedOrigins.has(requestOrigin);
+    // A interface é servida pelo próprio Worker através de env.ASSETS.
+    // Por isso, o navegador usa a mesma origem para a página e para a API.
+    const originAllowed = !requestOrigin || requestOrigin === url.origin;
     const corsHeaders = {
-      "Access-Control-Allow-Origin": requestOrigin && allowedOrigins.has(requestOrigin) ? requestOrigin : url.origin,
+      "Access-Control-Allow-Origin": url.origin,
       "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin"
