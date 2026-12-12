@@ -5,7 +5,7 @@ compatibility_date = "2026-12-12"
 [[d1_databases]]
 binding = "DB"
 database_name = "digital-book-library"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "85e874b5-0864-4884-ad5f-318eef38f474"
 
 [vars]
 ACCESS_TEAM_DOMAIN = "REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com"
