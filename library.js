@@ -2,9 +2,29 @@
 const $=s=>document.querySelector(s),KEY="tdbl.catalog.v1";
 const library=$("#libraryView"),studio=$("#homeView");
 const starter=[{id:"planner-poupanca-inteligente",title:"Planner de Poupança Inteligente",author:"Saldo Positivo",category:"finance",topic:"Saving",age:"",description:"A practical planner to organise savings goals, track progress and build more intentional money habits. A digital resource for personal saving plans.",cover:"",platform:"Gumroad",url:"https://mariavalente.gumroad.com/l/planner-poupanca-inteligente?layout=profile",price:"",featured:true}];
+const API_BASE="https://the-digital-book-library-api.portalsaldopositivo.workers.dev";
 let books=[];
-function load(){try{const x=JSON.parse(localStorage.getItem(KEY));books=Array.isArray(x)?x:starter.slice()}catch{books=starter.slice()}render()}
-function save(){localStorage.setItem(KEY,JSON.stringify(books));render()}
+let catalogueSource="loading";
+async function load(){
+ const status=$("#saveStatus");
+ if(status)status.textContent="Loading catalogue…";
+ try{
+  const res=await fetch(API_BASE+"/api/public/books",{method:"GET",headers:{accept:"application/json"},cache:"no-store"});
+  if(!res.ok)throw new Error("Catalogue API returned "+res.status);
+  const data=await res.json();
+  if(!data||!Array.isArray(data.books))throw new Error("Invalid catalogue response");
+  books=data.books;
+  catalogueSource="online";
+  if(status)status.textContent="Live catalogue";
+ }catch(error){
+  try{const x=JSON.parse(localStorage.getItem(KEY));books=Array.isArray(x)?x:starter.slice()}catch{books=starter.slice()}
+  catalogueSource="local";
+  if(status)status.textContent="Offline preview";
+  console.warn("The Digital Book Library: using local catalogue fallback.",error);
+ }
+ render();
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(books));if(catalogueSource==="online"){catalogueSource="local";const status=$("#saveStatus");if(status)status.textContent="Local draft"}render()}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function slug(v){return String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function card(b){const cover=b.cover?'<img src="'+esc(b.cover)+'" alt="Cover of '+esc(b.title)+'" loading="lazy">':'<div class="book-cover-fallback '+(b.category==="children"?"kids-fallback":"money-fallback")+'"><span>'+esc(b.title)+'</span><small>'+esc(b.author||"Digital book")+'</small></div>';return '<article class="book-card '+(b.featured?"is-featured":"")+'"><button class="book-open" type="button" data-details="'+esc(b.id)+'" aria-label="View '+esc(b.title)+'">'+cover+'</button><div class="book-card-copy">'+(b.featured?'<span class="featured-label">FEATURED</span>':'')+'<span class="book-topic">'+esc(b.topic||"DIGITAL BOOK")+'</span><h3>'+esc(b.title)+'</h3><p class="book-byline">'+esc(b.author||"Independent author")+'</p><p class="book-description">'+esc(b.description)+'</p><div class="book-card-bottom">'+(b.price?'<strong>'+esc(b.price)+'</strong>':'<span>'+esc(b.platform)+'</span>')+'<button type="button" class="book-buy" data-buy="'+esc(b.id)+'">View book ↗</button></div></div></article>'}
