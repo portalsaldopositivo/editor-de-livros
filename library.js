@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),KEY="tdbl.catalog.v1";
 const library=$("#libraryView"),studio=$("#homeView");
-const starter=[{id:"planner-poupanca-inteligente",title:"Planner de Poupança Inteligente",author:"Saldo Positivo",category:"finance",topic:"Saving",age:"",description:"A practical planner to organise savings goals, track progress and build more intentional money habits. A digital resource for personal saving plans.",cover:"",platform:"Gumroad",url:"https://mariavalente.gumroad.com/l/planner-poupanca-inteligente?layout=profile",price:"",featured:true}];
+const starter=[{id:"planner-poupanca-inteligente",title:"Planner de Poupança Inteligente",author:"Saldo Positivo",category:"finance",topic:"Saving",age:"",description:"A practical planner to organise savings goals, track progress and build more intentional money habits. A digital resource for personal saving plans.",cover:"",platform:"Gumroad",url:"https://saldopositivo.gumroad.com/l/planner-poupanca-inteligente",price:"",featured:true}];
 const API_BASE="https://the-digital-book-library-api.portalsaldopositivo.workers.dev";
 let books=[];
 let catalogueSource="loading";
@@ -13,7 +13,7 @@ async function load(){
   if(!res.ok)throw new Error("Catalogue API returned "+res.status);
   const data=await res.json();
   if(!data||!Array.isArray(data.books))throw new Error("Invalid catalogue response");
-  books=data.books;
+  books=data.books.map(book=>book.id==="planner-poupanca-inteligente"?{...book,url:"https://saldopositivo.gumroad.com/l/planner-poupanca-inteligente"}:book);
   catalogueSource="online";
   if(status)status.textContent="Live catalogue";
  }catch(error){
