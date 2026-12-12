@@ -8,4 +8,4 @@ database_name = "digital-book-library"
 database_id = "85e874b5-0864-4884-ad5f-318eef38f474"
 
 [vars]
-ALLOWED_ORIGIN = "https://editor-de-livros.portalsaldopositivo.workers.dev"
+ALLOWED_ORIGIN = "https://editor-de-livros.portalsaldopositivo.workers.dev,https://portalsaldopositivo.github.io"
