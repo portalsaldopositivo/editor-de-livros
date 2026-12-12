@@ -24,7 +24,7 @@
     <section id="libraryView" class="library-view">
       <nav class="library-nav" aria-label="Main navigation">
         <a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Partners</a>
-        <button id="openStudioBtn" class="studio-nav-btn" type="button">Author Studio</button>
+        <button id="openCatalogManager" class="catalog-manage-btn" type="button">Manage Catalog</button><button id="openStudioBtn" class="studio-nav-btn" type="button">Author Studio</button>
       </nav>
       <section id="libraryHome" class="library-hero">
         <div class="library-hero-copy">
@@ -54,14 +54,38 @@
           <div class="collection-copy"><span class="collection-kicker">MONEY · BUSINESS · GROWTH</span><h3>Finance &amp; Extra Income</h3><p>Practical guides for saving, managing money and building new income streams.</p><span class="collection-link">Explore finance books →</span></div>
         </a>
       </section>
-      <section id="childrenBooks" class="shelf-section">
-        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 01</p><h2>Children's Books</h2><p>Little books. Big imaginations.</p></div><span class="shelf-count">NEW TITLES COMING SOON</span></div>
-        <div class="empty-shelf"><div class="shelf-placeholder"><span class="placeholder-cover placeholder-kids">A WORLD<br>OF<br>STORIES</span><span class="placeholder-cover placeholder-kids-two">LEARN<br>THROUGH<br>PLAY</span><span class="placeholder-cover placeholder-kids-three">DREAM<br>BIG</span></div><div><h3>Wonderful stories are on their way.</h3><p>We're preparing the first collection of children's e-books. Each title will include a clear description and a direct link to its trusted sales platform.</p></div></div>
+      <section id="childrenBooks" class="shelf-section catalog-section">
+        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 01</p><h2>Children's Books</h2><p>Little books. Big imaginations.</p></div><span class="shelf-count" id="childrenCount">0 TITLES</span></div>
+        <div class="catalog-toolbar"><input id="childrenSearch" type="search" placeholder="Search children's books…" aria-label="Search children's books"><select id="childrenAge" aria-label="Filter by age"><option value="">All ages</option><option value="0-3">0–3 years</option><option value="4-6">4–6 years</option><option value="7-9">7–9 years</option><option value="10-12">10–12 years</option><option value="13+">13+ years</option></select><select id="childrenGenre" aria-label="Filter by genre"><option value="">All types</option><option value="Story">Stories</option><option value="Activity">Activity books</option><option value="Learning">Learning</option><option value="Coloring">Coloring books</option></select></div>
+        <div id="childrenCatalog" class="book-grid"></div>
       </section>
-      <section id="financeBooks" class="shelf-section finance-shelf">
-        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 02</p><h2>Finance &amp; Extra Income</h2><p>Practical knowledge for everyday progress.</p></div><span class="shelf-count">NEW TITLES COMING SOON</span></div>
-        <div class="empty-shelf"><div class="shelf-placeholder"><span class="placeholder-cover placeholder-money">SMART<br>SAVING</span><span class="placeholder-cover placeholder-income">EXTRA<br>INCOME</span><span class="placeholder-cover placeholder-budget">MONEY<br>PLANS</span></div><div><h3>Make room for your next idea.</h3><p>Discover upcoming guides on personal finance, budgeting, small businesses and realistic ways to earn extra income.</p></div></div>
+      <section id="financeBooks" class="shelf-section finance-shelf catalog-section">
+        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 02</p><h2>Finance &amp; Extra Income</h2><p>Practical knowledge for everyday progress.</p></div><span class="shelf-count" id="financeCount">0 TITLES</span></div>
+        <div class="catalog-toolbar"><input id="financeSearch" type="search" placeholder="Search finance and business books…" aria-label="Search finance books"><select id="financeTopic" aria-label="Filter by topic"><option value="">All topics</option><option value="Personal Finance">Personal finance</option><option value="Saving">Saving</option><option value="Extra Income">Extra income</option><option value="Business">Small business</option><option value="Marketing">Marketing</option></select><select id="financePlatform" aria-label="Filter by platform"><option value="">All platforms</option><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Other</option></select></div>
+        <div id="financeCatalog" class="book-grid"></div>
       </section>
+      <dialog id="catalogManager" class="catalog-dialog">
+        <div class="dialog-head"><div><p class="library-eyebrow">LIBRARY ADMINISTRATION</p><h2>Manage your catalogue</h2></div><button id="closeCatalogManager" class="dialog-close" type="button" aria-label="Close">×</button></div>
+        <p class="manager-notice"><strong>Local draft mode:</strong> changes are saved in this browser only. Export the catalogue JSON as a backup. To publish edits for every visitor, we will connect a secure shared database in the next stage.</p>
+        <form id="bookForm" class="book-form">
+          <input type="hidden" id="bookId">
+          <label>Book title *<input id="bookName" required maxlength="120" placeholder="Book title"></label>
+          <label>Author<input id="bookAuthor" maxlength="100" placeholder="Author name"></label>
+          <label>Collection *<select id="bookCategory" required><option value="children">Children's Books</option><option value="finance">Finance &amp; Extra Income</option></select></label>
+          <label>Topic / genre<input id="bookTopic" maxlength="60" placeholder="e.g. Saving, Story, Activity"></label>
+          <label>Age range (children's books)<select id="bookAge"><option value="">Not applicable</option><option value="0-3">0–3 years</option><option value="4-6">4–6 years</option><option value="7-9">7–9 years</option><option value="10-12">10–12 years</option><option value="13+">13+ years</option></select></label>
+          <label>Short description *<textarea id="bookDescription" required rows="3" maxlength="500" placeholder="What will readers find in this book?"></textarea></label>
+          <label>Cover image URL<input id="bookCover" type="url" placeholder="https://…"></label>
+          <label>Sales platform<select id="bookPlatform"><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Other</option></select></label>
+          <label>Purchase link *<input id="bookLink" type="url" required placeholder="https://…"></label>
+          <label>Price label (optional)<input id="bookPrice" maxlength="40" placeholder="e.g. $4.99"></label>
+          <label class="check-label"><input id="bookFeatured" type="checkbox"> Feature this book</label>
+          <div class="form-actions"><button class="library-cta" type="submit">Save book</button><button id="resetBookForm" class="ghost" type="button">Clear form</button></div>
+        </form>
+        <div class="manager-tools"><div><strong>Catalogue entries</strong><span id="managerBookCount">0 books</span></div><div><button id="exportCatalog" class="ghost small" type="button">Export JSON</button><button id="importCatalog" class="ghost small" type="button">Import JSON</button><input id="catalogFile" type="file" accept="application/json,.json" hidden></div></div>
+        <div id="managerBookList" class="manager-book-list"></div>
+      </dialog>
+      <dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Close">×</button><div id="bookDetailsContent"></div></dialog>
       <section id="partnerSpace" class="partner-section">
         <div class="partner-copy"><p class="library-eyebrow">PARTNER CORNER</p><h2>Useful finds from our partners.</h2><p>Recommended resources and selected partner offers will appear here. Sponsored and affiliate content will always be clearly identified.</p></div>
         <div class="partner-banner"><span>PARTNER FEATURE</span><strong>Your next useful discovery could be here.</strong><small>Affiliate and partner placements</small></div>
