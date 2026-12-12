@@ -8,9 +8,4 @@ database_name = "digital-book-library"
 database_id = "85e874b5-0864-4884-ad5f-318eef38f474"
 
 [vars]
-ACCESS_TEAM_DOMAIN = "REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com"
-ACCESS_AUD = "REPLACE_WITH_YOUR_CLOUDFLARE_ACCESS_APPLICATION_AUD"
-ADMIN_EMAIL = "REPLACE_WITH_YOUR_ADMIN_EMAIL"
 ALLOWED_ORIGIN = "https://portalsaldopositivo.github.io"
-
-# Trigger the first Workers Builds deployment from the connected main branch.
