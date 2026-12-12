@@ -1,0 +1,14 @@
+name = "the-digital-book-library-api"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "digital-book-library"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com"
+ACCESS_AUD = "REPLACE_WITH_YOUR_CLOUDFLARE_ACCESS_APPLICATION_AUD"
+ADMIN_EMAIL = "REPLACE_WITH_YOUR_ADMIN_EMAIL"
+ALLOWED_ORIGIN = "https://portalsaldopositivo.github.io"
