@@ -1,27 +1,76 @@
 <!doctype html>
-<html lang="pt">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#173c35">
-  <meta name="description" content="Editor de livros para preparar manuscritos e capas para publicação.">
-  <title>Editor de Livros</title>
+  <meta name="description" content="Discover digital books for curious minds, growing families and smarter finances.">
+  <title>The Digital Book Library</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="Editor de Livros"> <span class="brand-mark">E</span><span>Editor de Livros</span></a>
+    <a class="brand" href="./" aria-label="The Digital Book Library"> <span class="brand-mark">DB</span><span>The Digital Book Library</span></a>
     <div class="top-actions">
-      <span id="saveStatus" class="save-status">Guardado localmente</span>
-      <button id="languageBtn" class="ghost small" type="button">PT</button>
+      <span id="saveStatus" class="save-status">Your library</span>
+      <button id="languageBtn" class="ghost small" type="button" aria-label="Switch editor language">EN</button>
     </div>
   </header>
 
   <main class="shell">
-    <section id="homeView">
-      <div class="hero">
+
+    <section id="libraryView" class="library-view">
+      <nav class="library-nav" aria-label="Main navigation">
+        <a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Partners</a>
+        <button id="openStudioBtn" class="studio-nav-btn" type="button">Author Studio</button>
+      </nav>
+      <section id="libraryHome" class="library-hero">
+        <div class="library-hero-copy">
+          <p class="library-eyebrow">A WORLD OF STORIES &amp; IDEAS</p>
+          <h1>Find your next<br><em>good read.</em></h1>
+          <p>Explore practical guides, inspiring stories and digital books created to make learning, creativity and everyday life a little better.</p>
+          <a class="library-cta" href="#libraryCollections">Explore the library <span>→</span></a>
+        </div>
+        <div class="library-hero-art" aria-hidden="true">
+          <div class="hero-book hero-book-one"><span>STORIES<br>TO GROW</span></div>
+          <div class="hero-book hero-book-two"><span>IDEAS<br>THAT WORK</span></div>
+          <div class="hero-book hero-book-three"><span>READ.<br>LEARN.<br>CREATE.</span></div>
+          <span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✧</span>
+        </div>
+      </section>
+      <section class="library-intro" id="libraryCollections">
+        <div><p class="library-eyebrow">THE COLLECTIONS</p><h2>A library for every stage of life.</h2></div>
+        <p>Choose a collection and discover books selected for reading, learning and taking your next step.</p>
+      </section>
+      <section class="collection-grid">
+        <a class="collection-card collection-children" href="#childrenBooks">
+          <div class="collection-art children-art"><span class="art-sun"></span><span class="art-book">Once<br>Upon<br>a Time</span><span class="art-star">✦</span></div>
+          <div class="collection-copy"><span class="collection-kicker">IMAGINATION · LEARNING · FUN</span><h3>Children's Books</h3><p>Stories, activity books and learning adventures for young readers.</p><span class="collection-link">Explore children's books →</span></div>
+        </a>
+        <a class="collection-card collection-finance" href="#financeBooks">
+          <div class="collection-art finance-art"><span class="finance-circle"></span><span class="finance-book">MONEY<br>MADE<br>SMARTER</span><span class="finance-leaf">✳</span></div>
+          <div class="collection-copy"><span class="collection-kicker">MONEY · BUSINESS · GROWTH</span><h3>Finance &amp; Extra Income</h3><p>Practical guides for saving, managing money and building new income streams.</p><span class="collection-link">Explore finance books →</span></div>
+        </a>
+      </section>
+      <section id="childrenBooks" class="shelf-section">
+        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 01</p><h2>Children's Books</h2><p>Little books. Big imaginations.</p></div><span class="shelf-count">NEW TITLES COMING SOON</span></div>
+        <div class="empty-shelf"><div class="shelf-placeholder"><span class="placeholder-cover placeholder-kids">A WORLD<br>OF<br>STORIES</span><span class="placeholder-cover placeholder-kids-two">LEARN<br>THROUGH<br>PLAY</span><span class="placeholder-cover placeholder-kids-three">DREAM<br>BIG</span></div><div><h3>Wonderful stories are on their way.</h3><p>We're preparing the first collection of children's e-books. Each title will include a clear description and a direct link to its trusted sales platform.</p></div></div>
+      </section>
+      <section id="financeBooks" class="shelf-section finance-shelf">
+        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 02</p><h2>Finance &amp; Extra Income</h2><p>Practical knowledge for everyday progress.</p></div><span class="shelf-count">NEW TITLES COMING SOON</span></div>
+        <div class="empty-shelf"><div class="shelf-placeholder"><span class="placeholder-cover placeholder-money">SMART<br>SAVING</span><span class="placeholder-cover placeholder-income">EXTRA<br>INCOME</span><span class="placeholder-cover placeholder-budget">MONEY<br>PLANS</span></div><div><h3>Make room for your next idea.</h3><p>Discover upcoming guides on personal finance, budgeting, small businesses and realistic ways to earn extra income.</p></div></div>
+      </section>
+      <section id="partnerSpace" class="partner-section">
+        <div class="partner-copy"><p class="library-eyebrow">PARTNER CORNER</p><h2>Useful finds from our partners.</h2><p>Recommended resources and selected partner offers will appear here. Sponsored and affiliate content will always be clearly identified.</p></div>
+        <div class="partner-banner"><span>PARTNER FEATURE</span><strong>Your next useful discovery could be here.</strong><small>Affiliate and partner placements</small></div>
+      </section>
+      <section class="library-about"><div><p class="library-eyebrow">ABOUT THE LIBRARY</p><h2>Good books open new possibilities.</h2></div><p>The Digital Book Library brings digital titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.</p></section>
+      <footer class="library-footer"><div><strong>The Digital Book Library</strong><p>Stories, knowledge and practical ideas — all in one place.</p></div><div class="footer-links"><a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="mailto:hello@thedigitalbooklibrary.com">Contact</a></div><small>© <span id="currentYear"></span> The Digital Book Library. All rights reserved.</small></footer>
+    </section>
+\n    <section id="homeView" hidden>
+      <div class="studio-return-row"><span class="eyebrow">AUTHOR WORKSPACE</span><button id="studioBackBtn" class="ghost small" type="button">← Back to library</button></div>\n      <div class="hero">
         <p class="eyebrow">O TEU ESTÚDIO EDITORIAL</p>
         <h1>Os teus livros começam aqui.</h1>
         <p class="muted">Escreve, organiza e prepara os teus manuscritos diretamente no telemóvel.</p>
@@ -110,9 +159,9 @@
   </dialog>
 
   <dialog id="insertElementsDialog" class="insert-elements-dialog"><div class="dialog-head"><h2>Inserir elementos no livro</h2><button id="closeInsertElements" class="ghost" type="button" aria-label="Fechar">✕</button></div><div class="insert-elements-grid"><section class="insert-element-card"><h3>Imagem</h3><p class="muted">Carrega uma fotografia ou ilustração do teu dispositivo. A imagem será otimizada para o livro.</p><label>Escolher imagem<input id="bookImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Texto alternativo<input id="bookImageAlt" type="text" maxlength="180" placeholder="Descreve a imagem"></label><label>Legenda (opcional)<input id="bookImageCaption" type="text" maxlength="180" placeholder="Ex.: Figura 1 — ..."></label><button id="insertBookImageBtn" class="primary" type="button" disabled>Inserir imagem</button><p id="bookImageStatus" class="helper" aria-live="polite">Formatos: PNG, JPG, WEBP ou GIF. Máximo 10 MB.</p></section><section class="insert-element-card"><h3>Gráfico</h3><p class="muted">Cria um gráfico a partir dos teus dados. Escreve um item por linha no formato Nome, valor.</p><label>Tipo de gráfico<select id="bookChartType"><option value="bar">Barras</option><option value="line">Linhas</option><option value="pie">Circular</option></select></label><label>Título do gráfico<input id="bookChartTitle" type="text" maxlength="120" placeholder="Ex.: Evolução das poupanças"></label><label>Dados (um por linha)<textarea id="bookChartData" rows="5" placeholder="Janeiro, 120&#10;Fevereiro, 180&#10;Março, 150"></textarea></label><button id="insertBookChartBtn" class="primary" type="button">Criar e inserir gráfico</button><p id="bookChartStatus" class="helper" aria-live="polite">Usa valores numéricos positivos. O gráfico será inserido como imagem PNG.</p></section></div></dialog>
-  <footer><span>Editor de Livros</span><span>Feito para escrever melhor, em qualquer lugar.</span></footer>
+  <footer class="studio-footer"><span>Author Studio</span><span>Tools for creating and preparing your books.</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
-  <script src="./app.js?v=20261210-8"></script>
+  <script src="./app.js?v=20261212-1"></script>\n  <script src="./library.js?v=20261212-1"></script>
   <script src="./cover-studio.js?v=20261209-6"></script>
 </body>
 </html>
