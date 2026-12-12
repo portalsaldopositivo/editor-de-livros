@@ -1,4 +1,6 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+const allowedOrigins = env => String(env.ALLOWED_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+const originAllowed = (origin, env) => !origin || allowedOrigins(env).includes(origin);
 const corsHeaders = origin => ({
   ...(origin ? { "access-control-allow-origin": origin, "access-control-allow-credentials": "true" } : {}),
   "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS",
@@ -18,8 +20,8 @@ function mapBook(r){return {id:r.id,title:r.title,author:r.author||"",category:r
 export default {
  async fetch(request,env){
   const url=new URL(request.url),origin=request.headers.get("origin")||"";
-  if(request.method==="OPTIONS"){if(env.ALLOWED_ORIGIN&&origin&&origin!==env.ALLOWED_ORIGIN)return new Response(null,{status:403});return new Response(null,{status:204,headers:corsHeaders(origin)})}
-  if(env.ALLOWED_ORIGIN&&origin&&origin!==env.ALLOWED_ORIGIN)return response({error:"Origin not allowed"},403,origin);
+  if(request.method==="OPTIONS"){if(!originAllowed(origin,env))return new Response(null,{status:403});return new Response(null,{status:204,headers:corsHeaders(origin)})}
+  if(!originAllowed(origin,env))return response({error:"Origin not allowed"},403,origin);
   if(url.pathname==="/api/health"&&request.method==="GET")return response({ok:true,service:"The Digital Book Library API"},200,origin);
   if(url.pathname==="/api/public/books"&&request.method==="GET"){try{const {results}=await env.DB.prepare("SELECT * FROM books WHERE published = 1 ORDER BY featured DESC, created_at DESC").all();return response({books:results.map(mapBook)},200,origin)}catch{return response({error:"Catalogue database is not ready"},503,origin)}}
   if(url.pathname==="/api/admin/login"&&request.method==="POST"){
