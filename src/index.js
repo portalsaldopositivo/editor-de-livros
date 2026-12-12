@@ -36,12 +36,8 @@ export default {
   const url=new URL(request.url),origin=request.headers.get("origin")||"";
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:corsHeaders(origin)});
   if(url.pathname==="/api/health"&&request.method==="GET")return response({ok:true,service:"The Digital Book Library API"},200,origin);
-  if(url.pathname!=="/api/books")return response({error:"Not found"},404,origin);
+  if(url.pathname==="/api/public/books"&&request.method==="GET"){if(env.ALLOWED_ORIGIN&&origin!==env.ALLOWED_ORIGIN)return response({error:"Origin not allowed"},403,origin);try{const {results}=await env.DB.prepare("SELECT * FROM books WHERE published = 1 ORDER BY featured DESC, created_at DESC").all();return response({books:results.map(mapBook)},200,origin)}catch{return response({error:"Catalogue database is not ready"},503,origin)}}if(url.pathname!=="/api/admin/books")return response({error:"Not found"},404,origin);
   if(env.ALLOWED_ORIGIN&&origin!==env.ALLOWED_ORIGIN)return response({error:"Origin not allowed"},403,origin);
-  if(request.method==="GET"){
-    try{const {results}=await env.DB.prepare("SELECT * FROM books WHERE published = 1 ORDER BY featured DESC, created_at DESC").all();return response({books:results.map(mapBook)},200,origin)}
-    catch{return response({error:"Catalogue database is not ready"},503,origin)}
-  }
   if(!await verifyAccess(request,env))return response({error:"Administrator authentication required"},401,origin);
   try{
     if(request.method==="POST"){
