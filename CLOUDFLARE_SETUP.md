@@ -8,7 +8,7 @@ Name it `digital-book-library`. Open its SQL console and execute `migrations/000
 Copy its database ID into `wrangler.toml`.
 
 ## 2. Configure Cloudflare Access
-Create a self-hosted Access application protecting the Worker administration/API hostname. Allow only the administrator's email using a one-time PIN or your preferred identity provider.
+Create a self-hosted Access application protecting only the path /api/admin/* on the Worker hostname. Leave /api/public/* publicly accessible. Allow only the administrator's email using a one-time PIN or your preferred identity provider.
 Copy the Access team domain (without https://) and the application's AUD tag into `wrangler.toml`.
 The Worker verifies the Cloudflare Access JWT signature, issuer, audience, expiry and exact administrator email before any POST, PUT or DELETE request.
 
@@ -28,13 +28,13 @@ The Worker endpoint will be `https://the-digital-book-library-api.<your-subdomai
 
 ## 4. Verify
 Open `https://<worker-host>/api/health` and confirm it returns `{"ok":true,...}`.
-Open `/api/books` and confirm the seeded Planner de Poupança Inteligente appears.
+Open `/api/public/books` and confirm the seeded Planner de Poupança Inteligente appears.
 
 ## API
-- `GET /api/books` — public published catalogue.
-- `POST /api/books` — Access-authenticated create.
-- `PUT /api/books` — Access-authenticated update.
-- `DELETE /api/books?id=...` — Access-authenticated delete.
+- `GET /api/public/books` — public published catalogue.
+- `POST /api/admin/books` — Access-authenticated create.
+- `PUT /api/admin/books` — Access-authenticated update.
+- `DELETE /api/admin/books?id=...` — Access-authenticated delete.
 
 ## Security notes
 - No admin password or Cloudflare API token is stored in the website repository.
@@ -42,3 +42,6 @@ Open `/api/books` and confirm the seeded Planner de Poupança Inteligente appear
 - Access policy must protect the Worker hostname and allow only the administrator.
 - The public endpoint returns published books only. Draft books remain private to the database.
 - The frontend still uses its local browser catalogue until the API URL is configured and the integration is enabled. The next integration step is to connect the catalogue manager to this API and replace local-only persistence.
+
+## 5. Connect the storefront
+After deployment, copy the Worker base URL. In library.js, set API_BASE to that exact URL (without a trailing slash). Then commit and publish the updated storefront. Public visitors use /api/public/books; catalogue changes use /api/admin/books and require a Cloudflare Access session.
