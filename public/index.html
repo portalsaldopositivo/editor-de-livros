@@ -39,9 +39,23 @@
   </div>
 </section>
 <section class="library-intro" id="libraryCollections"><div><p class="library-eyebrow" data-pt="AS NOSSAS COLEÇÕES" data-en="OUR COLLECTIONS">AS NOSSAS COLEÇÕES</p><h2 data-pt="Uma biblioteca para cada fase da vida." data-en="A library for every stage of life.">Uma biblioteca para cada fase da vida.</h2></div><p data-pt="Escolha uma coleção e descubra livros para ler, aprender e dar o próximo passo." data-en="Choose a collection and discover books selected for reading, learning and taking your next step.">Escolha uma coleção e descubra livros para ler, aprender e dar o próximo passo.</p></section>
-<section class="collection-grid">
-<a class="collection-card collection-children" href="#childrenBooks"><div class="collection-art children-art"><span class="art-sun"></span><span class="art-book">ERA UMA<br>VEZ...</span><span class="art-star">✦</span></div><div class="collection-copy"><span class="collection-kicker" data-pt="IMAGINAÇÃO · APRENDIZAGEM · DIVERSÃO" data-en="IMAGINATION · LEARNING · FUN">IMAGINAÇÃO · APRENDIZAGEM · DIVERSÃO</span><h3 data-pt="Livros Infantis" data-en="Children's Books">Livros Infantis</h3><p data-pt="Histórias, atividades e aventuras de aprendizagem para pequenos leitores." data-en="Stories, activity books and learning adventures for young readers.">Histórias, atividades e aventuras de aprendizagem para pequenos leitores.</p><span class="collection-link" data-pt="Explorar livros infantis →" data-en="Explore children's books →">Explorar livros infantis →</span></div></a>
-<a class="collection-card collection-finance" href="#financeBooks"><div class="collection-art finance-art"><span class="finance-circle"></span><span class="finance-book">DINHEIRO<br>COM<br>INTELIGÊNCIA</span><span class="finance-leaf">✳</span></div><div class="collection-copy"><span class="collection-kicker" data-pt="DINHEIRO · NEGÓCIOS · CRESCIMENTO" data-en="MONEY · BUSINESS · GROWTH">DINHEIRO · NEGÓCIOS · CRESCIMENTO</span><h3 data-pt="Finanças e Renda Extra" data-en="Finance & Extra Income">Finanças e Renda Extra</h3><p data-pt="Guias práticos para poupar, gerir dinheiro e construir novas fontes de rendimento." data-en="Practical guides for saving, managing money and building new income streams.">Guias práticos para poupar, gerir dinheiro e construir novas fontes de rendimento.</p><span class="collection-link" data-pt="Explorar livros de finanças →" data-en="Explore finance books →">Explorar livros de finanças →</span></div></a>
+<section class="collection-grid" aria-label="Coleções da biblioteca">
+<a class="collection-card collection-children" href="#childrenBooks" aria-label="Livros Infantis">
+  <div class="collection-art children-art" aria-hidden="true">
+    <div class="library-shelf">
+      <span class="shelf-book kids-book-a"></span><span class="shelf-book kids-book-b"></span><span class="shelf-book kids-book-c"></span><span class="shelf-book kids-book-d"></span><span class="shelf-book kids-book-e"></span><span class="shelf-book kids-book-f"></span>
+    </div>
+  </div>
+  <div class="collection-copy"><h3 data-pt="Infantis" data-en="Children">Infantis</h3></div>
+</a>
+<a class="collection-card collection-finance" href="#financeBooks" aria-label="Livros de Finanças">
+  <div class="collection-art finance-art" aria-hidden="true">
+    <div class="library-shelf">
+      <span class="shelf-book finance-book-a"></span><span class="shelf-book finance-book-b"></span><span class="shelf-book finance-book-c"></span><span class="shelf-book finance-book-d"></span><span class="shelf-book finance-book-e"></span><span class="shelf-book finance-book-f"></span>
+    </div>
+  </div>
+  <div class="collection-copy"><h3 data-pt="Finanças" data-en="Finance">Finanças</h3></div>
+</a>
 </section>
 <section id="childrenBooks" class="shelf-section catalog-section"><div class="shelf-heading"><div><p class="library-eyebrow" data-pt="COLEÇÃO 01" data-en="COLLECTION 01">COLEÇÃO 01</p><h2 data-pt="Livros Infantis" data-en="Children's Books">Livros Infantis</h2><p data-pt="Pequenos livros. Grandes imaginações." data-en="Little books. Big imaginations.">Pequenos livros. Grandes imaginações.</p></div><span class="shelf-count" id="childrenCount">0 LIVROS</span></div>
 <div class="catalog-toolbar"><input id="childrenSearch" type="search" placeholder="Pesquisar livros infantis…" aria-label="Pesquisar livros infantis"><select id="childrenAge" aria-label="Filtrar por idade"><option value="">Todas as idades</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select><select id="childrenGenre" aria-label="Filtrar por género"><option value="">Todos os tipos</option><option value="Story">Histórias</option><option value="Activity">Atividades</option><option value="Learning">Aprendizagem</option><option value="Coloring">Colorir</option></select></div><div id="childrenCatalog" class="book-grid"></div></section>
