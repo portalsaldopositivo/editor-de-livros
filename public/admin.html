@@ -41,7 +41,7 @@
 .cover-upload input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .cover-pick{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:9px;background:#e8efeb;color:#173c35;font-weight:700;cursor:pointer}
 .cover-preview{display:none;width:92px;height:124px;object-fit:contain;background:#f4f6f3;border:1px solid #dfe8e3;border-radius:8px;padding:4px}
-.cover-help{font-size:.8rem;color:#64736c;line-height:1.45}
+.cover-help{font-size:.8rem;color:#64736c;line-height:1.45}\n.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:5px}.choice-grid label{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #dfe8e3;border-radius:9px;background:#fbfcfa;font-size:.88rem;font-weight:500}.choice-grid input{width:17px;height:17px;accent-color:#173c35}
 @media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-panel{padding:15px}}
 </style>
 </head>
@@ -72,6 +72,15 @@
 <div class="admin-field"><label for="topic">Tema / tipo</label><input id="topic" maxlength="100" placeholder="Ex.: Story, Saving, Business"></div>
 <div class="admin-field"><label for="age">Faixa etária</label><select id="age"><option value="">Não aplicável</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select></div>
 <div class="admin-field"><label for="platform">Plataforma *</label><select id="platform" required><option>Gumroad</option><option>Hotmart</option><option>Amazon Kindle</option><option>Other</option></select></div>
+<div class="admin-field full"><label>Idiomas disponíveis</label><div class="choice-grid" id="languagesGroup">
+<label><input type="checkbox" name="languages" value="Português"> Português</label><label><input type="checkbox" name="languages" value="English"> English</label><label><input type="checkbox" name="languages" value="Español"> Español</label><label><input type="checkbox" name="languages" value="Français"> Français</label><label><input type="checkbox" name="languages" value="Deutsch"> Deutsch</label><label><input type="checkbox" name="languages" value="Italiano"> Italiano</label><label><input type="checkbox" name="languages" value="Outro"> Outro</label>
+</div><span class="cover-help">Seleciona todos os idiomas em que o livro está disponível.</span></div>
+<div class="admin-field full"><label>Moedas de pagamento aceites</label><div class="choice-grid" id="currenciesGroup">
+<label><input type="checkbox" name="currencies" value="USD"> USD — Dólar americano</label><label><input type="checkbox" name="currencies" value="EUR"> EUR — Euro</label><label><input type="checkbox" name="currencies" value="AOA"> AOA — Kwanza</label><label><input type="checkbox" name="currencies" value="BRL"> BRL — Real brasileiro</label><label><input type="checkbox" name="currencies" value="GBP"> GBP — Libra</label><label><input type="checkbox" name="currencies" value="CAD"> CAD — Dólar canadiano</label><label><input type="checkbox" name="currencies" value="Outra"> Outra</label>
+</div><span class="cover-help">Marca as moedas efetivamente aceites na plataforma de venda.</span></div>
+<div class="admin-field full"><label>Canais de venda disponíveis</label><div class="choice-grid" id="channelsGroup">
+<label><input type="checkbox" name="channels" value="Gumroad"> Gumroad</label><label><input type="checkbox" name="channels" value="Hotmart"> Hotmart</label><label><input type="checkbox" name="channels" value="Amazon Kindle"> Amazon Kindle</label><label><input type="checkbox" name="channels" value="Other"> Outro canal</label>
+</div><span class="cover-help">Podes selecionar dois ou mais canais para o mesmo livro. O link principal abaixo será usado no botão «Ver livro».</span></div>
 <div class="admin-field"><label for="url">Link do livro (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
 <div class="admin-field"><label for="coverFile">Capa do livro</label><div class="cover-upload"><label class="cover-pick" for="coverFile">Escolher imagem no telemóvel</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="cover-preview" alt="Pré-visualização da capa"></div><span class="cover-help">Podes selecionar uma imagem da galeria. A capa será otimizada automaticamente. Também podes usar um endereço de imagem:</span><input id="cover" type="text" inputmode="url" placeholder="https://… ou imagem carregada"></div>
 <div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
@@ -89,6 +98,6 @@
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-2"></script>
+<script src="./admin.js?v=20261213-3"></script>
 </body>
 </html>
