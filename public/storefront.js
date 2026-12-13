@@ -94,10 +94,13 @@
       (book.currencies&&book.currencies.length ? "<span>Moedas: " + escapeHTML(book.currencies.join(", ")) + "</span>" : "") +
       "<span>Canais: " + escapeHTML((book.channels&&book.channels.length?book.channels:[book.platform]).join(", ")) + "</span>" +
       (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" : "")) +
-      '</div>' + (book.isFree === true ? [] : Object.entries(book.channelLinks||{})).filter(([channel,url])=>url&&/^https:\/\//i.test(url)).map(([channel,url])=>'<a class="library-cta" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(channel)+' ↗</a>').join(" ") +
-      '<a class="library-cta" href="' + escapeHTML(book.url) +
-      '" target="_blank" rel="noopener noreferrer">Ver este livro ↗</a>' +
-      '<p class="external-note">Será encaminhada para a plataforma onde este livro está disponível.</p></div></div>';
+      '</div>' +
+      (book.isFree === true ? '<a class="library-cta" href="' + escapeHTML(book.url) + '" target="_blank" rel="noopener noreferrer">Ler gratuitamente ↗</a>' :
+        '<div class="detail-purchase-options"><h3>Onde comprar</h3>' +
+        Object.entries(book.channelLinks||{}).filter(([channel,url])=>url&&/^https:\/\//i.test(url)).map(([channel,url])=>'<a class="library-cta" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(channel)+' ↗</a>').join("") +
+        (Object.values(book.channelLinks||{}).some(url=>url&&/^https:\/\//i.test(url)) ? '' : '<a class="library-cta" href="' + escapeHTML(book.url) + '" target="_blank" rel="noopener noreferrer">Comprar / consultar livro ↗</a>') +
+        '<p class="external-note">Os preços e as moedas finais são confirmados na plataforma de venda.</p></div>') +
+      '</div></div>';
     $("#bookDetails").showModal();
   }
 
