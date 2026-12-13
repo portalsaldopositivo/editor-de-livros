@@ -28,10 +28,10 @@
       '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
       escapeHTML(book.author || "Autor independente") + '</p><p class="book-description">' +
       escapeHTML(book.description) + '</p><div class="book-card-bottom">' +
-      (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" :
-        "<span>" + escapeHTML(book.platform || "Digital book") + "</span>") +
+      (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" :
+        "<span>" + escapeHTML(book.platform || "Digital book") + "</span>")) +
       '<a class="book-buy" href="' + escapeHTML(book.url) +
-      '" target="_blank" rel="noopener noreferrer">Ver livro ↗</a></div></div></article>';
+      '" target="_blank" rel="noopener noreferrer">' + (book.isFree === true ? "Ler gratuitamente ↗" : "Ver livro ↗") + '</a></div></div></article>';
   }
 
   function empty(message) {
@@ -43,11 +43,15 @@
     const children = books.filter((book) => book.category === "children");
     const finance = books.filter((book) => book.category === "finance");
     const weekly = books.filter((book) => book.isFree !== true && (book.weekly === true || book.featured === true));
+    const freeBooks = books.filter((book) => book.isFree === true);
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
     $("#weeklyCatalog").innerHTML = weekly.length
       ? weekly.map(bookCard).join("")
       : empty("Os livros pagos selecionados de Infantis e Finanças aparecem aqui.");
+    $("#freeCatalog").innerHTML = freeBooks.length
+      ? freeBooks.map(bookCard).join("")
+      : empty("Ainda não existem livros totalmente grátis publicados.");
 
     const childQuery = $("#childrenSearch").value.trim().toLowerCase();
     const childAge = $("#childrenAge").value;
@@ -94,8 +98,8 @@
       (book.languages&&book.languages.length ? "<span>Idiomas: " + escapeHTML(book.languages.join(", ")) + "</span>" : "") +
       (book.currencies&&book.currencies.length ? "<span>Moedas: " + escapeHTML(book.currencies.join(", ")) + "</span>" : "") +
       "<span>Canais: " + escapeHTML((book.channels&&book.channels.length?book.channels:[book.platform]).join(", ")) + "</span>" +
-      (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" : "") +
-      '</div>' + Object.entries(book.channelLinks||{}).filter(([channel,url])=>url&&/^https:\/\//i.test(url)).map(([channel,url])=>'<a class="library-cta" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(channel)+' ↗</a>').join(" ") +
+      (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" : "")) +
+      '</div>' + (book.isFree === true ? [] : Object.entries(book.channelLinks||{})).filter(([channel,url])=>url&&/^https:\/\//i.test(url)).map(([channel,url])=>'<a class="library-cta" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">'+escapeHTML(channel)+' ↗</a>').join(" ") +
       '<a class="library-cta" href="' + escapeHTML(book.url) +
       '" target="_blank" rel="noopener noreferrer">Ver este livro ↗</a>' +
       '<p class="external-note">Será encaminhada para a plataforma onde este livro está disponível.</p></div></div>';
@@ -121,6 +125,7 @@
       $("#childrenCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
       $("#financeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
       $("#weeklyCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
+      $("#freeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
     }
   }
 
