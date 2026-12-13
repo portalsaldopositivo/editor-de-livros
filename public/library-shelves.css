@@ -1,0 +1,41 @@
+/* Identidade visual unificada das estantes da Biblioteca Digital */
+.weekly-shelves{align-items:stretch}
+.weekly-shelf{position:relative;display:flex;flex-direction:column;min-height:228px;padding:14px 12px 25px;background:linear-gradient(180deg,#fbfcfa 0%,#f1f4ef 100%);border:1px solid #dce4dc;border-radius:13px;box-shadow:inset 0 1px #fff,0 8px 20px #173c3509}
+.weekly-shelf:after{content:"";position:absolute;left:0;right:0;bottom:8px;height:10px;border-radius:2px;background:linear-gradient(180deg,#b58b59,#8b653e 55%,#765333);box-shadow:0 3px 0 #60442e,0 5px 8px #3d2b1b20}
+.weekly-shelf .book-grid{position:relative;z-index:1;flex:1;align-content:start;grid-template-columns:1fr;gap:10px}
+.weekly-shelf .catalog-empty{display:none}
+.weekly-shelf .book-card{display:grid;grid-template-columns:minmax(76px,96px) minmax(0,1fr);border:0;border-radius:5px 5px 2px 2px;background:#fff;box-shadow:0 3px 8px #1b30221c;overflow:hidden}
+.weekly-shelf .book-open{height:132px;background:#f7f7f3;border-radius:0}
+.weekly-shelf .book-open img{object-fit:contain;background:#f7f7f3}
+.weekly-shelf .book-card-copy{padding:9px 10px}
+.weekly-shelf .book-card h3{font-size:13px;margin:5px 0}
+.weekly-shelf .book-description{font-size:10px}
+.weekly-shelf .book-card-meta{display:none}
+.weekly-shelf .book-card-bottom{gap:6px;flex-wrap:wrap}
+.weekly-shelf .book-buy{font-size:9px;padding:7px 9px}
+.weekly-shelf .book-cover-fallback{background:#f1f2ed;color:#66736b;box-shadow:none;font:600 11px/1.3 Georgia,serif;padding:8px}
+.weekly-shelf .book-cover-fallback small{font:9px system-ui,sans-serif}
+.catalog-section .book-grid{position:relative;align-items:stretch;padding:0 4px 17px}
+.catalog-section .book-grid:after{content:"";position:absolute;z-index:0;left:0;right:0;bottom:7px;height:10px;border-radius:2px;background:linear-gradient(180deg,#b58b59,#8b653e 55%,#765333);box-shadow:0 3px 0 #60442e,0 5px 8px #3d2b1b20}
+.catalog-section .book-card{position:relative;z-index:1;border:0;border-radius:5px 5px 2px 2px;box-shadow:0 3px 8px #1b30221a}
+.catalog-section .book-open{background:#f7f7f3}
+.catalog-section .book-open img{object-fit:contain}
+.catalog-section .book-cover-fallback{background:#f1f2ed;color:#66736b;box-shadow:none;font-size:14px}
+.catalog-section .book-cover-fallback small{font-size:9px}
+@media(max-width:760px){
+ .weekly-shelf{min-height:185px;padding:9px 7px 23px}
+ .weekly-shelf:after{bottom:7px}
+ .weekly-shelf .book-card{grid-template-columns:1fr}
+ .weekly-shelf .book-open{height:118px}
+ .weekly-shelf .book-card-copy{padding:7px}
+ .weekly-shelf .book-card h3{font-size:11px}
+ .weekly-shelf .book-buy{font-size:8px;padding:6px}
+ .catalog-section .book-grid{padding-inline:2px}
+}
+@media(max-width:480px){
+ .weekly-shelf{min-height:158px}
+ .weekly-shelf .book-open{height:95px}
+ .weekly-shelf .book-card-copy{padding:6px}
+ .weekly-shelf .book-card h3{font-size:10px}
+ .weekly-shelf .book-card-bottom{display:grid}
+}
