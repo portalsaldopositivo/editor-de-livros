@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./library-shelves.css?v=20261213-1">
 <link rel="stylesheet" href="./weekly-card-layout.css?v=20261213-4">
 <link rel="stylesheet" href="./paid-book-layout.css?v=20261213-2">
-<link rel="stylesheet" href="./responsive-library.css?v=20261213-2">
+<link rel="stylesheet" href="./responsive-library.css?v=20261213-3">
 <style>
 /* Layout compacto da seleção semanal; o acabamento das estantes está em library-shelves.css. */
 
@@ -103,5 +103,5 @@
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…',"Search children's books…"],financeSearch:['Pesquisar livros de finanças…',"Search finance books…"]};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
 const menu=document.getElementById('librarySideMenu');const toggle=document.getElementById('menuToggle');const close=document.getElementById('menuClose');const backdrop=document.getElementById('menuBackdrop');const setMenu=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');backdrop.hidden=!open;document.body.classList.toggle('menu-open',open);};const clubToggle=document.getElementById('clubMenuToggle');const clubSubmenu=document.getElementById('clubMenuSubmenu');if(clubToggle&&clubSubmenu){clubToggle.addEventListener('click',()=>{const expanded=clubToggle.getAttribute('aria-expanded')==='true';clubToggle.setAttribute('aria-expanded',String(!expanded));clubSubmenu.hidden=expanded;});}if(menu&&toggle&&close&&backdrop){toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setMenu(false));backdrop.addEventListener('click',()=>setMenu(false));menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setMenu(false)));document.addEventListener('keydown',event=>{if(event.key==='Escape'){setMenu(false);if(clubToggle&&clubSubmenu){clubToggle.setAttribute('aria-expanded','false');clubSubmenu.hidden=true;}}});}
 </script>
-<script src="./site-design.js?v=20261213-2"></script>\n<script src="./storefront.js?v=20261213-16"></script>
+<script src="./site-design.js?v=20261213-3"></script>\n<script src="./storefront.js?v=20261213-16"></script>
 </body></html>
