@@ -23,7 +23,8 @@
       '"><button class="book-open" type="button" data-details="' +
       escapeHTML(book.id) + '" aria-label="View ' + escapeHTML(book.title) + '">' +
       cover + '</button><div class="book-card-copy">' +
-      (book.weekly ? '<span class="featured-label">WEEKLY PICK</span>' : "") +
+      (book.weekly ? '<span class="featured-label">DESTAQUE DA SEMANA</span>' : "") +
+      (book.isFree === true ? '<span class="free-book-badge">TOTALMENTE GRÁTIS</span>' : '<span class="preview-label">PRÉVIA DE LIVRO PAGO</span>') +
       '<span class="book-topic">' + escapeHTML(book.topic || "LIVRO DIGITAL") +
       '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
       escapeHTML(book.author || "Autor independente") + '</p><div class="book-card-meta">' +
@@ -43,9 +44,17 @@
   }
 
   function render() {
-    const children = books.filter((book) => !book.isFree && book.category === "children");
-    const finance = books.filter((book) => !book.isFree && book.category === "finance");
-    const freeBooks = books.filter((book) => book.isFree === true);
+    const weeklyChildren = books.filter(book => !book.isFree && book.category === "children" && book.weekly);
+    const weeklyFinance = books.filter(book => !book.isFree && book.category === "finance" && book.weekly);
+    const freeBooks = books.filter(book => book.isFree === true);
+    const children = books.filter(book => !book.isFree && book.category === "children" && !book.weekly);
+    const finance = books.filter(book => !book.isFree && book.category === "finance" && !book.weekly);
+    $("#weeklyChildrenCount").textContent = weeklyChildren.length + " LIVROS";
+    $("#weeklyFinanceCount").textContent = weeklyFinance.length + " LIVROS";
+    $("#weeklyFreeCount").textContent = freeBooks.length + " LIVROS";
+    $("#weeklyChildrenCatalog").innerHTML = weeklyChildren.length ? weeklyChildren.map(bookCard).join("") : empty("As próximas prévias infantis serão destacadas aqui.");
+    $("#weeklyFinanceCatalog").innerHTML = weeklyFinance.length ? weeklyFinance.map(bookCard).join("") : empty("As próximas prévias de finanças serão destacadas aqui.");
+    $("#weeklyFreeCatalog").innerHTML = freeBooks.length ? freeBooks.map(bookCard).join("") : empty("Ainda não há livros completos gratuitos.");
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
     const childQuery = $("#childrenSearch").value.trim().toLowerCase();
@@ -54,33 +63,10 @@
     const financeQuery = $("#financeSearch").value.trim().toLowerCase();
     const financeTopic = $("#financeTopic").value;
     const financePlatform = $("#financePlatform").value;
-
-    const visibleChildren = children.filter((book) =>
-      (!childQuery || [book.title, book.author, book.description, book.topic]
-        .join(" ").toLowerCase().includes(childQuery)) &&
-      (!childAge || book.age === childAge) &&
-      (!childGenre || book.topic === childGenre)
-    );
-    const visibleFinance = finance.filter((book) =>
-      (!financeQuery || [book.title, book.author, book.description, book.topic]
-        .join(" ").toLowerCase().includes(financeQuery)) &&
-      (!financeTopic || book.topic === financeTopic) &&
-      (!financePlatform || (Array.isArray(book.channels)&&book.channels.length?book.channels:[book.platform]).includes(financePlatform))
-    );
-
-    $("#childrenCatalog").innerHTML = visibleChildren.length
-      ? visibleChildren.sort((a, b) => Number(b.weekly) - Number(a.weekly) || Number(b.featured) - Number(a.featured)).map(bookCard).join("")
-      : empty(children.length ? "Não existem livros que correspondam a estes filtros." : "Os primeiros livros infantis estarão disponíveis em breve.");
-    $("#financeCatalog").innerHTML = visibleFinance.length
-      ? visibleFinance.sort((a, b) => Number(b.weekly) - Number(a.weekly) || Number(b.featured) - Number(a.featured)).map(bookCard).join("")
-      : empty(finance.length ? "Não existem livros que correspondam a estes filtros." : "A coleção de finanças e renda extra está a crescer.");
-
-    const freeShelf = $("#freeBooksCatalog");
-    const freeCount = $("#freeCount");
-    if (freeCount) freeCount.textContent = freeBooks.length + " LIVROS";
-    if (freeShelf) freeShelf.innerHTML = freeBooks.length
-      ? freeBooks.sort((a, b) => Number(b.weekly) - Number(a.weekly) || Number(b.featured) - Number(a.featured)).map(bookCard).join("")
-      : empty("Ainda não há livros totalmente grátis disponíveis.");
+    const visibleChildren = children.filter(book => (!childQuery || [book.title,book.author,book.description,book.topic].join(" ").toLowerCase().includes(childQuery)) && (!childAge || book.age === childAge) && (!childGenre || book.topic === childGenre));
+    const visibleFinance = finance.filter(book => (!financeQuery || [book.title,book.author,book.description,book.topic].join(" ").toLowerCase().includes(financeQuery)) && (!financeTopic || book.topic === financeTopic) && (!financePlatform || (Array.isArray(book.channels)&&book.channels.length?book.channels:[book.platform]).includes(financePlatform)));
+    $("#childrenCatalog").innerHTML = visibleChildren.length ? visibleChildren.map(bookCard).join("") : empty(children.length ? "Não existem livros que correspondam a estes filtros." : "Os primeiros livros infantis estarão disponíveis em breve.");
+    $("#financeCatalog").innerHTML = visibleFinance.length ? visibleFinance.map(bookCard).join("") : empty(finance.length ? "Não existem livros que correspondam a estes filtros." : "A coleção de finanças e renda extra está a crescer.");
   }
 
   function showDetails(id) {
@@ -112,7 +98,9 @@
   async function load() {
     $("#childrenCatalog").innerHTML = empty("A carregar livros publicados…");
     $("#financeCatalog").innerHTML = empty("A carregar livros publicados…");
-    if ($("#freeBooksCatalog")) $("#freeBooksCatalog").innerHTML = empty("A carregar livros gratuitos…");
+    $("#weeklyChildrenCatalog").innerHTML = empty("A carregar livros…");
+    $("#weeklyFinanceCatalog").innerHTML = empty("A carregar livros…");
+    $("#weeklyFreeCatalog").innerHTML = empty("A carregar livros…");
     try {
       const response = await fetch(API + "/api/public/books", {
         headers: { accept: "application/json" },
@@ -127,7 +115,9 @@
       console.error("Could not load the published library:", error);
       $("#childrenCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
       $("#financeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
-      if ($("#freeBooksCatalog")) $("#freeBooksCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
+      $("#weeklyChildrenCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível.");
+      $("#weeklyFinanceCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível.");
+      $("#weeklyFreeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível.");
     }
   }
 
