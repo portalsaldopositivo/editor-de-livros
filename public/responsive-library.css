@@ -93,3 +93,17 @@ img{max-width:100%}
  .weekly-book-info h4{font-size:8px}
  .weekly-card-action{font-size:6px;padding:4px 6px}
 }
+
+/* Configuração independente da área Livros da Semana */
+#weeklyChildrenShelf{display:var(--weekly-show-children,grid)}
+#weeklyFinanceShelf{display:var(--weekly-show-finance,grid)}
+#weeklyFreeShelf{display:var(--weekly-show-free,grid)}
+.weekly-shelves{grid-template-columns:repeat(var(--weekly-shelf-cols-desktop,3),minmax(0,1fr))!important;gap:10px!important}
+.weekly-shelf{padding:var(--weekly-shelf-padding,8px)!important}
+.weekly-shelf .book-grid{grid-template-columns:repeat(var(--weekly-books-desktop,1),minmax(0,1fr))!important;gap:7px!important}
+.weekly-book-cover{height:auto!important;max-height:var(--weekly-cover-size,120px)!important;aspect-ratio:1/1}
+.weekly-book-info h4{font-size:var(--weekly-title-size,10px)!important}
+.weekly-book-info p{font-size:var(--weekly-author-size,8px)!important}
+.weekly-card-action{font-size:var(--weekly-button-size,8px)!important}
+@media(min-width:701px) and (max-width:1024px){.weekly-shelves{grid-template-columns:repeat(var(--weekly-shelf-cols-tablet,3),minmax(0,1fr))!important}}
+@media(max-width:700px){.weekly-shelves{grid-template-columns:repeat(var(--weekly-shelf-cols-mobile,2),minmax(0,1fr))!important}.weekly-shelf .book-grid{grid-template-columns:repeat(var(--weekly-books-mobile,1),minmax(0,1fr))!important}}
