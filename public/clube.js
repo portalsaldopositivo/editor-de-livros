@@ -36,7 +36,7 @@ async function load(){
   if(!response.ok)throw new Error("Falha ao carregar catálogo ("+response.status+")");
   const data=await response.json();if(!Array.isArray(data.books))throw new Error("Catálogo inválido");
   books=data.books.filter(b=>!b.isFree&&b.category===item.api);
-  const free=data.books.filter(b=>b.isFree===true&&b.category===item.api);
+  const free=data.books.filter(b=>b.isFree===true&&b.category===item.api);\n  window.clubFreeBooks=free;
   $("#paidBooksCount").textContent=books.length+" LIVROS";
   $("#freeBooksCount").textContent=free.length+" LIVROS";
   shelves(books,"clubPaidShelves","Ainda não há prévias publicadas nesta categoria.");
