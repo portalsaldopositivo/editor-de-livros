@@ -10,6 +10,7 @@ if(!key)return;
 const item=categories[key];
 if(!item)return;
 document.title=item.title+" | Clube de Livros";
+document.getElementById("clubCategoryPage").classList.add("club-page-"+key);
 document.getElementById("clubHome").hidden=true;
 document.getElementById("clubCategories").hidden=true;
 document.getElementById("clubCategoryPage").hidden=false;
