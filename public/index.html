@@ -14,10 +14,23 @@
 </head>
 <body>
 <main class="shell"><section id="libraryView" class="library-view">
-<nav class="library-nav" aria-label="Navegação principal">
-<a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#weeklyBooks" data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="#bookClubHome" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
-<button class="language-switch" id="languageSwitch" type="button" aria-label="Mudar idioma">PT | EN</button>
-</nav>
+<header class="library-topbar">
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="librarySideMenu"><span></span><span></span><span></span></button>
+  <a class="topbar-brand" href="#libraryHome">✦ BIBLIOTECA</a>
+</header>
+<div class="menu-backdrop" id="menuBackdrop" hidden></div>
+<aside class="library-side-menu" id="librarySideMenu" aria-label="Menu principal" aria-hidden="true">
+  <div class="side-menu-heading"><strong>✦ BIBLIOTECA</strong><button class="menu-close" id="menuClose" type="button" aria-label="Fechar menu">×</button></div>
+  <nav class="side-menu-links" aria-label="Navegação principal">
+    <a href="#libraryHome" data-pt="Início" data-en="Home">Início</a>
+    <a href="#weeklyBooks" data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</a>
+    <a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a>
+    <a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a>
+    <a href="#bookClubHome" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</a>
+    <a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
+  </nav>
+  <button class="language-switch" id="languageSwitch" type="button" aria-label="Mudar idioma">PT | EN</button>
+</aside>
 <section id="libraryHome" class="library-hero">
 <div class="library-hero-copy"><p class="library-eyebrow" data-pt="UM UNIVERSO DE HISTÓRIAS E IDEIAS" data-en="A WORLD OF STORIES & IDEAS">UM UNIVERSO DE HISTÓRIAS E IDEIAS</p>
 <h1 data-pt="Encontre a sua próxima\nboa leitura." data-en="Find your next\ngood read.">Encontre a sua próxima<br><em>boa leitura.</em></h1>
@@ -87,6 +100,7 @@
 </section></main>
 <script>
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…','Search children's books…'],financeSearch:['Pesquisar livros de finanças…','Search finance books…']};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
+const menu=document.getElementById('librarySideMenu');const toggle=document.getElementById('menuToggle');const close=document.getElementById('menuClose');const backdrop=document.getElementById('menuBackdrop');const setMenu=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));backdrop.hidden=!open;document.body.classList.toggle('menu-open',open);};toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setMenu(false));backdrop.addEventListener('click',()=>setMenu(false));menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setMenu(false)));document.addEventListener('keydown',event=>{if(event.key==='Escape')setMenu(false);});
 </script>
 <script src="./storefront.js?v=20261213-8"></script>
 </body></html>
