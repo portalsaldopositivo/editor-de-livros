@@ -4,11 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#173c35">
-<meta name="description" content="Descubra livros digitais para crianças, famílias e uma vida financeira mais consciente.">
+<meta name="description" content="Explore livros digitais infantis, histórias para crianças, finanças pessoais e renda extra. Descubra novas leituras, conheça os livros e encontre onde comprar.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="Biblioteca Digital">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Biblioteca Digital">
+<meta property="og:title" content="Biblioteca Digital | Livros infantis, finanças e novas ideias">
+<meta property="og:description" content="Descubra histórias para crianças, livros de finanças e ideias para aprender e crescer.">
+<meta property="og:locale" content="pt_AO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Biblioteca Digital | Histórias e conhecimento">
+<meta name="twitter:description" content="Explore livros infantis, finanças pessoais e renda extra.">
 <title>Biblioteca Digital | Histórias, conhecimento e novas ideias</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./footer-seo.css?v=20261213-1">
 <link rel="stylesheet" href="./site-design.css?v=20261213-2">
 <link rel="stylesheet" href="./storefront-redesign.css?v=20261213-7">
 <link rel="stylesheet" href="./clube-home.css?v=20261213-4">
@@ -97,14 +108,42 @@
   </div>
 </section>
 
-<section class="library-about"><div><p class="library-eyebrow" data-pt="SOBRE A BIBLIOTECA" data-en="ABOUT THE LIBRARY">SOBRE A BIBLIOTECA</p><h2 data-pt="Boas leituras abrem novas possibilidades." data-en="Good books open new possibilities.">Boas leituras abrem novas possibilidades.</h2></div><p data-pt="A Biblioteca Digital reúne livros para diferentes leitores num espaço simples de explorar. Escolha um título, conheça os seus detalhes e continue para a plataforma onde está disponível." data-en="The Digital Book Library brings titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.">A Biblioteca Digital reúne livros para diferentes leitores num espaço simples de explorar. Escolha um título, conheça os seus detalhes e continue para a plataforma onde está disponível.</p></section>
+<section class="library-about" id="aboutLibrary" aria-labelledby="aboutLibraryTitle"><div><p class="library-eyebrow" data-pt="SOBRE A BIBLIOTECA" data-en="ABOUT THE LIBRARY">SOBRE A BIBLIOTECA</p><h2 id="aboutLibraryTitle" data-pt="Boas leituras abrem novas possibilidades." data-en="Good books open new possibilities.">Boas leituras abrem novas possibilidades.</h2></div><p data-pt="A Biblioteca Digital reúne livros para diferentes leitores num espaço simples de explorar. Escolha um título, conheça os seus detalhes e continue para a plataforma onde está disponível." data-en="The Digital Book Library brings titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.">A Biblioteca Digital reúne livros para diferentes leitores num espaço simples de explorar. Escolha um título, conheça os seus detalhes e continue para a plataforma onde está disponível.</p></section>
 
-<footer class="library-footer"><div><strong data-pt="Biblioteca Digital" data-en="Digital Book Library">Biblioteca Digital</strong><p data-pt="Histórias, conhecimento e ideias práticas num só lugar." data-en="Stories, knowledge and practical ideas — all in one place.">Histórias, conhecimento e ideias práticas num só lugar.</p></div><div class="footer-links"><a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a></div><small>© <span id="currentYear"></span> Biblioteca Digital. Todos os direitos reservados.</small></footer>
+<footer class="library-footer" aria-label="Rodapé institucional">
+  <div class="footer-main">
+    <section class="footer-brand" aria-labelledby="footerBrandTitle">
+      <a class="footer-brand-name" href="#libraryHome" id="footerBrandTitle">✦ Biblioteca Digital</a>
+      <p>Um espaço para descobrir histórias, aprender, explorar ideias e encontrar novas leituras.</p>
+      <span class="footer-trust-note">Leitura, descoberta e conhecimento num só lugar.</span>
+    </section>
+    <nav class="footer-column" aria-label="Explorar a biblioteca">
+      <h2>Explorar</h2>
+      <a href="#libraryHome">Página inicial</a>
+      <a href="#weeklyHighlights">Livros da semana</a>
+      <a href="#childrenBooks">Livros infantis</a>
+      <a href="#financeBooks">Finanças e renda extra</a>
+    </nav>
+    <nav class="footer-column" aria-label="Comunidade e parcerias">
+      <h2>Comunidade e parcerias</h2>
+      <a href="./clube.html">Clube de Livros</a>
+      <a href="./afiliados-hotmart.html">Programa de afiliados</a>
+      <a href="./parceria-direta.html">Divulgar um livro</a>
+    </nav>
+    <nav class="footer-column" aria-label="Informações">
+      <h2>Informações</h2>
+      <a href="#aboutLibrary">Sobre a biblioteca</a>
+      <a href="#libraryHome">Voltar ao início ↑</a>
+    </nav>
+  </div>
+  <div class="footer-disclosure">A Biblioteca Digital reúne e apresenta livros de diferentes autores e parceiros. A disponibilidade, os preços e as condições de compra são confirmados nas plataformas indicadas em cada título.</div>
+  <div class="footer-bottom"><small>© <span id="currentYear"></span> Biblioteca Digital. Todos os direitos reservados.</small><span>Feito para leitores curiosos e apaixonados por conhecimento.</span></div>
+</footer>
 </section></main>
 <script>
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…',"Search children's books…"],financeSearch:['Pesquisar livros de finanças…',"Search finance books…"]};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
 const menu=document.getElementById('librarySideMenu');const toggle=document.getElementById('menuToggle');const close=document.getElementById('menuClose');const backdrop=document.getElementById('menuBackdrop');const setMenu=open=>{menu.classList.toggle('is-open',open);menu.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');backdrop.hidden=!open;document.body.classList.toggle('menu-open',open);};const clubToggle=document.getElementById('clubMenuToggle');const clubSubmenu=document.getElementById('clubMenuSubmenu');if(clubToggle&&clubSubmenu){clubToggle.addEventListener('click',()=>{const expanded=clubToggle.getAttribute('aria-expanded')==='true';clubToggle.setAttribute('aria-expanded',String(!expanded));clubSubmenu.hidden=expanded;});}if(menu&&toggle&&close&&backdrop){toggle.addEventListener('click',()=>setMenu(!menu.classList.contains('is-open')));close.addEventListener('click',()=>setMenu(false));backdrop.addEventListener('click',()=>setMenu(false));menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setMenu(false)));document.addEventListener('keydown',event=>{if(event.key==='Escape'){setMenu(false);if(clubToggle&&clubSubmenu){clubToggle.setAttribute('aria-expanded','false');clubSubmenu.hidden=true;}}});}
 </script>
 <script src="./site-design.js?v=20261213-4"></script>
-<script src="./storefront.js?v=20261213-16"></script>
+<script src="./storefront.js?v=20261213-18"></script>
 </body></html>
