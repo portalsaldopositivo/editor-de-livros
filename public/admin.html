@@ -178,8 +178,8 @@
 <h3>1. Página inicial — dimensões e organização</h3>
 <div class="admin-field"><label for="designRadius">Arredondamento dos cartões: <output id="designRadiusValue">16 px</output></label><input id="designRadius" type="range" min="8" max="28" value="16"></div>
 <div class="admin-field"><label for="designWidth">Largura máxima do conteúdo: <output id="designWidthValue">1200 px</output></label><input id="designWidth" type="range" min="900" max="1500" step="25" value="1200"></div>
-<h3>2. Prateleiras — organização</h3>
-<p class="admin-muted">Define quantas prateleiras ou cartões aparecem lado a lado em todas as áreas de catálogo, incluindo Infantil, Finanças, livros gratuitos e prateleiras PDF dos clubes. O conteúdo publicado não é alterado.</p>
+<h3>2. Catálogos gerais — organização</h3>
+<p class="admin-muted">Estas opções gerais não controlam a área Livros da Semana. Para essa área existe uma secção de personalização própria, mais abaixo.</p>
 <div class="admin-field"><label for="designMobileColumns">Prateleiras por fila — telemóvel</label><select id="designMobileColumns"><option value="1">1 por fila</option><option value="2" selected>2 por fila</option><option value="3">3 por fila</option></select></div>
 <div class="admin-field"><label for="designTabletColumns">Prateleiras por fila — tablet</label><select id="designTabletColumns"><option value="1">1 por fila</option><option value="2">2 por fila</option><option value="3" selected>3 por fila</option><option value="4">4 por fila</option></select></div>
 <div class="admin-field"><label for="designDesktopColumns">Prateleiras por fila — computador</label><select id="designDesktopColumns"><option value="2">2 por fila</option><option value="3" selected>3 por fila</option><option value="4">4 por fila</option><option value="5">5 por fila</option></select></div>
@@ -196,10 +196,41 @@
 <p id="designStatus" class="admin-muted" role="status">As alterações na pré-visualização não são publicadas até guardares.</p>
 </div>
 <div class="design-preview-wrap"><h3>Pré-visualização</h3><div id="designPreview" class="design-preview"><div class="design-preview-top">✦ BIBLIOTECA DIGITAL</div><div class="design-preview-hero"><small>UM UNIVERSO DE HISTÓRIAS E IDEIAS</small><strong>Encontre a sua próxima boa leitura.</strong><span>Explore histórias inspiradoras.</span></div><div class="design-preview-card"><div class="design-preview-cover">CAPA<br>DO LIVRO</div><div><small>DESTAQUE DA SEMANA</small><strong>Um livro para descobrir</strong><span>Autor do livro</span></div></div><button type="button" tabindex="-1">Ver livro</button></div><p class="cover-help">A pré-visualização acompanha as opções acima. O site público recebe o design depois de guardares.</p></div>
-</div></div></section>
+</div></div>
+<div class="admin-panel weekly-admin-panel">
+<span class="admin-status published">Configuração exclusiva</span>
+<h2>Personalizar Livros da Semana</h2>
+<p class="admin-muted">Controla apenas as três prateleiras desta área. Estas definições não alteram os clubes, os catálogos pagos nem outras páginas.</p>
+<h3>1. Prateleiras que quero mostrar</h3>
+<div class="admin-grid">
+<div class="admin-field"><label><input id="weeklyShowChildren" type="checkbox" checked> Prateleira Infantil</label></div>
+<div class="admin-field"><label><input id="weeklyShowFinance" type="checkbox" checked> Prateleira Finanças</label></div>
+<div class="admin-field"><label><input id="weeklyShowFree" type="checkbox" checked> Prateleira Grátis</label></div>
+</div>
+<h3>2. Quantas prateleiras lado a lado</h3>
+<div class="admin-grid">
+<div class="admin-field"><label for="weeklyShelfColsMobile">No telemóvel</label><select id="weeklyShelfColsMobile"><option value="1">1 por fila</option><option value="2" selected>2 por fila</option><option value="3">3 por fila</option></select></div>
+<div class="admin-field"><label for="weeklyShelfColsTablet">No tablet</label><select id="weeklyShelfColsTablet"><option value="1">1 por fila</option><option value="2">2 por fila</option><option value="3" selected>3 por fila</option></select></div>
+<div class="admin-field"><label for="weeklyShelfColsDesktop">No computador</label><select id="weeklyShelfColsDesktop"><option value="2">2 por fila</option><option value="3" selected>3 por fila</option></select></div>
+</div>
+<h3>3. Quantos quadrinhos de livros dentro de cada prateleira</h3>
+<div class="admin-grid">
+<div class="admin-field"><label for="weeklyBooksMobile">No telemóvel</label><select id="weeklyBooksMobile"><option value="1" selected>1 livro por fila</option><option value="2">2 livros por fila</option><option value="3">3 livros por fila</option></select></div>
+<div class="admin-field"><label for="weeklyBooksDesktop">No tablet e computador</label><select id="weeklyBooksDesktop"><option value="1" selected>1 livro por fila</option><option value="2">2 livros por fila</option><option value="3">3 livros por fila</option><option value="4">4 livros por fila</option></select></div>
+</div>
+<h3>4. Tamanho das prateleiras e fotografias</h3>
+<div class="admin-field"><label for="weeklyShelfPadding">Espaço interno das prateleiras: <output id="weeklyShelfPaddingValue">8 px</output></label><input id="weeklyShelfPadding" type="range" min="4" max="24" value="8"></div>
+<div class="admin-field"><label for="weeklyCoverSize">Tamanho máximo das capas: <output id="weeklyCoverSizeValue">120 px</output></label><input id="weeklyCoverSize" type="range" min="70" max="220" value="120"></div>
+<h3>5. Tamanho das letras</h3>
+<div class="admin-field"><label for="weeklyTitleSize">Título do livro: <output id="weeklyTitleSizeValue">10 px</output></label><input id="weeklyTitleSize" type="range" min="8" max="18" value="10"></div>
+<div class="admin-field"><label for="weeklyAuthorSize">Nome do autor: <output id="weeklyAuthorSizeValue">8 px</output></label><input id="weeklyAuthorSize" type="range" min="7" max="14" value="8"></div>
+<div class="admin-field"><label for="weeklyButtonSize">Botão de prévia/leitura: <output id="weeklyButtonSizeValue">8 px</output></label><input id="weeklyButtonSize" type="range" min="6" max="14" value="8"></div>
+<div class="admin-actions"><button id="saveWeeklyDesignBtn" class="admin-btn" type="button">Guardar personalização de Livros da Semana</button><button id="resetWeeklyDesignBtn" class="admin-btn secondary" type="button">Restaurar apenas esta área</button></div>
+<p id="weeklyDesignStatus" class="admin-muted" role="status">As alterações só serão publicadas depois de guardares.</p>
+</div></section>
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-15"></script>
+<script src="./admin.js?v=20261213-16"></script>
 </body>
 </html>
