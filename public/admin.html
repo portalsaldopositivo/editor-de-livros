@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#173c35">
+<title>Administração | The Digital Book Library</title>
+<link rel="stylesheet" href="./styles.css">
+<style>
+.admin-shell{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.admin-top h1{margin:0;color:#173c35}
+.admin-panel{background:#fff;border:1px solid #dfe8e3;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 8px 24px #173c3510}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-field{display:flex;flex-direction:column;gap:6px}
+.admin-field.full{grid-column:1/-1}
+.admin-field label{font-weight:650;font-size:.92rem}
+.admin-field input,.admin-field select,.admin-field textarea{width:100%;box-sizing:border-box;border:1px solid #cbd8d1;border-radius:9px;padding:11px;font:inherit;background:#fff;color:#20332d}
+.admin-field textarea{min-height:100px;resize:vertical}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.admin-btn{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer;background:#173c35;color:white}
+.admin-btn.secondary{background:#e8efeb;color:#173c35}
+.admin-btn.danger{background:#a33333}
+.admin-btn:disabled{opacity:.55;cursor:wait}
+.admin-message{padding:11px 13px;border-radius:9px;margin:12px 0;display:none}
+.admin-message.error{display:block;background:#fff0ef;color:#8c2626}
+.admin-message.success{display:block;background:#eaf7ef;color:#205b38}
+.admin-table-wrap{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;min-width:650px}
+.admin-table th,.admin-table td{text-align:left;padding:12px 9px;border-bottom:1px solid #e5ece8;vertical-align:middle}
+.admin-table th{font-size:.82rem;color:#5b6b63}
+.admin-status{display:inline-block;padding:4px 8px;border-radius:30px;font-size:.78rem;font-weight:700}
+.admin-status.published{background:#e6f5eb;color:#23633c}
+.admin-status.draft{background:#fff3d8;color:#805b13}
+.admin-login{max-width:430px;margin:8vh auto}
+.admin-muted{color:#64736c;font-size:.92rem}
+.admin-checkbox{display:flex;align-items:center;gap:9px;margin-top:8px}
+.admin-checkbox input{width:18px;height:18px}
+@media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-panel{padding:15px}}
+</style>
+</head>
+<body>
+<main class="admin-shell">
+<header class="admin-top">
+<div><p class="library-eyebrow">THE DIGITAL BOOK LIBRARY</p><h1>Área administrativa</h1></div>
+<button id="logoutBtn" class="admin-btn secondary" type="button" hidden>Terminar sessão</button>
+</header>
+<div id="message" class="admin-message" role="status"></div>
+<section id="loginPanel" class="admin-panel admin-login">
+<h2>Entrar na administração</h2>
+<p class="admin-muted">Acesso reservado à gestão do catálogo.</p>
+<form id="loginForm">
+<div class="admin-field"><label for="password">Palavra-passe administrativa</label><input id="password" type="password" autocomplete="current-password" required></div>
+<div class="admin-actions"><button class="admin-btn" type="submit">Entrar</button></div>
+</form>
+</section>
+<section id="adminApp" hidden>
+<section class="admin-panel">
+<div class="admin-top"><div><h2 id="formTitle">Adicionar livro</h2><p class="admin-muted">Os rascunhos ficam guardados e não aparecem no site público.</p></div><button id="newBookBtn" class="admin-btn secondary" type="button">Novo livro</button></div>
+<form id="bookForm">
+<input id="bookId" type="hidden">
+<div class="admin-grid">
+<div class="admin-field"><label for="title">Título *</label><input id="title" maxlength="120" required></div>
+<div class="admin-field"><label for="author">Autor</label><input id="author" maxlength="160"></div>
+<div class="admin-field"><label for="category">Coleção *</label><select id="category" required><option value="children">Livros infantis</option><option value="finance">Finanças e renda extra</option></select></div>
+<div class="admin-field"><label for="topic">Tema / tipo</label><input id="topic" maxlength="100" placeholder="Ex.: Story, Saving, Business"></div>
+<div class="admin-field"><label for="age">Faixa etária</label><select id="age"><option value="">Não aplicável</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select></div>
+<div class="admin-field"><label for="platform">Plataforma *</label><select id="platform" required><option>Gumroad</option><option>Hotmart</option><option>Amazon Kindle</option><option>Other</option></select></div>
+<div class="admin-field"><label for="url">Link do livro (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
+<div class="admin-field"><label for="cover">Link da capa (HTTPS)</label><input id="cover" type="url" placeholder="https://"></div>
+<div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
+<div class="admin-field full"><label for="description">Descrição * (máximo 500 caracteres)</label><textarea id="description" maxlength="500" required></textarea></div>
+</div>
+<div class="admin-checkbox"><input id="featured" type="checkbox"><label for="featured">Destacar este livro</label></div>
+<div class="admin-checkbox"><input id="published" type="checkbox"><label for="published">Publicar no site público</label></div>
+<div class="admin-actions"><button id="saveBtn" class="admin-btn" type="submit">Guardar livro</button><button id="cancelBtn" class="admin-btn secondary" type="button">Limpar formulário</button></div>
+</form>
+</section>
+<section class="admin-panel">
+<div class="admin-top"><div><h2>Catálogo</h2><p class="admin-muted">Todos os livros, incluindo rascunhos.</p></div><button id="refreshBtn" class="admin-btn secondary" type="button">Atualizar lista</button></div>
+<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Livro</th><th>Coleção</th><th>Estado</th><th>Ações</th></tr></thead><tbody id="booksTable"><tr><td colspan="4">A carregar…</td></tr></tbody></table></div>
+</section>
+</section>
+<footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
+</main>
+<script src="./admin.js?v=20261213-1"></script>
+</body>
+</html>
