@@ -10,7 +10,7 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./storefront-redesign.css?v=20261213-4">
-<link rel="stylesheet" href="./clube-home.css?v=20261213-3">
+<link rel="stylesheet" href="./clube-home.css?v=20261213-4">
 </head>
 <body>
 <main class="shell"><section id="libraryView" class="library-view">
@@ -83,15 +83,12 @@
 <div class="catalog-toolbar"><input id="financeSearch" type="search" placeholder="Pesquisar livros de finanças…" aria-label="Pesquisar livros de finanças"><select id="financeTopic" aria-label="Filtrar por tema"><option value="">Todos os temas</option><option value="Personal Finance">Finanças pessoais</option><option value="Saving">Poupança</option><option value="Extra Income">Renda extra</option><option value="Business">Pequenos negócios</option><option value="Marketing">Marketing</option></select><select id="financePlatform" aria-label="Filtrar por plataforma"><option value="">Todas as plataformas</option><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Outra</option></select></div><div id="financeCatalog" class="book-grid"></div></section>
 <dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Fechar">×</button><div id="bookDetailsContent"></div></dialog>
 <section id="bookClubHome" class="club-home-section" aria-labelledby="clubHomeTitle">
-  <div class="club-home-heading">
-    <div><p class="library-eyebrow" data-pt="LEITURA PARTILHADA" data-en="SHARED READING">LEITURA PARTILHADA</p><h2 id="clubHomeTitle" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</h2><p data-pt="Quatro estantes independentes. Escolha uma área e entre na sua própria página de leitura." data-en="Four independent shelves. Choose a category and enter its own reading page.">Quatro estantes independentes. Escolha uma área e entre na sua própria página de leitura.</p></div>
-    <a class="club-home-all" href="./clube.html" data-pt="Ver o Clube ↗" data-en="Explore the Club ↗">Ver o Clube ↗</a>
-  </div>
+  <div class="club-home-heading"><h2 id="clubHomeTitle" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</h2><a class="club-home-all" href="./clube.html" data-pt="Ver o Clube ↗" data-en="Explore the Club ↗">Ver o Clube ↗</a></div>
   <div class="club-home-shelves">
-    <a class="club-home-shelf club-home-kids" href="./clube.html?categoria=infantis"><span class="club-home-index">ESTANTE 01</span><span class="club-home-symbol" aria-hidden="true">✿</span><h3 data-pt="Infantis" data-en="Children">Infantis</h3><p data-pt="Histórias para imaginar, aprender e crescer." data-en="Stories to imagine, learn and grow.">Histórias para imaginar, aprender e crescer.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
-    <a class="club-home-shelf club-home-finance" href="./clube.html?categoria=financas"><span class="club-home-index">ESTANTE 02</span><span class="club-home-symbol" aria-hidden="true">◈</span><h3 data-pt="Finanças" data-en="Finance">Finanças</h3><p data-pt="Ideias para poupar, organizar e construir." data-en="Ideas to save, organize and build.">Ideias para poupar, organizar e construir.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
-    <a class="club-home-shelf club-home-romance" href="./clube.html?categoria=romances"><span class="club-home-index">ESTANTE 03</span><span class="club-home-symbol" aria-hidden="true">♡</span><h3 data-pt="Romances" data-en="Romance">Romances</h3><p data-pt="Encontros, sentimentos e histórias marcantes." data-en="Encounters, feelings and memorable stories.">Encontros, sentimentos e histórias marcantes.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
-    <a class="club-home-shelf club-home-fiction" href="./clube.html?categoria=ficcao"><span class="club-home-index">ESTANTE 04</span><span class="club-home-symbol" aria-hidden="true">✧</span><h3 data-pt="Ficção" data-en="Fiction">Ficção</h3><p data-pt="Aventura, fantasia, mistério e outros mundos." data-en="Adventure, fantasy, mystery and other worlds.">Aventura, fantasia, mistério e outros mundos.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
+    <a class="club-home-shelf club-home-kids" href="./clube.html?categoria=infantis"><h3>Infantil</h3><span class="club-home-enter">Faça parte desse clube ↗</span></a>
+    <a class="club-home-shelf club-home-finance" href="./clube.html?categoria=financas"><h3>Finanças</h3><span class="club-home-enter">Faça parte desse clube ↗</span></a>
+    <a class="club-home-shelf club-home-romance" href="./clube.html?categoria=romances"><h3>Romance</h3><span class="club-home-enter">Faça parte desse clube ↗</span></a>
+    <a class="club-home-shelf club-home-fiction" href="./clube.html?categoria=ficcao"><h3>Ficção</h3><span class="club-home-enter">Faça parte desse clube ↗</span></a>
   </div>
 </section>
 <section id="partnerSpace" class="partner-section"><div class="partner-copy"><p class="library-eyebrow">COLABORE COM A BIBLIOTECA</p><h2>Dois caminhos para trabalhar connosco.</h2><p>Escolha a modalidade certa: divulgar os nossos livros como afiliado Hotmart ou promover o seu próprio livro através de uma parceria direta.</p></div><div class="partner-banner"><a href="./afiliados-hotmart.html">Afiliados Hotmart ↗</a><a href="./parceria-direta.html">Parceria direta ↗</a></div></section>
