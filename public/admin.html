@@ -64,6 +64,8 @@
 @media(max-width:760px){.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.admin-nav button{padding:10px 8px;font-size:.88rem}.admin-stat{padding:13px}.admin-stat strong{font-size:1.45rem}.admin-shortcuts{grid-template-columns:1fr}}
 
+
+.design-editor-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:22px}.design-controls h3,.design-preview-wrap h3{color:#173c35;margin:20px 0 12px}.design-preview-wrap{position:sticky;top:12px;align-self:start}.design-preview{border:1px solid #dfe8e3;border-radius:16px;padding:14px;background:#f5f7f4;color:#20332d;display:grid;gap:12px}.design-preview-top{background:#173c35;color:white;padding:12px;border-radius:10px;font-weight:800}.design-preview-hero{padding:16px;background:#e7eee9;border-radius:12px;display:grid;gap:8px}.design-preview-hero small,.design-preview-card small{font-size:.65rem;letter-spacing:.08em}.design-preview-hero strong{font-size:1.25rem;line-height:1.2}.design-preview-card{display:flex;gap:12px;align-items:center;background:#fff;padding:12px;border-radius:12px}.design-preview-card>div:last-child{display:grid;gap:5px}.design-preview-cover{width:72px;aspect-ratio:3/4;display:grid;place-content:center;text-align:center;background:#dce8df;border-radius:7px;font-size:.7rem;font-weight:800}.design-preview button{border:0;padding:11px;border-radius:10px;background:#173c35;color:#fff;font-weight:700}@media(max-width:760px){.design-editor-grid{grid-template-columns:1fr}.design-preview-wrap{position:static}}
 </style>
 </head>
 <body>
@@ -155,7 +157,30 @@
 <section id="clubPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Clube de Livros</h2><p>Área para gerir livros completos gratuitos autorizados pelos autores, categorias, calendário de leitura, arquivo e moderação das participações.</p></div></section>
 <section id="partnersPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Parcerias</h2><p>Área para acompanhar propostas de divulgação, dados dos autores e editoras, modalidade de parceria, condições acordadas e estado de cada contacto. Os acordos continuarão a ser tratados por email ou WhatsApp.</p></div></section>
 <section id="communityPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Leitores e comunidade</h2><p>Área para gerir sugestões de livros, avaliações, comentários, respostas e moderação da comunidade.</p></div></section>
-<section id="settingsPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Configurações</h2><p>Área para gerir informações institucionais da biblioteca, contactos públicos, preferências e acessos administrativos.</p></div></section>
+<section id="settingsPane" class="admin-pane" hidden>
+<div class="admin-panel"><span class="admin-status published">Editor visual</span><h2>Personalizar o design da biblioteca</h2><p class="admin-muted">Altera o aspeto do site sem mexer nos livros. As alterações guardadas ficam disponíveis para todos os visitantes, em telemóveis, tablets e computadores.</p>
+<div class="design-editor-grid">
+<div class="design-controls">
+<h3>Cores e identidade</h3>
+<div class="admin-grid">
+<div class="admin-field"><label for="designPrimary">Cor principal</label><input id="designPrimary" type="color" value="#173c35"></div>
+<div class="admin-field"><label for="designAccent">Cor de destaque</label><input id="designAccent" type="color" value="#c79b55"></div>
+<div class="admin-field"><label for="designBackground">Fundo da página</label><input id="designBackground" type="color" value="#f5f7f4"></div>
+<div class="admin-field"><label for="designSurface">Fundo dos cartões</label><input id="designSurface" type="color" value="#ffffff"></div>
+<div class="admin-field"><label for="designText">Cor do texto</label><input id="designText" type="color" value="#20332d"></div>
+<div class="admin-field"><label for="designFont">Tipo de letra</label><select id="designFont"><option value="system">Moderna</option><option value="serif">Clássica</option><option value="rounded">Arredondada</option></select></div>
+</div>
+<h3>Dimensões e organização</h3>
+<div class="admin-field"><label for="designRadius">Arredondamento dos cartões: <output id="designRadiusValue">16 px</output></label><input id="designRadius" type="range" min="8" max="28" value="16"></div>
+<div class="admin-field"><label for="designWidth">Largura máxima do conteúdo: <output id="designWidthValue">1200 px</output></label><input id="designWidth" type="range" min="900" max="1500" step="25" value="1200"></div>
+<div class="admin-field"><label for="designMobileColumns">Livros por fila no telemóvel</label><select id="designMobileColumns"><option value="1">1 livro</option><option value="2" selected>2 livros</option></select></div>
+<div class="admin-field"><label for="designDesktopColumns">Livros por fila no computador</label><select id="designDesktopColumns"><option value="2">2 livros</option><option value="3" selected>3 livros</option><option value="4">4 livros</option><option value="5">5 livros</option></select></div>
+<div class="admin-field"><label for="designCoverHeight">Altura das capas: <output id="designCoverValue">145 px</output></label><input id="designCoverHeight" type="range" min="90" max="220" value="145"></div>
+<div class="admin-actions"><button id="saveDesignBtn" class="admin-btn" type="button">Guardar e publicar design</button><button id="resetDesignBtn" class="admin-btn secondary" type="button">Restaurar padrão</button></div>
+<p id="designStatus" class="admin-muted" role="status">As alterações na pré-visualização não são publicadas até guardares.</p>
+</div>
+<div class="design-preview-wrap"><h3>Pré-visualização</h3><div id="designPreview" class="design-preview"><div class="design-preview-top">✦ BIBLIOTECA DIGITAL</div><div class="design-preview-hero"><small>UM UNIVERSO DE HISTÓRIAS E IDEIAS</small><strong>Encontre a sua próxima boa leitura.</strong><span>Explore histórias inspiradoras.</span></div><div class="design-preview-card"><div class="design-preview-cover">CAPA<br>DO LIVRO</div><div><small>DESTAQUE DA SEMANA</small><strong>Um livro para descobrir</strong><span>Autor do livro</span></div></div><button type="button" tabindex="-1">Ver livro</button></div><p class="cover-help">A pré-visualização acompanha as opções acima. O site público recebe o design depois de guardares.</p></div>
+</div></div></section>
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
