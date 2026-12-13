@@ -219,3 +219,134 @@
   .library-hero-copy{max-width:84%}
   .library-hero-art{opacity:.24}
 }
+
+
+/* Coleções: duas estantes de livros em estilo tridimensional */
+.collection-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:24px;
+  margin:8px 0 76px;
+}
+.collection-card{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  border:0;
+  border-radius:15px;
+  background:transparent;
+  box-shadow:0 8px 24px #192d2410;
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.collection-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 16px 34px #192d2420;
+}
+.collection-art{
+  width:100%;
+  min-height:0;
+  height:230px;
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  overflow:hidden;
+  padding:0 8% 25px;
+  perspective:900px;
+}
+.children-art{
+  background:linear-gradient(180deg,#e8dfcc 0%,#d5c4a5 100%);
+}
+.finance-art{
+  background:linear-gradient(180deg,#d7ded5 0%,#aebcae 100%);
+}
+.library-shelf{
+  position:relative;
+  width:100%;
+  height:145px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:5px;
+  padding:0 12px 13px;
+  background:linear-gradient(180deg,#76563b 0%,#4a3425 88%,#2e2119 100%);
+  border-radius:5px 5px 2px 2px;
+  box-shadow:0 13px 17px #30251c42,inset 0 4px 5px #ffffff25;
+  transform:rotateX(3deg);
+}
+.library-shelf:before{
+  content:"";
+  position:absolute;
+  left:-3%;right:-3%;bottom:-13px;height:17px;
+  background:linear-gradient(180deg,#a47a50,#5a3c27 65%,#382719);
+  border-radius:2px;
+  box-shadow:0 7px 10px #30251c35;
+}
+.shelf-book{
+  position:relative;
+  display:block;
+  flex:1 1 0;
+  max-width:48px;
+  height:var(--book-height,112px);
+  border-radius:3px 5px 2px 2px;
+  transform:perspective(500px) rotateY(-5deg);
+  transform-origin:left center;
+  box-shadow:inset 5px 0 5px #ffffff28,inset -4px 0 5px #00000020,4px 3px 5px #20170f55;
+  border-left:3px solid #ffffff30;
+}
+.shelf-book:before{
+  content:"";
+  position:absolute;
+  top:7px;bottom:7px;left:7px;right:5px;
+  border-left:1px solid #ffffff55;
+  border-right:1px solid #00000020;
+}
+.shelf-book:after{
+  content:"";
+  position:absolute;
+  left:7px;right:6px;top:17px;height:2px;
+  background:#ffffff55;
+  box-shadow:0 5px 0 #ffffff30,0 10px 0 #ffffff22;
+}
+.kids-book-a{--book-height:100px;background:linear-gradient(90deg,#b95f48,#e58b68 25%,#c96b50)}
+.kids-book-b{--book-height:122px;background:linear-gradient(90deg,#d5a94e,#f0ce79 25%,#c18c38)}
+.kids-book-c{--book-height:110px;background:linear-gradient(90deg,#527c70,#80a995 25%,#456d61)}
+.kids-book-d{--book-height:128px;background:linear-gradient(90deg,#6c78a0,#9ca8cb 25%,#626e96)}
+.kids-book-e{--book-height:105px;background:linear-gradient(90deg,#b66f91,#d99bb3 25%,#a85e82)}
+.kids-book-f{--book-height:116px;background:linear-gradient(90deg,#d17d43,#efa967 25%,#b96332)}
+.finance-book-a{--book-height:111px;background:linear-gradient(90deg,#254b40,#477b65 25%,#1e4037)}
+.finance-book-b{--book-height:127px;background:linear-gradient(90deg,#b28b4e,#d9bb7c 25%,#98733d)}
+.finance-book-c{--book-height:104px;background:linear-gradient(90deg,#536b75,#829ca5 25%,#435b65)}
+.finance-book-d{--book-height:121px;background:linear-gradient(90deg,#7b593f,#ae805d 25%,#68472f)}
+.finance-book-e{--book-height:108px;background:linear-gradient(90deg,#496b50,#789b72 25%,#3d5b43)}
+.finance-book-f{--book-height:125px;background:linear-gradient(90deg,#a65e43,#d18b68 25%,#914d36)}
+.collection-copy{
+  width:100%;
+  padding:17px 12px 19px;
+  text-align:center;
+  background:#fff;
+}
+.collection-copy h3{
+  margin:0;
+  color:var(--forest);
+  font:600 clamp(20px,2.4vw,27px)/1.2 Georgia,serif;
+}
+@media(max-width:760px){
+  .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:48px}
+  .collection-card{border-radius:11px}
+  .collection-art{height:150px;padding:0 5% 17px}
+  .library-shelf{height:95px;gap:3px;padding:0 7px 9px}
+  .library-shelf:before{height:12px;bottom:-9px}
+  .shelf-book{max-width:32px}
+  .shelf-book:before{top:5px;bottom:5px;left:4px}
+  .shelf-book:after{left:4px;right:4px;top:12px}
+  .collection-copy{padding:12px 5px 14px}
+  .collection-copy h3{font-size:clamp(16px,4.5vw,21px)}
+}
+@media(max-width:390px){
+  .collection-grid{gap:9px}
+  .collection-art{height:132px}
+  .library-shelf{height:82px}
+  .collection-copy h3{font-size:16px}
+}
