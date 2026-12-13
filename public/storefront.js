@@ -19,11 +19,11 @@
       ? '<img src="' + escapeHTML(book.cover) + '" alt="Cover of ' +
         escapeHTML(book.title) + '" loading="lazy">'
       : fallbackCover(book);
-    return '<article class="book-card ' + (book.featured ? "is-featured" : "") +
+    return '<article class="book-card ' + (book.weekly ? "is-featured" : "") +
       '"><button class="book-open" type="button" data-details="' +
       escapeHTML(book.id) + '" aria-label="View ' + escapeHTML(book.title) + '">' +
       cover + '</button><div class="book-card-copy">' +
-      (book.featured ? '<span class="featured-label">FEATURED</span>' : "") +
+      (book.weekly ? '<span class="featured-label">WEEKLY PICK</span>' : "") +
       '<span class="book-topic">' + escapeHTML(book.topic || "LIVRO DIGITAL") +
       '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
       escapeHTML(book.author || "Autor independente") + '</p><p class="book-description">' +
@@ -42,7 +42,7 @@
   function render() {
     const children = books.filter((book) => book.category === "children");
     const finance = books.filter((book) => book.category === "finance");
-    const weekly = books.filter((book) => book.featured);
+    const weekly = books.filter((book) => book.weekly === true && book.isFree !== true);
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
     $("#weeklyCatalog").innerHTML = weekly.length
