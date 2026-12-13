@@ -35,6 +35,6 @@
 .weekly-reader-shelf-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}
 .weekly-reader-card{position:relative;z-index:1;min-width:0}
 .weekly-reader-cover{height:auto;min-height:180px;padding:12px;display:flex;align-items:center;justify-content:center;background:#f2f3ee;border-radius:8px;overflow:hidden}
-.weekly-reader-cover img{width:auto;height:auto;max-width:100%;max-height:var(--book-cover-height,180px);object-fit:contain}
+.weekly-reader-cover img{width:auto;height:auto;max-width:min(100%,var(--book-cover-width,120px));max-height:var(--book-cover-height,180px);object-fit:contain}
 @media(max-width:760px){.weekly-reader-shelf{padding:12px 9px 30px}.weekly-reader-shelf-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.weekly-reader-card{padding:9px}.weekly-reader-cover{min-height:145px}.weekly-reader-card h2{font-size:14px}}
 @media(max-width:390px){.weekly-reader-shelf-books{gap:7px}.weekly-reader-card{padding:7px}.weekly-reader-cover{min-height:125px}.weekly-reader-card h2{font-size:12px}}
