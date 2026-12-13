@@ -30,8 +30,7 @@
       (Array.isArray(book.currencies)&&book.currencies.length ? '<span><b>Moedas:</b> ' + escapeHTML(book.currencies.join(" · ")) + '</span>' : '') +
       '<span><b>Canais:</b> ' + escapeHTML((Array.isArray(book.channels)&&book.channels.length?book.channels:[book.platform]).join(" · ")) + '</span>' +
       (Array.isArray(book.languages)&&book.languages.length ? '<span><b>Idiomas:</b> ' + escapeHTML(book.languages.join(" · ")) + '</span>' : '') +
-      '</div><p class="book-description">
-      escapeHTML(book.description) + '</p><div class="book-card-bottom">' +
+      '</div><p class="book-description">' + escapeHTML(book.description) + '</p><div class="book-card-bottom">' +
       (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" :
         "<span>" + escapeHTML(book.platform || "Digital book") + "</span>")) +
       '<a class="book-buy" href="' + escapeHTML(book.url) +
@@ -74,6 +73,14 @@
     $("#financeCatalog").innerHTML = visibleFinance.length
       ? visibleFinance.sort((a, b) => Number(b.featured) - Number(a.featured)).map(bookCard).join("")
       : empty(finance.length ? "Não existem livros que correspondam a estes filtros." : "A coleção de finanças e renda extra está a crescer.");
+
+    const weeklyShelf = document.querySelector("#weeklyBooks .book-grid");
+    const weeklyBooks = books.filter((book) => book.weekly === true);
+    if (weeklyShelf) {
+      weeklyShelf.innerHTML = weeklyBooks.length
+        ? weeklyBooks.map(bookCard).join("")
+        : empty("Ainda não há livros selecionados para esta semana.");
+    }
   }
 
   function showDetails(id) {
