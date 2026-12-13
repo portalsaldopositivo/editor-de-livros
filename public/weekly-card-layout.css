@@ -1,0 +1,50 @@
+/* Compact weekly highlight cards: category, preview, cover, title, author, action */
+.weekly-shelf-heading{display:none!important}
+.weekly-shelf .book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.weekly-book-card{min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:9px;background:#fff;border:1px solid #e4e9e2;border-radius:10px;box-shadow:0 4px 13px #173c350b}
+.weekly-book-category{display:flex;flex-direction:column;gap:3px;min-height:31px;margin:0 0 7px;color:#234b3d;font-size:9px;font-weight:850;letter-spacing:.045em;line-height:1.2}
+.weekly-book-category span{color:#9b7848;font-size:8px;font-weight:750;letter-spacing:.08em}
+.weekly-book-cover{display:flex;align-items:center;justify-content:center;width:100%;height:clamp(115px,14vw,175px);overflow:hidden;background:#f5f6f1;border-radius:5px}
+.weekly-book-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.weekly-book-cover .book-cover-fallback{width:100%;height:100%;font-size:11px}
+.weekly-book-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding-top:8px}
+.weekly-book-info h4{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#294438;font:600 12px/1.3 Georgia,serif}
+.weekly-book-info p{margin:0;color:#7b877e;font-size:9px;line-height:1.3}
+.weekly-card-action{display:inline-flex;justify-content:center;align-items:center;max-width:100%;margin-top:6px;padding:7px 9px;border:0;border-radius:20px;background:#214b3e;color:#fff;text-decoration:none;font:750 9px/1.2 system-ui,sans-serif;cursor:pointer;white-space:normal;text-align:center}
+.weekly-shelf{padding-bottom:25px}
+.weekly-shelf:after{bottom:8px}
+@media(min-width:1100px){
+ .weekly-shelf .book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .weekly-book-card{padding:10px}
+ .weekly-book-cover{height:clamp(145px,13vw,190px)}
+ .weekly-book-info h4{font-size:13px}
+}
+@media(min-width:600px) and (max-width:900px){
+ .weekly-shelves{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .weekly-shelf{padding:9px 7px 24px}
+ .weekly-shelf .book-grid{grid-template-columns:1fr;gap:8px}
+ .weekly-book-card{padding:7px}
+ .weekly-book-cover{height:clamp(115px,17vw,150px)}
+ .weekly-book-info h4{font-size:11px}
+}
+@media(max-width:599px){
+ .weekly-shelves{grid-template-columns:1fr;gap:13px}
+ .weekly-shelf{padding:10px 9px 24px}
+ .weekly-shelf .book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .weekly-book-card{padding:6px;border-radius:8px}
+ .weekly-book-category{min-height:31px;font-size:8px;letter-spacing:0}
+ .weekly-book-category span{font-size:7px}
+ .weekly-book-cover{height:clamp(90px,29vw,135px)}
+ .weekly-book-info{padding-top:6px;gap:3px}
+ .weekly-book-info h4{font-size:10px;line-height:1.25}
+ .weekly-book-info p{font-size:8px}
+ .weekly-card-action{width:100%;padding:6px 4px;font-size:8px;margin-top:5px}
+}
+@media(max-width:360px){
+ .weekly-shelf .book-grid{gap:5px}
+ .weekly-book-card{padding:5px}
+ .weekly-book-cover{height:92px}
+ .weekly-book-category{font-size:7px}
+ .weekly-book-info h4{font-size:9px}
+ .weekly-card-action{font-size:7px}
+}
