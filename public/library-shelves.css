@@ -65,3 +65,77 @@
  .weekly-shelf .book-card h3{font-size:10px}
  .weekly-shelf .book-card-bottom{display:grid}
 }
+
+
+/* Livros da Semana alinhado com as estantes compactas do Clube de Livros */
+.weekly-shelves{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:14px;
+ align-items:stretch;
+}
+.weekly-shelf{
+ box-sizing:border-box;
+ aspect-ratio:1/1;
+ min-height:0;
+ height:auto;
+ overflow-y:auto;
+ padding:12px 10px 22px;
+ border-radius:16px;
+}
+.weekly-shelf .book-grid{
+ display:grid;
+ grid-template-columns:1fr;
+ gap:7px;
+ align-content:start;
+}
+.weekly-book-card{
+ display:grid;
+ grid-template-columns:minmax(0,42%) minmax(0,1fr);
+ grid-template-rows:auto 1fr;
+ column-gap:8px;
+ align-items:start;
+ padding:6px;
+}
+.weekly-book-category{
+ grid-column:1/-1;
+ min-height:0;
+ margin:0 0 5px;
+}
+.weekly-book-cover{
+ grid-column:1;
+ grid-row:2;
+ aspect-ratio:1/1;
+ width:100%;
+ height:auto;
+ max-height:none;
+}
+.weekly-book-info{
+ grid-column:2;
+ grid-row:2;
+ min-width:0;
+ padding-top:2px;
+}
+.weekly-book-info h4{font-size:clamp(9px,.85vw,12px)}
+.weekly-book-info p{font-size:8px}
+.weekly-card-action{font-size:8px;padding:6px 5px}
+.weekly-shelf-heading{margin-bottom:8px;min-height:0}
+.weekly-shelf-heading h3{font-size:clamp(11px,1vw,14px)}
+.weekly-shelf-heading p{font-size:9px}
+@media(max-width:760px){
+ .weekly-shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .weekly-shelf{padding:9px 7px 19px;border-radius:13px}
+ .weekly-book-card{grid-template-columns:38% minmax(0,1fr);column-gap:6px;padding:5px}
+ .weekly-book-info h4{font-size:9px}
+ .weekly-book-info p{font-size:7px}
+ .weekly-card-action{font-size:7px;padding:5px 3px}
+ .weekly-shelf-heading h3{font-size:11px}
+ .weekly-shelf-heading p{font-size:8px}
+}
+@media(max-width:360px){
+ .weekly-shelves{gap:7px}
+ .weekly-shelf{padding:7px 5px 17px}
+ .weekly-book-card{grid-template-columns:35% minmax(0,1fr);column-gap:5px;padding:4px}
+ .weekly-book-info h4{font-size:8px}
+ .weekly-card-action{font-size:6px}
+}
