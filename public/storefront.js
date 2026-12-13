@@ -42,17 +42,8 @@
   function render() {
     const children = books.filter((book) => book.category === "children");
     const finance = books.filter((book) => book.category === "finance");
-    const weekly = books.filter((book) => book.isFree !== true && (book.weekly === true || book.featured === true));
-    const freeBooks = books.filter((book) => book.isFree === true);
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
-    $("#weeklyCatalog").innerHTML = weekly.length
-      ? weekly.map(bookCard).join("")
-      : empty("Os livros pagos selecionados de Infantis e Finanças aparecem aqui.");
-    $("#freeCatalog").innerHTML = freeBooks.length
-      ? freeBooks.map(bookCard).join("")
-      : empty("Ainda não existem livros totalmente grátis publicados.");
-
     const childQuery = $("#childrenSearch").value.trim().toLowerCase();
     const childAge = $("#childrenAge").value;
     const childGenre = $("#childrenGenre").value;
@@ -109,7 +100,6 @@
   async function load() {
     $("#childrenCatalog").innerHTML = empty("A carregar livros publicados…");
     $("#financeCatalog").innerHTML = empty("A carregar livros publicados…");
-    $("#weeklyCatalog").innerHTML = empty("A carregar livros da semana…");
     try {
       const response = await fetch(API + "/api/public/books", {
         headers: { accept: "application/json" },
@@ -124,8 +114,6 @@
       console.error("Could not load the published library:", error);
       $("#childrenCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
       $("#financeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
-      $("#weeklyCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
-      $("#freeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
     }
   }
 
