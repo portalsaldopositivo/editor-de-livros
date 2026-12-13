@@ -15,29 +15,22 @@
     escapeHTML(book.author || "Livro digital") + "</small></div>";
 
   function bookCard(book) {
-    const weeklyPage = book.weekly && !book.isFree && ["children","finance"].includes(book.category);
-    const weeklyHref = (book.category === "children" ? "./destaques-infantis.html" : "./destaques-financas.html") + "?livro=" + encodeURIComponent(book.id);
     const cover = book.cover
-      ? '<img src="' + escapeHTML(book.cover) + '" alt="Cover of ' +
-        escapeHTML(book.title) + '" loading="lazy">'
+      ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy">'
       : fallbackCover(book);
-    return '<article class="book-card ' + (book.weekly ? "is-featured" : "") +
-      '"><button class="book-open" type="button" data-details="' +
-      escapeHTML(book.id) + '" aria-label="View ' + escapeHTML(book.title) + '">' +
-      cover + '</button><div class="book-card-copy">' +
-      
-      (book.isFree === true ? '<span class="free-book-badge">TOTALMENTE GRÁTIS</span>' : (book.weekly && ["children","finance"].includes(book.category) ? '<span class="preview-label">PRÉVIA GRATUITA</span>' : '<span class="preview-label">LIVRO PAGO · SEM PRÉVIA</span>')) +
-      '<span class="book-topic">' + escapeHTML(book.topic || "LIVRO DIGITAL") +
-      '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
-      escapeHTML(book.author || "Autor independente") + '</p><div class="book-card-meta">' +
-      (Array.isArray(book.currencies)&&book.currencies.length ? '<span><b>Moedas:</b> ' + escapeHTML(book.currencies.join(" · ")) + '</span>' : '') +
-      '<span><b>Canais:</b> ' + escapeHTML((Array.isArray(book.channels)&&book.channels.length?book.channels:[book.platform]).join(" · ")) + '</span>' +
-      (Array.isArray(book.languages)&&book.languages.length ? '<span><b>Idiomas:</b> ' + escapeHTML(book.languages.join(" · ")) + '</span>' : '') +
-      '</div><p class="book-description">' + escapeHTML(book.description) + '</p><div class="book-card-bottom">' +
-      (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" :
-        "<span>" + escapeHTML(book.platform || "Digital book") + "</span>")) +
-      '<a class="book-buy" href="' + escapeHTML(book.url) +
-      '" target="_blank" rel="noopener noreferrer">' + (book.isFree === true ? "Ler gratuitamente ↗" : "Ver livro ↗") + '</a></div></div></article>';
+    const currencies = Array.isArray(book.currencies) && book.currencies.length ? book.currencies.join(" · ") : "Moeda não indicada";
+    const channels = Array.isArray(book.channels) && book.channels.length ? book.channels.join(" · ") : (book.platform || "Plataforma não indicada");
+    const price = book.price || "Consultar preço";
+    return '<article class="paid-book-card"><div class="paid-book-kicker">LIVROS PAGOS</div>' +
+      '<button class="paid-book-cover" type="button" data-details="' + escapeHTML(book.id) +
+      '" aria-label="Ver detalhes de ' + escapeHTML(book.title) + '">' + cover + '</button>' +
+      '<div class="paid-book-info"><h3>' + escapeHTML(book.title) + '</h3>' +
+      '<p class="paid-book-author">' + escapeHTML(book.author || "Autora independente") + '</p>' +
+      '<div class="paid-book-options"><span><small>MOEDAS</small><strong>' + escapeHTML(currencies) +
+      '</strong></span><span><small>DISPONÍVEL EM</small><strong>' + escapeHTML(channels) +
+      '</strong></span></div><div class="paid-book-purchase"><strong class="paid-book-price">' +
+      escapeHTML(price) + '</strong><a class="paid-book-buy" href="' + escapeHTML(book.url) +
+      '" target="_blank" rel="noopener noreferrer">Comprar aqui ↗</a></div></div></article>';
   }
 
   function weeklyBookCard(book, kind) {
