@@ -63,11 +63,11 @@
 .hero-promo-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(18px,3vw,34px);margin:0 0 62px}
 .promo-banners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
 .promo-banner{position:relative;display:block;min-width:0;min-height:0;height:clamp(135px,17vw,190px);overflow:hidden;border:0;border-radius:16px;padding:0;box-shadow:0 9px 24px #183c2d18}
-.promo-banner img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s}
-.promo-banner:hover img{transform:scale(1.035)}
 .promo-label{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:7px;font-size:11px;line-height:1;font-weight:850;letter-spacing:.1px;box-shadow:0 3px 12px #45251425}
-.promo-label-hotmart{background:#f36b2b;color:#fff}
-.promo-label-direct{background:#fff9e9;color:#245747}
+.promo-hotmart{background:linear-gradient(135deg,#ff9a35,#ef5b24);border:1px solid #e85b25;color:#fff}
+.promo-direct{background:linear-gradient(135deg,#e2f0e5,#b8d7c1);border:1px solid #b2cfba;color:#245747}
+.promo-label-hotmart{background:transparent;color:#fff;box-shadow:none;font-size:clamp(14px,1.8vw,20px);left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);white-space:nowrap}
+.promo-label-direct{background:transparent;color:#245747;box-shadow:none;font-size:clamp(14px,1.8vw,20px);left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);white-space:nowrap}
 .promo-library-cta{margin:0;white-space:nowrap;justify-content:center;padding:15px 18px;gap:10px;box-shadow:0 7px 20px #173c3518}
 @media(max-width:760px){
  .hero-promo-row{grid-template-columns:1fr;gap:16px;margin:0 15px 42px}
