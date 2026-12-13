@@ -15,6 +15,8 @@
     escapeHTML(book.author || "Livro digital") + "</small></div>";
 
   function bookCard(book) {
+    const weeklyPage = book.weekly && !book.isFree && ["children","finance"].includes(book.category);
+    const weeklyHref = (book.category === "children" ? "./destaques-infantis.html" : "./destaques-financas.html") + "?livro=" + encodeURIComponent(book.id);
     const cover = book.cover
       ? '<img src="' + escapeHTML(book.cover) + '" alt="Cover of ' +
         escapeHTML(book.title) + '" loading="lazy">'
