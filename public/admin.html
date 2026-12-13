@@ -101,7 +101,7 @@
 </div>
 <div class="admin-panel"><h2>Acesso rápido</h2><div class="admin-shortcuts">
 <div class="admin-shortcut"><h3>Gerir catálogo</h3><p>Adiciona livros, atualiza informações e controla a publicação.</p><button class="admin-btn" type="button" data-go-tab="catalog">Abrir catálogo</button></div>
-<div class="admin-shortcut"><h3>Livros da Semana</h3><p>Prepara a gestão dos destaques comerciais da página inicial.</p><button class="admin-btn secondary" type="button" data-go-tab="weekly">Ver secção</button></div>
+<div class="admin-shortcut"><h3>Livros da Semana</h3><p>Seleciona os livros que entram nos destaques da semana.</p><button class="admin-btn secondary" type="button" data-go-tab="weekly">Ver secção</button></div>
 </div></div>
 </section>
 <section id="catalogPane" class="admin-pane" hidden>
@@ -140,7 +140,7 @@
 <div class="admin-top"><div><h3 id="chaptersHeading">Conteúdo do livro</h3><p class="admin-muted" id="chaptersHelp">Adiciona os capítulos, cada um com título e texto. No livro grátis, será o conteúdo completo; no livro pago, será a prévia gratuita.</p></div><button id="addChapterBtn" class="admin-btn secondary" type="button">+ Adicionar capítulo</button></div>
 <div id="chaptersList"></div>
 </section>
-<div class="admin-checkbox"><input id="weeklySelection" type="checkbox"><label for="weeklySelection">Marcar como Livro da Semana</label></div><p class="admin-muted">O livro ficará no início da prateleira da sua própria categoria. Não será criado um bloco separado.</p><div class="admin-checkbox"><input id="isFree" type="checkbox"><label for="isFree">Livro totalmente grátis</label></div><p class="admin-muted">Marca apenas quando o livro completo é acessível sem pagamento. Poderás escolher Ficção, Romance ou outra categoria; os livros pagos ficam limitados a Infantil e Finanças.</p>
+<div class="admin-checkbox"><input id="weeklySelection" type="checkbox"><label for="weeklySelection">Incluir nos Destaques da Semana</label></div><p class="admin-muted">Se for uma prévia paga, aparecerá na coluna correspondente de Livros da Semana. Não será repetido na coleção abaixo.</p><div class="admin-checkbox"><input id="isFree" type="checkbox"><label for="isFree">Livro totalmente grátis</label></div><p class="admin-muted">Marca apenas quando o livro completo é acessível sem pagamento. Poderás escolher Ficção, Romance ou outra categoria; os livros pagos ficam limitados a Infantil e Finanças.</p>
 <div class="admin-checkbox"><input id="published" type="checkbox"><label for="published">Publicar no site público</label></div>
 <div class="admin-actions"><button id="saveBtn" class="admin-btn" type="submit">Guardar livro</button><button id="cancelBtn" class="admin-btn secondary" type="button">Limpar formulário</button></div>
 </form>
@@ -150,7 +150,7 @@
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Livro</th><th>Coleção</th><th>Estado</th><th>Ações</th></tr></thead><tbody id="booksTable"><tr><td colspan="4">A carregar…</td></tr></tbody></table></div>
 </section>
 </section>
-<section id="weeklyPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Estrutura preparada</span><h2>Livros da Semana</h2><p>Esta área será dedicada aos destaques pagos: seleção de livros, ordem de apresentação, datas de destaque, prévias e ligações de compra. A gestão atual dos destaques continua disponível no formulário do catálogo.</p><button class="admin-btn secondary" type="button" data-go-tab="catalog">Ir para o catálogo</button></div></section>
+<section id="weeklyPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Estrutura preparada</span><h2>Livros da Semana</h2><p>A seleção dos destaques é feita no formulário de cada livro. Na página inicial, as prévias pagas aparecem na coluna da sua categoria e os livros completos gratuitos ficam na terceira coluna. Cada título aparece apenas uma vez.</p><button class="admin-btn secondary" type="button" data-go-tab="catalog">Ir para o catálogo</button></div></section>
 <section id="clubPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Clube de Livros</h2><p>Área para gerir livros completos gratuitos autorizados pelos autores, categorias, calendário de leitura, arquivo e moderação das participações.</p></div></section>
 <section id="partnersPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Parcerias</h2><p>Área para acompanhar propostas de divulgação, dados dos autores e editoras, modalidade de parceria, condições acordadas e estado de cada contacto. Os acordos continuarão a ser tratados por email ou WhatsApp.</p></div></section>
 <section id="communityPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Leitores e comunidade</h2><p>Área para gerir sugestões de livros, avaliações, comentários, respostas e moderação da comunidade.</p></div></section>
@@ -158,6 +158,6 @@
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-11"></script>
+<script src="./admin.js?v=20261213-12"></script>
 </body>
 </html>
