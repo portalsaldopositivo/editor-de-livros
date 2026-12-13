@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#173c35">
+  <meta name="description" content="Discover digital books for curious minds, growing families and smarter finances.">
+  <title>The Digital Book Library</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="The Digital Book Library"> <span class="brand-mark">DB</span><span>The Digital Book Library</span></a>
+    <div class="top-actions">
+      <span id="saveStatus" class="save-status">Your library</span>
+      <button id="languageBtn" class="ghost small" type="button" aria-label="Switch editor language">EN</button>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <section id="libraryView" class="library-view">
+      <nav class="library-nav" aria-label="Main navigation">
+        <a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Partners</a>
+        <button id="openCatalogManager" class="catalog-manage-btn" type="button">Manage Catalog</button><button id="openStudioBtn" class="studio-nav-btn" type="button">Author Studio</button>
+      </nav>
+      <section id="libraryHome" class="library-hero">
+        <div class="library-hero-copy">
+          <p class="library-eyebrow">A WORLD OF STORIES &amp; IDEAS</p>
+          <h1>Find your next<br><em>good read.</em></h1>
+          <p>Explore practical guides, inspiring stories and digital books created to make learning, creativity and everyday life a little better.</p>
+          <a class="library-cta" href="#libraryCollections">Explore the library <span>→</span></a>
+        </div>
+        <div class="library-hero-art" aria-hidden="true">
+          <div class="hero-book hero-book-one"><span>STORIES<br>TO GROW</span></div>
+          <div class="hero-book hero-book-two"><span>IDEAS<br>THAT WORK</span></div>
+          <div class="hero-book hero-book-three"><span>READ.<br>LEARN.<br>CREATE.</span></div>
+          <span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✧</span>
+        </div>
+      </section>
+      <section class="library-intro" id="libraryCollections">
+        <div><p class="library-eyebrow">THE COLLECTIONS</p><h2>A library for every stage of life.</h2></div>
+        <p>Choose a collection and discover books selected for reading, learning and taking your next step.</p>
+      </section>
+      <section class="collection-grid">
+        <a class="collection-card collection-children" href="#childrenBooks">
+          <div class="collection-art children-art"><span class="art-sun"></span><span class="art-book">Once<br>Upon<br>a Time</span><span class="art-star">✦</span></div>
+          <div class="collection-copy"><span class="collection-kicker">IMAGINATION · LEARNING · FUN</span><h3>Children's Books</h3><p>Stories, activity books and learning adventures for young readers.</p><span class="collection-link">Explore children's books →</span></div>
+        </a>
+        <a class="collection-card collection-finance" href="#financeBooks">
+          <div class="collection-art finance-art"><span class="finance-circle"></span><span class="finance-book">MONEY<br>MADE<br>SMARTER</span><span class="finance-leaf">✳</span></div>
+          <div class="collection-copy"><span class="collection-kicker">MONEY · BUSINESS · GROWTH</span><h3>Finance &amp; Extra Income</h3><p>Practical guides for saving, managing money and building new income streams.</p><span class="collection-link">Explore finance books →</span></div>
+        </a>
+      </section>
+      <section id="childrenBooks" class="shelf-section catalog-section">
+        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 01</p><h2>Children's Books</h2><p>Little books. Big imaginations.</p></div><span class="shelf-count" id="childrenCount">0 TITLES</span></div>
+        <div class="catalog-toolbar"><input id="childrenSearch" type="search" placeholder="Search children's books…" aria-label="Search children's books"><select id="childrenAge" aria-label="Filter by age"><option value="">All ages</option><option value="0-3">0–3 years</option><option value="4-6">4–6 years</option><option value="7-9">7–9 years</option><option value="10-12">10–12 years</option><option value="13+">13+ years</option></select><select id="childrenGenre" aria-label="Filter by genre"><option value="">All types</option><option value="Story">Stories</option><option value="Activity">Activity books</option><option value="Learning">Learning</option><option value="Coloring">Coloring books</option></select></div>
+        <div id="childrenCatalog" class="book-grid"></div>
+      </section>
+      <section id="financeBooks" class="shelf-section finance-shelf catalog-section">
+        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 02</p><h2>Finance &amp; Extra Income</h2><p>Practical knowledge for everyday progress.</p></div><span class="shelf-count" id="financeCount">0 TITLES</span></div>
+        <div class="catalog-toolbar"><input id="financeSearch" type="search" placeholder="Search finance and business books…" aria-label="Search finance books"><select id="financeTopic" aria-label="Filter by topic"><option value="">All topics</option><option value="Personal Finance">Personal finance</option><option value="Saving">Saving</option><option value="Extra Income">Extra income</option><option value="Business">Small business</option><option value="Marketing">Marketing</option></select><select id="financePlatform" aria-label="Filter by platform"><option value="">All platforms</option><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Other</option></select></div>
+        <div id="financeCatalog" class="book-grid"></div>
+      </section>
+      <dialog id="catalogManager" class="catalog-dialog">
+        <div class="dialog-head"><div><p class="library-eyebrow">LIBRARY ADMINISTRATION</p><h2>Manage your catalogue</h2></div><button id="closeCatalogManager" class="dialog-close" type="button" aria-label="Close">×</button></div>
+        <p class="manager-notice"><strong>Protected administration:</strong> sign in is required before viewing or changing the shared catalogue. Changes are saved to the secure library database.</p>
+        <form id="bookForm" class="book-form">
+          <input type="hidden" id="bookId">
+          <label>Book title *<input id="bookName" required maxlength="120" placeholder="Book title"></label>
+          <label>Author<input id="bookAuthor" maxlength="100" placeholder="Author name"></label>
+          <label>Collection *<select id="bookCategory" required><option value="children">Children's Books</option><option value="finance">Finance &amp; Extra Income</option></select></label>
+          <label>Topic / genre<input id="bookTopic" maxlength="60" placeholder="e.g. Saving, Story, Activity"></label>
+          <label>Age range (children's books)<select id="bookAge"><option value="">Not applicable</option><option value="0-3">0–3 years</option><option value="4-6">4–6 years</option><option value="7-9">7–9 years</option><option value="10-12">10–12 years</option><option value="13+">13+ years</option></select></label>
+          <label>Short description *<textarea id="bookDescription" required rows="3" maxlength="500" placeholder="What will readers find in this book?"></textarea></label>
+          <label>Cover image URL<input id="bookCover" type="url" placeholder="https://…"></label>
+          <label>Sales platform<select id="bookPlatform"><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Other</option></select></label>
+          <label>Purchase link *<input id="bookLink" type="url" required placeholder="https://…"></label>
+          <label>Price label (optional)<input id="bookPrice" maxlength="40" placeholder="e.g. $4.99"></label>
+          <label class="check-label"><input id="bookFeatured" type="checkbox"> Feature this book</label>
+          <div class="form-actions"><button class="library-cta" type="submit">Save book</button><button id="resetBookForm" class="ghost" type="button">Clear form</button></div>
+        </form>
+        <div class="manager-tools"><div><strong>Catalogue entries</strong><span id="managerBookCount">0 books</span></div><div><button id="exportCatalog" class="ghost small" type="button">Export JSON</button><button id="importCatalog" class="ghost small" type="button">Import JSON</button><input id="catalogFile" type="file" accept="application/json,.json" hidden></div></div>
+        <div id="managerBookList" class="manager-book-list"></div>
+      </dialog>
+      <dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Close">×</button><div id="bookDetailsContent"></div></dialog>
+      <section id="partnerSpace" class="partner-section">
+        <div class="partner-copy"><p class="library-eyebrow">PARTNER CORNER</p><h2>Useful finds from our partners.</h2><p>Recommended resources and selected partner offers will appear here. Sponsored and affiliate content will always be clearly identified.</p></div>
+        <div class="partner-banner"><span>PARTNER FEATURE</span><strong>Your next useful discovery could be here.</strong><small>Affiliate and partner placements</small></div>
+      </section>
+      <section class="library-about"><div><p class="library-eyebrow">ABOUT THE LIBRARY</p><h2>Good books open new possibilities.</h2></div><p>The Digital Book Library brings digital titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.</p></section>
+      <footer class="library-footer"><div><strong>The Digital Book Library</strong><p>Stories, knowledge and practical ideas — all in one place.</p></div><div class="footer-links"><a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Contact</a></div><small>© <span id="currentYear"></span> The Digital Book Library. All rights reserved.</small></footer>
+    </section>
+\n    <section id="homeView" hidden>
+      <div class="studio-return-row"><span class="eyebrow">AUTHOR WORKSPACE</span><button id="studioBackBtn" class="ghost small" type="button">← Back to library</button></div>\n      <div class="hero">
+        <p class="eyebrow">O TEU ESTÚDIO EDITORIAL</p>
+        <h1>Os teus livros começam aqui.</h1>
+        <p class="muted">Escreve, organiza e prepara os teus manuscritos diretamente no telemóvel.</p>
+        <button id="newProjectBtn" class="primary" type="button">＋ Criar novo livro</button>
+      </div>
+
+      <div class="section-heading"><div><p class="eyebrow">ESPAÇO DE TRABALHO</p><h2>O que queres fazer?</h2></div></div>
+      <div class="module-grid">
+        <button class="module-card active" data-module="manuscript" type="button"><span class="module-icon">▤</span><strong>Interior do livro</strong><span>Escrever e formatar manuscritos</span><small>Disponível nesta versão</small></button>
+        <button class="module-card" data-module="paperback-cover" type="button"><span class="module-icon">▣</span><strong>Capa comum KDP</strong><span>Contracapa, lombada e frente para livro impresso</span><small>Estúdio de impressão</small></button>
+        <button class="module-card" data-module="hardcover-cover" type="button"><span class="module-icon">▤</span><strong>Capa dura KDP</strong><span>Case wrap, dobradiças, lombada e frente</span><small>Estúdio de impressão</small></button>
+        <button class="module-card" data-module="universal-cover" type="button"><span class="module-icon">✦</span><strong>Criador Universal</strong><span>Capas para e-books, guias, planners e redes sociais</span><small>Design digital</small></button>
+      </div>
+
+      <section class="projects">
+        <div class="section-heading"><div><p class="eyebrow">CONTINUA DE ONDE FICASTE</p><h2>Os meus livros</h2></div></div>
+        <div id="projectList" class="project-list"><p class="empty">Ainda não tens livros guardados. Cria o teu primeiro projeto.</p></div>
+      </section>
+      <p class="privacy-note">🔒 Os teus projetos ficam guardados neste dispositivo. Faz cópias de segurança descarregando os teus ficheiros.</p>
+    </section>
+
+    <section id="editorView" hidden>
+      <div class="editor-head">
+        <button id="backBtn" class="ghost" type="button">← Biblioteca</button>
+        <span class="pill">MANUSCRITO</span>
+      </div>
+      <div class="editor-meta">
+        <label>Título do livro<input id="bookTitle" type="text" placeholder="Título do teu livro"></label>
+        <label>Nome do autor<input id="authorName" type="text" placeholder="Nome do autor"></label>
+        <label>Subtítulo (opcional)<input id="bookSubtitle" type="text" placeholder="Subtítulo do livro"></label>
+        <label>Editora (opcional)<input id="publisherName" type="text" placeholder="Nome da editora"></label>
+        <label>Ano (opcional)<input id="publicationYear" type="text" inputmode="numeric" placeholder="2026"></label>
+      </div>
+      <div class="design-panel"><div><p class="eyebrow">DESIGN EDITORIAL</p><strong>Escolhe o estilo do teu livro</strong><p class="muted">Podes mudar o visual sem apagar nem alterar o texto.</p></div><label>Modelo visual<select id="designStyle"><option value="classic">Clássico editorial</option><option value="modern">Moderno minimalista</option><option value="workbook">Guia prático / workbook</option></select></label><label>Formato<select id="pageFormat"><option value="a5">A5 — Livro</option><option value="a4">A4 — Manual e workbook</option></select></label><label>Tipo de letra<select id="fontFamily"><option value="auto">Automático — recomendado pelo modelo</option><option value="georgia">Georgia — clássico</option><option value="garamond">Garamond — editorial</option><option value="palatino">Palatino — elegante</option><option value="times">Times New Roman — tradicional</option><option value="arial">Arial — moderno</option><option value="verdana">Verdana — leitura simples</option></select></label></div>
+      <section class="typography-panel" aria-label="Formatação do texto"><div class="typography-heading"><strong>Formatação da página e do texto</strong><span>As alterações acompanham este livro.</span></div><label>Tamanho da letra<select id="bodyFontSize"><option value="15">15 px — compacto</option><option value="16">16 px</option><option value="17" selected>17 px — normal</option><option value="18">18 px — confortável</option><option value="19">19 px</option><option value="20">20 px — grande</option></select></label><label>Espaçamento entre linhas<select id="lineSpacing"><option value="1.4">1,4 — compacto</option><option value="1.6">1,6 — normal</option><option value="1.8" selected>1,8 — confortável</option><option value="2">2,0 — amplo</option></select></label><label>Alinhamento<select id="textAlignment"><option value="justify" selected>Justificado</option><option value="left">À esquerda</option><option value="center">Centrado</option></select></label><label>Margens<select id="pageMargins"><option value="narrow">Estreitas — 15 mm</option><option value="normal" selected>Normais — 20 mm</option><option value="wide">Largas — 25 mm</option></select></label></section>
+      <section class="chapter-manager" aria-label="Organização dos capítulos">
+        <div class="chapter-manager-head"><div><p class="eyebrow">ESTRUTURA DO MANUSCRITO</p><strong>Organizar capítulos</strong><p class="muted">Move capítulos inteiros sem perder o texto que já escreveste.</p></div><button id="refreshChaptersBtn" class="ghost small" type="button">↻ Atualizar lista</button></div>
+        <div id="chapterList" class="chapter-list"><p class="empty">Adiciona títulos de capítulo (H1) para os organizar aqui.</p></div>
+      </section>
+      <div class="paper-wrap">
+        <div class="paper-toolbar">
+          <button id="undoBtn" type="button" title="Desfazer última ação" disabled>↶ Desfazer</button>
+          <button id="redoBtn" type="button" title="Refazer ação" disabled>↷ Refazer</button>
+          <button data-command="bold" aria-label="Negrito"><b>B</b></button>
+          <button data-command="italic" aria-label="Itálico"><i>I</i></button>
+          <button data-command="formatBlock" data-value="h1" aria-label="Título principal">H1</button>
+          <button data-command="formatBlock" data-value="h2" aria-label="Título de secção">H2</button><button data-command="formatBlock" data-value="h3" aria-label="Subtítulo de terceiro nível">H3</button>
+          <button data-command="formatBlock" data-value="p" aria-label="Parágrafo">¶</button>
+          <select id="textStyle" aria-label="Estilo do texto"><option value="p">Texto normal</option><option value="h1">Título do capítulo</option><option value="h2">Título de secção</option><option value="h3">Subtítulo</option><option value="quote">Citação</option><option value="box">Caixa prática</option></select><select id="sectionJump" aria-label="Ir para uma secção"><option value="">Ir para secção…</option></select>
+          
+          <button id="insertElementsBtn" type="button" aria-label="Inserir imagem ou gráfico">＋ Inserir elementos</button>
+          <button id="templateBtn" aria-label="Inserir estrutura">＋ Estrutura</button>
+          <button id="frontPageBtn" type="button">▤ Folha de rosto</button>
+          <button id="tocBtn" type="button">☷ Gerar índice</button>
+          <button id="previewBtn" type="button">◫ Pré-visualizar livro</button>
+          
+          <button id="pageBreakBtn" aria-label="Inserir quebra de página">↵ Quebra de página</button>
+          <button id="organizeBtn" aria-label="Organizar manuscrito">✦ Organizar texto</button>
+        </div>
+        <p class="editor-writing-tip">Escreve normalmente. Para organizar o livro, coloca o cursor na linha do título e escolhe <strong>H1 — Capítulo</strong>, <strong>H2 — Secção</strong> ou <strong>H3 — Subtítulo</strong>. O modelo escolhe a letra automaticamente, mas podes alterá-la acima.</p><div id="editor" class="page-editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-placeholder="Começa a escrever o teu livro aqui..."></div>
+      </div>
+      <div class="editor-actions">
+        <button class="file-button" type="button" onclick="document.getElementById('importFile').click()">Importar Word / EPUB / TXT</button><input id="importFile" type="file" accept=".docx,.epub,.txt,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip,text/plain" hidden onchange="importBookFile(this)">
+        <button id="downloadHtmlBtn" class="secondary" type="button">Descarregar HTML</button><button id="downloadEpubBtn" class="secondary" type="button">Descarregar EPUB para Kindle</button><button id="downloadDocxBtn" class="secondary" type="button">Descarregar Word (DOCX)</button>
+        <button id="printBtn" class="secondary" type="button">Preparar PDF para impressão KDP</button>
+      </div>
+      <p class="helper print-help">PDF KDP: escolhe A5 ou A4 e usa “Guardar como PDF” na janela de impressão. O EPUB é uma versão separada e adaptável para Kindle.</p>
+      <p id="importMessage" class="helper">O EPUB é indicado para eBooks; o DOCX pode ser editado no Word e enviado ao KDP. Para gerar KPF, abre o EPUB no Kindle Create. Importa Word (.docx), EPUB (.epub) ou TXT (.txt) para continuar a editar. PDF ainda não está disponível.</p>
+    </section>
+  </main>
+
+  <dialog id="previewDialog" class="preview-dialog"><div class="dialog-head"><h2>Pré-visualização do livro</h2><button id="closePreview" class="ghost" type="button">✕</button></div><div class="preview-controls"><button id="printPreviewMode" class="active" type="button">Livro impresso</button><button id="kindlePreviewMode" type="button">Kindle / eBook</button><label>Tamanho do texto <input id="previewFontSize" type="range" min="14" max="24" value="17"></label></div><div id="bookPreview" class="book-preview print-preview"></div><p class="helper">Pré-visualização de referência. A paginação final depende do formato e do programa de exportação.</p></dialog>
+
+  
+  <dialog id="moduleDialog"><div class="dialog-head"><h2 id="moduleDialogTitle">Módulo</h2><button id="closeModuleDialog" class="ghost" type="button">✕</button></div><p id="moduleDialogText" class="muted"></p><button id="moduleDialogAction" class="primary" type="button">Continuar</button></dialog>
+  <dialog id="templateDialog">
+    <div class="dialog-head"><h2>Adicionar estrutura</h2><button id="closeDialog" class="ghost" type="button">✕</button></div>
+    <p class="muted">Escolhe um elemento para inserir no manuscrito.</p>
+    <div class="template-list">
+      <button data-template="copyright">Página de direitos autorais</button><button data-template="dedication">Dedicatória</button><button data-template="acknowledgements">Agradecimentos</button><button data-template="epigraph">Epígrafe / Citação</button><button data-template="chapter">Capítulo</button>
+      <button data-template="intro">Introdução</button>
+      <button data-template="conclusion">Conclusão</button>
+      <button data-template="references">Referências</button>
+      <button data-template="exercise">Exercício prático</button>
+    </div>
+  </dialog>
+
+  <dialog id="insertElementsDialog" class="insert-elements-dialog"><div class="dialog-head"><h2>Inserir elementos no livro</h2><button id="closeInsertElements" class="ghost" type="button" aria-label="Fechar">✕</button></div><div class="insert-elements-grid"><section class="insert-element-card"><h3>Imagem</h3><p class="muted">Carrega uma fotografia ou ilustração do teu dispositivo. A imagem será otimizada para o livro.</p><label>Escolher imagem<input id="bookImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Texto alternativo<input id="bookImageAlt" type="text" maxlength="180" placeholder="Descreve a imagem"></label><label>Legenda (opcional)<input id="bookImageCaption" type="text" maxlength="180" placeholder="Ex.: Figura 1 — ..."></label><button id="insertBookImageBtn" class="primary" type="button" disabled>Inserir imagem</button><p id="bookImageStatus" class="helper" aria-live="polite">Formatos: PNG, JPG, WEBP ou GIF. Máximo 10 MB.</p></section><section class="insert-element-card"><h3>Gráfico</h3><p class="muted">Cria um gráfico a partir dos teus dados. Escreve um item por linha no formato Nome, valor.</p><label>Tipo de gráfico<select id="bookChartType"><option value="bar">Barras</option><option value="line">Linhas</option><option value="pie">Circular</option></select></label><label>Título do gráfico<input id="bookChartTitle" type="text" maxlength="120" placeholder="Ex.: Evolução das poupanças"></label><label>Dados (um por linha)<textarea id="bookChartData" rows="5" placeholder="Janeiro, 120&#10;Fevereiro, 180&#10;Março, 150"></textarea></label><button id="insertBookChartBtn" class="primary" type="button">Criar e inserir gráfico</button><p id="bookChartStatus" class="helper" aria-live="polite">Usa valores numéricos positivos. O gráfico será inserido como imagem PNG.</p></section></div></dialog>
+  <footer class="studio-footer"><span>Author Studio</span><span>Tools for creating and preparing your books.</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+  <script src="./app.js?v=20261212-1"></script>\n  <script src="./library.js?v=20261213-1"></script>
+  <script src="./cover-studio.js?v=20261209-6"></script>
+</body>
+</html>
