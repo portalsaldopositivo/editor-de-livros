@@ -107,3 +107,31 @@ img{max-width:100%}
 .weekly-card-action{font-size:var(--weekly-button-size,8px)!important}
 @media(min-width:701px) and (max-width:1024px){.weekly-shelves{grid-template-columns:repeat(var(--weekly-shelf-cols-tablet,3),minmax(0,1fr))!important}}
 @media(max-width:700px){.weekly-shelves{grid-template-columns:repeat(var(--weekly-shelf-cols-mobile,2),minmax(0,1fr))!important}.weekly-shelf .book-grid{grid-template-columns:repeat(var(--weekly-books-mobile,1),minmax(0,1fr))!important}}
+
+/* Livros da Semana: manter a área Grátis visível e evitar prateleiras vazias gigantes. */
+.weekly-shelf{
+  min-height:0!important;
+  height:auto!important;
+  align-self:start!important;
+}
+.weekly-shelf .catalog-empty{
+  display:block!important;
+  min-height:0!important;
+  padding:12px 8px!important;
+  margin:0!important;
+  font-size:10px!important;
+  line-height:1.4!important;
+  background:transparent!important;
+  border:1px dashed #d8e1d8!important;
+}
+.weekly-shelf .catalog-empty h3{
+  font-size:12px!important;
+  margin:3px 0!important;
+}
+.weekly-shelf.weekly-free{
+  display:var(--weekly-show-free,block)!important;
+}
+@media(max-width:700px){
+  .weekly-shelves{align-items:start!important}
+  .weekly-shelf.weekly-free{grid-column:1/-1!important}
+}
