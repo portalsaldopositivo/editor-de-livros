@@ -110,3 +110,31 @@
  .promo-mark{width:23px;height:23px;flex-basis:23px;font-size:13px}
  .promo-label{font-size:10px}
 }
+
+
+/* Ação principal dos livros: mais contraste e leitura imediata. */
+.book-buy{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ padding:9px 13px;
+ border-radius:8px;
+ background:linear-gradient(135deg,#e8bd69,#d7a347);
+ color:#173c35!important;
+ font-size:12px;
+ font-weight:850;
+ line-height:1.1;
+ text-decoration:none;
+ white-space:nowrap;
+ box-shadow:0 3px 9px #9b753322;
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.book-buy:hover{
+ color:#173c35!important;
+ filter:brightness(1.05);
+ transform:translateY(-1px);
+ box-shadow:0 5px 12px #9b753344;
+}
+.book-card-bottom{align-items:center}
+.book-card-bottom strong{font-size:13px;color:var(--forest)}
