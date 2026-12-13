@@ -37,6 +37,11 @@
 .admin-muted{color:#64736c;font-size:.92rem}
 .admin-checkbox{display:flex;align-items:center;gap:9px;margin-top:8px}
 .admin-checkbox input{width:18px;height:18px}
+.cover-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:7px}
+.cover-upload input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.cover-pick{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:9px;background:#e8efeb;color:#173c35;font-weight:700;cursor:pointer}
+.cover-preview{display:none;width:92px;height:124px;object-fit:contain;background:#f4f6f3;border:1px solid #dfe8e3;border-radius:8px;padding:4px}
+.cover-help{font-size:.8rem;color:#64736c;line-height:1.45}
 @media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-panel{padding:15px}}
 </style>
 </head>
@@ -68,7 +73,7 @@
 <div class="admin-field"><label for="age">Faixa etária</label><select id="age"><option value="">Não aplicável</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select></div>
 <div class="admin-field"><label for="platform">Plataforma *</label><select id="platform" required><option>Gumroad</option><option>Hotmart</option><option>Amazon Kindle</option><option>Other</option></select></div>
 <div class="admin-field"><label for="url">Link do livro (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
-<div class="admin-field"><label for="cover">Link da capa (HTTPS)</label><input id="cover" type="url" placeholder="https://"></div>
+<div class="admin-field"><label for="coverFile">Capa do livro</label><div class="cover-upload"><label class="cover-pick" for="coverFile">Escolher imagem no telemóvel</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="cover-preview" alt="Pré-visualização da capa"></div><span class="cover-help">Podes selecionar uma imagem da galeria. A capa será otimizada automaticamente. Também podes usar um endereço de imagem:</span><input id="cover" type="text" inputmode="url" placeholder="https://… ou imagem carregada"></div>
 <div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
 <div class="admin-field full"><label for="description">Descrição * (máximo 500 caracteres)</label><textarea id="description" maxlength="500" required></textarea></div>
 </div>
@@ -84,6 +89,6 @@
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-1"></script>
+<script src="./admin.js?v=20261213-2"></script>
 </body>
 </html>
