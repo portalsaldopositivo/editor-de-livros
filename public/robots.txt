@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Áreas administrativas e endpoints privados
+Disallow: /admin.html
+Disallow: /api/
+Disallow: /admin/
+
+Sitemap: https://editor-de-livros.portalsaldopositivo.workers.dev/sitemap.xml
