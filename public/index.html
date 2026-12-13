@@ -14,7 +14,7 @@
 <body>
 <main class="shell"><section id="libraryView" class="library-view">
 <nav class="library-nav" aria-label="Navegação principal">
-<a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#weeklyBooks" data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
+<a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#weeklyBooks" data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="./clube.html" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
 <button class="language-switch" id="languageSwitch" type="button" aria-label="Mudar idioma">PT | EN</button>
 </nav>
 <section id="libraryHome" class="library-hero">
@@ -72,5 +72,5 @@
 <script>
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…','Search children's books…'],financeSearch:['Pesquisar livros de finanças…','Search finance books…']};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
 </script>
-<script src="./storefront.js?v=20261213-4"></script>
+<script src="./storefront.js?v=20261213-5"></script>
 </body></html>
