@@ -350,3 +350,71 @@
   .library-shelf{height:82px}
   .collection-copy h3{font-size:16px}
 }
+
+
+/* Mais contraste na capa inicial: livros vivos e tipografia legível */
+.library-hero{
+  background:
+    radial-gradient(ellipse at 78% 48%,#d8c7a7 0%,#e8dfcf 34%,#f1ece3 72%,transparent 100%)!important;
+}
+.library-hero-copy{
+  text-shadow:0 1px 2px #fff9;
+}
+.library-eyebrow{
+  color:#98703a!important;
+  text-shadow:none;
+}
+.library-hero h1{
+  color:#173c35!important;
+  text-shadow:0 2px 5px #ffffffd9,0 0 1px #ffffff!important;
+}
+.library-hero h1 em{
+  color:#a87932!important;
+  text-shadow:0 2px 5px #ffffffd9!important;
+}
+.library-hero-copy>p:not(.library-eyebrow){
+  color:#29483e!important;
+  font-weight:500;
+  text-shadow:0 1px 4px #ffffffed;
+}
+.library-hero-art{
+  opacity:1!important;
+  filter:saturate(1.28) contrast(1.08);
+}
+.hero-book{
+  box-shadow:16px 22px 34px #172e2455,0 4px 10px #172e2433,inset -5px 0 8px #00000012;
+  filter:drop-shadow(0 10px 13px #172e2430);
+}
+.hero-book-one{
+  background:linear-gradient(135deg,#e5b75e 0%,#c18a35 100%);
+  color:#263d32;
+}
+.hero-book-two{
+  background:linear-gradient(135deg,#fff5df 0%,#dfcda9 100%);
+  color:#285448;
+}
+.hero-book-three{
+  background:linear-gradient(135deg,#b9d1b6 0%,#789c80 100%);
+  color:#173c35;
+}
+.hero-spark{
+  color:#a87932;
+  text-shadow:0 1px 3px #fff9;
+}
+@media(max-width:760px){
+  .library-hero{
+    background:radial-gradient(ellipse at 76% 55%,#dfd0b7 0%,#eee6d9 55%,#f5f0e8 100%)!important;
+  }
+  .library-hero-art{
+    opacity:.62!important;
+    filter:saturate(1.35) contrast(1.12);
+  }
+  .library-hero-copy>p:not(.library-eyebrow){
+    color:#29483e!important;
+    text-shadow:0 1px 5px #fff;
+  }
+  .library-hero h1 em{color:#986b2b!important}
+}
+@media(max-width:390px){
+  .library-hero-art{opacity:.52!important}
+}
