@@ -62,7 +62,7 @@
       (!financeQuery || [book.title, book.author, book.description, book.topic]
         .join(" ").toLowerCase().includes(financeQuery)) &&
       (!financeTopic || book.topic === financeTopic) &&
-      (!financePlatform || book.platform === financePlatform)
+      (!financePlatform || (Array.isArray(book.channels)&&book.channels.length?book.channels:[book.platform]).includes(financePlatform))
     );
 
     $("#childrenCatalog").innerHTML = visibleChildren.length
