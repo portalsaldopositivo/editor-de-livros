@@ -44,6 +44,26 @@
 .cover-help{font-size:.8rem;color:#64736c;line-height:1.45}
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:5px}.choice-grid label{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #dfe8e3;border-radius:9px;background:#fbfcfa;font-size:.88rem;font-weight:500}.choice-grid input{width:17px;height:17px;accent-color:#173c35}
 @media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-panel{padding:15px}}
+
+.admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0 22px}
+.admin-nav button{border:1px solid #dfe8e3;border-radius:11px;padding:12px 10px;background:#fff;color:#35564b;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.admin-nav button[aria-selected="true"]{background:#173c35;color:#fff;border-color:#173c35}
+.admin-nav button span{display:block;font-size:.76rem;font-weight:500;opacity:.78;margin-top:3px}
+.admin-pane[hidden]{display:none}
+.admin-welcome{background:linear-gradient(120deg,#173c35,#2e6555);color:#fff;border-radius:17px;padding:23px;margin:18px 0}
+.admin-welcome h2{margin:0 0 7px;color:#fff}.admin-welcome p{margin:0;color:#e2eee8}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0}
+.admin-stat{background:#fff;border:1px solid #dfe8e3;border-radius:14px;padding:17px}
+.admin-stat strong{display:block;font-size:1.7rem;color:#173c35;line-height:1.2}.admin-stat span{font-size:.86rem;color:#64736c}
+.admin-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-shortcut{border:1px solid #dfe8e3;border-radius:13px;padding:17px;background:#fff}
+.admin-shortcut h3{margin:0 0 6px;color:#173c35}.admin-shortcut p{margin:0 0 12px;color:#64736c;font-size:.9rem}
+.admin-coming{border:1px dashed #cbd8d1;border-radius:15px;padding:24px;background:#fbfcfa}
+.admin-coming h2{margin-top:0;color:#173c35}.admin-coming p{color:#64736c;max-width:650px;line-height:1.6}
+.admin-coming .admin-status{margin-bottom:10px}
+@media(max-width:760px){.admin-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.admin-nav button{padding:10px 8px;font-size:.88rem}.admin-stat{padding:13px}.admin-stat strong{font-size:1.45rem}.admin-shortcuts{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -62,6 +82,29 @@
 </form>
 </section>
 <section id="adminApp" hidden>
+<nav class="admin-nav" aria-label="Secções administrativas">
+<button type="button" data-admin-tab="overview" aria-selected="true">Visão geral<span>Resumo da biblioteca</span></button>
+<button type="button" data-admin-tab="catalog" aria-selected="false">Catálogo<span>Adicionar e gerir livros</span></button>
+<button type="button" data-admin-tab="weekly" aria-selected="false">Livros da Semana<span>Destaques comerciais</span></button>
+<button type="button" data-admin-tab="club" aria-selected="false">Clube de Livros<span>Leituras gratuitas</span></button>
+<button type="button" data-admin-tab="partners" aria-selected="false">Parcerias<span>Divulgação e acordos</span></button>
+<button type="button" data-admin-tab="community" aria-selected="false">Leitores e comunidade<span>Opiniões e sugestões</span></button>
+<button type="button" data-admin-tab="settings" aria-selected="false">Configurações<span>Dados e preferências</span></button>
+</nav>
+<section id="overviewPane" class="admin-pane">
+<div class="admin-welcome"><h2>Bem-vinda à gestão da biblioteca</h2><p>Acompanha o catálogo e acede às principais ferramentas num só lugar.</p></div>
+<div class="admin-stats">
+<div class="admin-stat"><strong id="statTotal">—</strong><span>Total de livros</span></div>
+<div class="admin-stat"><strong id="statPublished">—</strong><span>Publicados</span></div>
+<div class="admin-stat"><strong id="statDrafts">—</strong><span>Rascunhos</span></div>
+<div class="admin-stat"><strong id="statFree">—</strong><span>Livros gratuitos</span></div>
+</div>
+<div class="admin-panel"><h2>Acesso rápido</h2><div class="admin-shortcuts">
+<div class="admin-shortcut"><h3>Gerir catálogo</h3><p>Adiciona livros, atualiza informações e controla a publicação.</p><button class="admin-btn" type="button" data-go-tab="catalog">Abrir catálogo</button></div>
+<div class="admin-shortcut"><h3>Livros da Semana</h3><p>Prepara a gestão dos destaques comerciais da página inicial.</p><button class="admin-btn secondary" type="button" data-go-tab="weekly">Ver secção</button></div>
+</div></div>
+</section>
+<section id="catalogPane" class="admin-pane" hidden>
 <section class="admin-panel">
 <div class="admin-top"><div><h2 id="formTitle">Adicionar livro</h2><p class="admin-muted">Os rascunhos ficam guardados e não aparecem no site público.</p></div><button id="newBookBtn" class="admin-btn secondary" type="button">Novo livro</button></div>
 <form id="bookForm">
@@ -103,8 +146,14 @@
 <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Livro</th><th>Coleção</th><th>Estado</th><th>Ações</th></tr></thead><tbody id="booksTable"><tr><td colspan="4">A carregar…</td></tr></tbody></table></div>
 </section>
 </section>
+<section id="weeklyPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Estrutura preparada</span><h2>Livros da Semana</h2><p>Esta área será dedicada aos destaques pagos: seleção de livros, ordem de apresentação, datas de destaque, prévias e ligações de compra. A gestão atual dos destaques continua disponível no formulário do catálogo.</p><button class="admin-btn secondary" type="button" data-go-tab="catalog">Ir para o catálogo</button></div></section>
+<section id="clubPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Clube de Livros</h2><p>Área para gerir livros completos gratuitos autorizados pelos autores, categorias, calendário de leitura, arquivo e moderação das participações.</p></div></section>
+<section id="partnersPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Parcerias</h2><p>Área para acompanhar propostas de divulgação, dados dos autores e editoras, modalidade de parceria, condições acordadas e estado de cada contacto. Os acordos continuarão a ser tratados por email ou WhatsApp.</p></div></section>
+<section id="communityPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Leitores e comunidade</h2><p>Área para gerir sugestões de livros, avaliações, comentários, respostas e moderação da comunidade.</p></div></section>
+<section id="settingsPane" class="admin-pane" hidden><div class="admin-panel admin-coming"><span class="admin-status draft">Próxima implementação</span><h2>Configurações</h2><p>Área para gerir informações institucionais da biblioteca, contactos públicos, preferências e acessos administrativos.</p></div></section>
+</section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-5"></script>
+<script src="./admin.js?v=20261213-6"></script>
 </body>
 </html>
