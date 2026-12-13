@@ -38,11 +38,10 @@
     </a>
   </div>
 </section>
-<section id="weeklyBooks" class="weekly-shelf">
-  <div class="shelf-heading"><div><p class="library-eyebrow" data-pt="EM DESTAQUE" data-en="FEATURED THIS WEEK">EM DESTAQUE</p><h2 data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</h2><p data-pt="Conheça os títulos em destaque desta semana." data-en="Discover this week's featured titles.">Conheça os títulos em destaque desta semana.</p></div><span class="shelf-count" data-pt="SELEÇÃO SEMANAL" data-en="WEEKLY SELECTION">SELEÇÃO SEMANAL</span></div>
+<section id="weeklyBooks" class="weekly-shelf library-intro">
+  <div class="shelf-heading"><div><p class="library-eyebrow" data-pt="SELEÇÃO ESPECIAL" data-en="SPECIAL SELECTION">SELEÇÃO ESPECIAL</p><h2 data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</h2><p data-pt="Prévia de livro pago" data-en="Paid book preview">Prévia de livro pago</p></div><span class="shelf-count" data-pt="ESCOLHIDOS POR NÓS" data-en="HANDPICKED">ESCOLHIDOS POR NÓS</span></div>
   <div id="weeklyCatalog" class="book-grid"></div>
 </section>
-<section class="library-intro" id="libraryCollections"><div><p class="library-eyebrow" data-pt="AS NOSSAS COLEÇÕES" data-en="OUR COLLECTIONS">AS NOSSAS COLEÇÕES</p><h2 data-pt="Uma biblioteca para cada fase da vida." data-en="A library for every stage of life.">Uma biblioteca para cada fase da vida.</h2></div><p data-pt="Escolha uma coleção e descubra livros para ler, aprender e dar o próximo passo." data-en="Choose a collection and discover books selected for reading, learning and taking your next step.">Escolha uma coleção e descubra livros para ler, aprender e dar o próximo passo.</p></section>
 <section class="collection-grid" aria-label="Coleções da biblioteca">
 <a class="collection-card collection-children" href="#childrenBooks" aria-label="Livros Infantis">
   <div class="collection-art children-art" aria-hidden="true">
@@ -73,5 +72,5 @@
 <script>
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…','Search children's books…'],financeSearch:['Pesquisar livros de finanças…','Search finance books…']};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
 </script>
-<script src="./storefront.js?v=20261213-3"></script>
+<script src="./storefront.js?v=20261213-4"></script>
 </body></html>
