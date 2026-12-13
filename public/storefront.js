@@ -40,6 +40,26 @@
       '" target="_blank" rel="noopener noreferrer">' + (book.isFree === true ? "Ler gratuitamente ↗" : "Ver livro ↗") + '</a></div></div></article>';
   }
 
+  function weeklyBookCard(book, kind) {
+    const free = kind === "free";
+    const category = kind === "children" ? "LIVROS INFANTIS" : kind === "finance" ? "FINANÇAS E RENDA EXTRA" : "LIVROS GRATUITOS";
+    const label = free ? "LIVRO COMPLETO" : "PRÉVIA";
+    const cover = book.cover
+      ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy">'
+      : fallbackCover(book);
+    const href = kind === "children" ? "./destaques-infantis.html?livro=" + encodeURIComponent(book.id) :
+      kind === "finance" ? "./destaques-financas.html?livro=" + encodeURIComponent(book.id) : "";
+    const action = free
+      ? '<button class="weekly-card-action" type="button" data-details="' + escapeHTML(book.id) + '">Ler gratuitamente</button>'
+      : '<a class="weekly-card-action" href="' + escapeHTML(href) + '">Ver prévia aqui</a>';
+    return '<article class="weekly-book-card"><div class="weekly-book-category">' + category +
+      '<span>' + label + '</span></div><a class="weekly-book-cover" ' +
+      (free ? 'href="#" data-weekly-free="' + escapeHTML(book.id) + '"' : 'href="' + escapeHTML(href) + '"') +
+      ' aria-label="Abrir ' + escapeHTML(book.title) + '">' + cover + '</a><div class="weekly-book-info"><h4>' +
+      escapeHTML(book.title) + '</h4><p>' + escapeHTML(book.author || "Autora independente") +
+      '</p>' + action + '</div></article>';
+  }
+
   function empty(message) {
     return '<div class="catalog-empty"><span>✧</span><h3>' +
       escapeHTML(message) + '</h3><p>Novos títulos serão apresentados aqui à medida que forem publicados.</p></div>';
@@ -54,9 +74,9 @@
     $("#weeklyChildrenCount").textContent = weeklyChildren.length + " LIVROS";
     $("#weeklyFinanceCount").textContent = weeklyFinance.length + " LIVROS";
     $("#weeklyFreeCount").textContent = freeBooks.length + " LIVROS";
-    $("#weeklyChildrenCatalog").innerHTML = weeklyChildren.length ? weeklyChildren.map(bookCard).join("") : empty("As próximas prévias infantis serão destacadas aqui.");
-    $("#weeklyFinanceCatalog").innerHTML = weeklyFinance.length ? weeklyFinance.map(bookCard).join("") : empty("As próximas prévias de finanças serão destacadas aqui.");
-    $("#weeklyFreeCatalog").innerHTML = freeBooks.length ? freeBooks.map(bookCard).join("") : empty("Ainda não há livros completos gratuitos.");
+    $("#weeklyChildrenCatalog").innerHTML = weeklyChildren.length ? weeklyChildren.map(book => weeklyBookCard(book, "children")).join("") : empty("As próximas prévias infantis serão destacadas aqui.");
+    $("#weeklyFinanceCatalog").innerHTML = weeklyFinance.length ? weeklyFinance.map(book => weeklyBookCard(book, "finance")).join("") : empty("As próximas prévias de finanças serão destacadas aqui.");
+    $("#weeklyFreeCatalog").innerHTML = freeBooks.length ? freeBooks.map(book => weeklyBookCard(book, "free")).join("") : empty("Ainda não há livros completos gratuitos.");
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
     const childQuery = $("#childrenSearch").value.trim().toLowerCase();
