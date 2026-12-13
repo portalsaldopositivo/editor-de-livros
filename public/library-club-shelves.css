@@ -1,0 +1,39 @@
+.club-book-section{margin:34px 0 48px}
+.club-books-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.club-books-heading .club-kicker{margin-bottom:8px}
+.club-books-heading h2{font:500 clamp(25px,4vw,34px)/1.15 Georgia,serif;color:var(--club-forest);margin:0 0 7px}
+.club-books-heading>div>p:last-child{font-size:13px;line-height:1.65;color:var(--club-muted);margin:0}
+.club-books-count{white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:1px;color:#617168;background:#edf2ed;border-radius:30px;padding:8px 11px}
+.club-shelf-rows{display:grid;gap:27px}
+.club-book-shelf-row{position:relative;padding:12px 12px 22px;background:linear-gradient(180deg,#f3f4ef,#e9eee8);border:1px solid #dfe6df;border-radius:13px;box-shadow:inset 0 1px #fff,0 7px 18px #193d2e0a}
+.club-book-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative;z-index:1}
+.club-book{display:grid;grid-template-columns:minmax(74px,104px) minmax(0,1fr);min-width:0;min-height:148px;overflow:hidden;border-radius:5px 5px 2px 2px;background:#fff;box-shadow:0 4px 10px #182c201c}
+.club-book-cover{display:block;width:100%;height:100%;min-height:148px;padding:0;border:0;background:#f4f4ef;cursor:pointer}
+.club-book-cover img{display:block;width:100%;height:100%;min-height:148px;object-fit:contain}
+.club-cover-fallback{height:100%;min-height:148px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;padding:9px;background:#e9eee8;color:#28493e;text-align:center;font:600 12px/1.3 Georgia,serif}
+.club-cover-fallback small{font:10px system-ui,sans-serif}
+.club-book-info{min-width:0;padding:9px 9px 10px;display:flex;flex-direction:column;align-items:flex-start}
+.club-book-info h3{font:600 13px/1.3 Georgia,serif;color:#243b32;margin:7px 0 4px;overflow-wrap:anywhere}
+.club-book-author{font-size:10px;color:#6c7770;margin:0 0 6px}
+.club-book-description{font-size:10px;line-height:1.45;color:#68736c;margin:0 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.club-paid-label,.club-free-label{font-size:8px;font-weight:800;letter-spacing:.035em;padding:5px 6px;border-radius:20px}
+.club-paid-label{color:#89652d;background:#f5eddf}
+.club-free-label{color:#286148;background:#e4f1e7}
+.club-read-button{display:inline-flex;align-items:center;justify-content:center;margin-top:auto;padding:7px 9px;border:0;border-radius:5px;background:#173c35;color:#fff;text-decoration:none;font:700 9px system-ui,sans-serif;cursor:pointer}
+.club-wood-shelf{position:absolute;z-index:0;left:0;right:0;bottom:7px;height:10px;border-radius:2px;background:linear-gradient(180deg,#c39a68,#946b43 58%,#765333);box-shadow:0 3px 0 #60442e,0 5px 8px #3d2b1b20}
+.club-shelf-empty{min-height:92px;display:grid;place-items:center;padding:18px;text-align:center;color:#78847c;font-size:12px;border:1px dashed #cbd6ce;border-radius:10px;background:#f3f5f1}
+.club-free-section{padding-top:8px}
+.club-reader-dialog{width:min(760px,calc(100% - 24px));max-height:88vh;padding:0;border:1px solid #dce5dd;border-radius:15px;background:#fbfaf6;color:#26332f;box-shadow:0 20px 70px #0005}
+.club-reader-dialog::backdrop{background:#12251fcc}
+.club-reader-head{position:sticky;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px 22px;background:#173c35;color:#fff}
+.club-reader-head .club-kicker{margin-bottom:8px}
+.club-reader-head h2{font:500 25px/1.2 Georgia,serif;margin:0 0 5px}
+.club-reader-head p{font-size:12px;color:#dce8df;margin:0}
+.club-reader-close{width:34px;height:34px;border:1px solid #ffffff55;border-radius:50%;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.club-reader-content{padding:20px 22px;overflow-wrap:anywhere}
+.club-reader-chapter{padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid #e2e8e2}
+.club-reader-chapter h3{font:600 18px Georgia,serif;color:#173c35;margin:0 0 12px}
+.club-reader-chapter div{font-size:14px;line-height:1.85;white-space:normal}
+.club-buy-link{margin:0 22px 22px;padding:11px 15px;font-size:12px}
+@media(max-width:850px){.club-book-grid{gap:8px}.club-book{grid-template-columns:1fr;grid-template-rows:125px auto}.club-book-cover,.club-book-cover img,.club-cover-fallback{height:125px;min-height:125px}.club-book-info{padding:8px}.club-book-info h3{font-size:12px}}
+@media(max-width:520px){.club-shell{width:calc(100% - 22px)}.club-books-heading{align-items:flex-start;gap:8px}.club-books-heading h2{font-size:23px}.club-books-heading>div>p:last-child{font-size:11px}.club-books-count{font-size:8px;padding:7px}.club-book-shelf-row{padding:8px 6px 20px}.club-book-grid{gap:6px}.club-book{grid-template-rows:105px auto;min-height:0}.club-book-cover,.club-book-cover img,.club-cover-fallback{height:105px;min-height:105px}.club-book-info{padding:6px}.club-book-info h3{font-size:10px;line-height:1.25}.club-book-author{font-size:9px}.club-book-description{font-size:9px;-webkit-line-clamp:2}.club-paid-label,.club-free-label{font-size:7px;padding:4px}.club-read-button{font-size:8px;padding:6px 5px}.club-reader-head{padding:16px}.club-reader-content{padding:16px}}
