@@ -43,8 +43,9 @@
   }
 
   function render() {
-    const children = books.filter((book) => book.category === "children");
-    const finance = books.filter((book) => book.category === "finance");
+    const children = books.filter((book) => !book.isFree && book.category === "children");
+    const finance = books.filter((book) => !book.isFree && book.category === "finance");
+    const freeBooks = books.filter((book) => book.isFree === true);
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
     const childQuery = $("#childrenSearch").value.trim().toLowerCase();
@@ -68,19 +69,18 @@
     );
 
     $("#childrenCatalog").innerHTML = visibleChildren.length
-      ? visibleChildren.sort((a, b) => Number(b.featured) - Number(a.featured)).map(bookCard).join("")
+      ? visibleChildren.sort((a, b) => Number(b.weekly) - Number(a.weekly) || Number(b.featured) - Number(a.featured)).map(bookCard).join("")
       : empty(children.length ? "Não existem livros que correspondam a estes filtros." : "Os primeiros livros infantis estarão disponíveis em breve.");
     $("#financeCatalog").innerHTML = visibleFinance.length
-      ? visibleFinance.sort((a, b) => Number(b.featured) - Number(a.featured)).map(bookCard).join("")
+      ? visibleFinance.sort((a, b) => Number(b.weekly) - Number(a.weekly) || Number(b.featured) - Number(a.featured)).map(bookCard).join("")
       : empty(finance.length ? "Não existem livros que correspondam a estes filtros." : "A coleção de finanças e renda extra está a crescer.");
 
-    const weeklyShelf = document.querySelector("#weeklyBooks .book-grid");
-    const weeklyBooks = books.filter((book) => book.weekly === true);
-    if (weeklyShelf) {
-      weeklyShelf.innerHTML = weeklyBooks.length
-        ? weeklyBooks.map(bookCard).join("")
-        : empty("Ainda não há livros selecionados para esta semana.");
-    }
+    const freeShelf = $("#freeBooksCatalog");
+    const freeCount = $("#freeCount");
+    if (freeCount) freeCount.textContent = freeBooks.length + " LIVROS";
+    if (freeShelf) freeShelf.innerHTML = freeBooks.length
+      ? freeBooks.sort((a, b) => Number(b.weekly) - Number(a.weekly) || Number(b.featured) - Number(a.featured)).map(bookCard).join("")
+      : empty("Ainda não há livros totalmente grátis disponíveis.");
   }
 
   function showDetails(id) {
@@ -92,7 +92,7 @@
       : '<div class="detail-cover detail-fallback">' + escapeHTML(book.title) + "</div>";
     $("#bookDetailsContent").innerHTML = '<div class="detail-layout">' + cover +
       '<div><p class="library-eyebrow">' +
-      (book.category === "children" ? "LIVROS INFANTIS" : "FINANÇAS E RENDA EXTRA") +
+      ({children:"LIVROS INFANTIS",finance:"FINANÇAS E RENDA EXTRA",fiction:"FICÇÃO",romance:"ROMANCE",other:"OUTRAS LEITURAS"}[book.category] || "LIVRO DIGITAL") +
       '</p><h2>' + escapeHTML(book.title) + '</h2><p class="detail-author">Por ' +
       escapeHTML(book.author || "Autor independente") + '</p><p>' +
       escapeHTML(book.description) + '</p><div class="detail-meta">' +
@@ -114,6 +114,7 @@
   async function load() {
     $("#childrenCatalog").innerHTML = empty("A carregar livros publicados…");
     $("#financeCatalog").innerHTML = empty("A carregar livros publicados…");
+    if ($("#freeBooksCatalog")) $("#freeBooksCatalog").innerHTML = empty("A carregar livros gratuitos…");
     try {
       const response = await fetch(API + "/api/public/books", {
         headers: { accept: "application/json" },
@@ -128,6 +129,7 @@
       console.error("Could not load the published library:", error);
       $("#childrenCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
       $("#financeCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
+      if ($("#freeBooksCatalog")) $("#freeBooksCatalog").innerHTML = empty("A biblioteca está temporariamente indisponível. Tente novamente dentro de instantes.");
     }
   }
 
