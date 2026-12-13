@@ -1,0 +1,15 @@
+/* Rodapé institucional — Biblioteca Digital */
+.library-footer{display:block!important;max-width:none!important;margin:0!important;padding:0!important;background:#102f29;color:#e8eee9;font-size:14px}
+.library-footer .footer-main{width:min(1160px,calc(100% - 40px));margin:auto;padding:54px 0 38px;display:grid;grid-template-columns:1.5fr 1fr 1.15fr .8fr;gap:38px}
+.library-footer .footer-brand-name{display:inline-block;color:#f3d59a;text-decoration:none;font:600 25px/1.25 Georgia,serif;letter-spacing:.2px}
+.library-footer .footer-brand p{max-width:330px;color:#c1d0c8;font-size:13px;line-height:1.8;margin:15px 0}
+.library-footer .footer-trust-note{display:inline-block;padding:8px 11px;border:1px solid #ffffff24;border-radius:7px;color:#e5d1a9;font-size:11px}
+.library-footer .footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.library-footer .footer-column h2{margin:3px 0 8px;color:#f1d39a;font-size:12px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.library-footer .footer-column a{color:#d0dcd5;text-decoration:none;font-size:13px;line-height:1.5;transition:color .18s ease}
+.library-footer .footer-column a:hover,.library-footer .footer-column a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.library-footer .footer-disclosure{width:min(1160px,calc(100% - 40px));margin:0 auto;padding:17px 0;border-top:1px solid #ffffff20;color:#aebfb5;font-size:11px;line-height:1.7}
+.library-footer .footer-bottom{width:min(1160px,calc(100% - 40px));margin:auto;padding:17px 0 22px;border-top:1px solid #ffffff20;display:flex;justify-content:space-between;gap:14px;color:#aebfb5}
+.library-footer .footer-bottom small,.library-footer .footer-bottom span{font-size:11px;line-height:1.6}
+@media(max-width:760px){.library-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 22px;padding:38px 0 28px}.library-footer .footer-brand{grid-column:1/-1}.library-footer .footer-brand p{max-width:440px}}
+@media(max-width:430px){.library-footer .footer-main,.library-footer .footer-disclosure,.library-footer .footer-bottom{width:calc(100% - 32px)}.library-footer .footer-main{gap:25px 14px}.library-footer .footer-column h2{font-size:10px;letter-spacing:.8px}.library-footer .footer-column a{font-size:12px}.library-footer .footer-bottom{flex-direction:column;gap:5px}}
