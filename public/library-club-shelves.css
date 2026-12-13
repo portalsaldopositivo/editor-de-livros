@@ -37,3 +37,6 @@
 .club-buy-link{margin:0 22px 22px;padding:11px 15px;font-size:12px}
 @media(max-width:850px){.club-book-grid{gap:8px}.club-book{grid-template-columns:1fr;grid-template-rows:125px auto}.club-book-cover,.club-book-cover img,.club-cover-fallback{height:125px;min-height:125px}.club-book-info{padding:8px}.club-book-info h3{font-size:12px}}
 @media(max-width:520px){.club-shell{width:calc(100% - 22px)}.club-books-heading{align-items:flex-start;gap:8px}.club-books-heading h2{font-size:23px}.club-books-heading>div>p:last-child{font-size:11px}.club-books-count{font-size:8px;padding:7px}.club-book-shelf-row{padding:8px 6px 20px}.club-book-grid{gap:6px}.club-book{grid-template-rows:105px auto;min-height:0}.club-book-cover,.club-book-cover img,.club-cover-fallback{height:105px;min-height:105px}.club-book-info{padding:6px}.club-book-info h3{font-size:10px;line-height:1.25}.club-book-author{font-size:9px}.club-book-description{font-size:9px;-webkit-line-clamp:2}.club-paid-label,.club-free-label{font-size:7px;padding:4px}.club-read-button{font-size:8px;padding:6px 5px}.club-reader-head{padding:16px}.club-reader-content{padding:16px}}
+
+/* Remove a antiga prateleira decorativa vazia: agora as prateleiras são preenchidas pelo catálogo real. */
+.club-category-page:after{display:none}
