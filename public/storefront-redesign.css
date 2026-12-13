@@ -564,3 +564,9 @@ body.menu-open{overflow:hidden}
 .side-menu-links>a.side-menu-sub-link:hover{background:#edf2e9}
 .library-side-menu .language-switch{min-height:44px;padding:0 17px;border:1px solid #cbd8c9;border-radius:12px;background:#e8eee5;color:#23483c;font-weight:800;letter-spacing:.5px}
 .menu-close{border:1px solid #dce4da}
+
+
+/* Metadados comerciais visíveis nos cartões da página inicial */
+.book-card-meta{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 11px}
+.book-card-meta span{display:inline-block;padding:5px 8px;border:1px solid #e1e8df;border-radius:7px;background:#f7f8f4;color:#53645a;font-size:10px;line-height:1.35}
+.book-card-meta b{color:#25483b;font-weight:800}
