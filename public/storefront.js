@@ -42,12 +42,12 @@
   function render() {
     const children = books.filter((book) => book.category === "children");
     const finance = books.filter((book) => book.category === "finance");
-    const weekly = books.filter((book) => book.weekly === true && book.isFree !== true);
+    const weekly = books.filter((book) => book.isFree !== true && (book.weekly === true || book.featured === true));
     $("#childrenCount").textContent = children.length + " LIVROS";
     $("#financeCount").textContent = finance.length + " LIVROS";
     $("#weeklyCatalog").innerHTML = weekly.length
       ? weekly.map(bookCard).join("")
-      : empty("Os livros em destaque desta semana serão apresentados aqui.");
+      : empty("Os livros pagos selecionados de Infantis e Finanças aparecem aqui.");
 
     const childQuery = $("#childrenSearch").value.trim().toLowerCase();
     const childAge = $("#childrenAge").value;
@@ -105,7 +105,7 @@
   async function load() {
     $("#childrenCatalog").innerHTML = empty("A carregar livros publicados…");
     $("#financeCatalog").innerHTML = empty("A carregar livros publicados…");
-    $("#weeklyCatalog").innerHTML = empty("A carregar livros em destaque…");
+    $("#weeklyCatalog").innerHTML = empty("A carregar livros da semana…");
     try {
       const response = await fetch(API + "/api/public/books", {
         headers: { accept: "application/json" },
