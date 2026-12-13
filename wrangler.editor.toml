@@ -1,5 +1,7 @@
 name = "editor-de-livros"
+main = "src/editor-worker.js"
 compatibility_date = "2026-12-12"
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
