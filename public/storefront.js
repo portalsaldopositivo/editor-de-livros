@@ -25,7 +25,7 @@
       '"><button class="book-open" type="button" data-details="' +
       escapeHTML(book.id) + '" aria-label="View ' + escapeHTML(book.title) + '">' +
       cover + '</button><div class="book-card-copy">' +
-      (book.weekly ? '<span class="featured-label">DESTAQUE DA SEMANA</span>' : "") +
+      
       (book.isFree === true ? '<span class="free-book-badge">TOTALMENTE GRÁTIS</span>' : (book.weekly && ["children","finance"].includes(book.category) ? '<span class="preview-label">PRÉVIA GRATUITA</span>' : '<span class="preview-label">LIVRO PAGO · SEM PRÉVIA</span>')) +
       '<span class="book-topic">' + escapeHTML(book.topic || "LIVRO DIGITAL") +
       '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
