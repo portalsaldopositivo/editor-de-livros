@@ -1,70 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#173c35">
-  <meta name="description" content="Discover digital books for curious minds, growing families and smarter finances.">
-  <title>The Digital Book Library</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173c35">
+<meta name="description" content="Descubra livros digitais para crianças, famílias e uma vida financeira mais consciente.">
+<title>Biblioteca Digital | Histórias, conhecimento e novas ideias</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./storefront-redesign.css">
 </head>
 <body>
-  <main class="shell">
-    <section id="libraryView" class="library-view">
-      <nav class="library-nav" aria-label="Main navigation">
-        <a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Partners</a>
-        
-      </nav>
-      <section id="libraryHome" class="library-hero">
-        <div class="library-hero-copy">
-          <p class="library-eyebrow">A WORLD OF STORIES &amp; IDEAS</p>
-          <h1>Find your next<br><em>good read.</em></h1>
-          <p>Explore practical guides, inspiring stories and digital books created to make learning, creativity and everyday life a little better.</p>
-          <a class="library-cta" href="#libraryCollections">Explore the library <span>→</span></a>
-        </div>
-        <div class="library-hero-art" aria-hidden="true">
-          <div class="hero-book hero-book-one"><span>STORIES<br>TO GROW</span></div>
-          <div class="hero-book hero-book-two"><span>IDEAS<br>THAT WORK</span></div>
-          <div class="hero-book hero-book-three"><span>READ.<br>LEARN.<br>CREATE.</span></div>
-          <span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✧</span>
-        </div>
-      </section>
-      <section class="library-intro" id="libraryCollections">
-        <div><p class="library-eyebrow">THE COLLECTIONS</p><h2>A library for every stage of life.</h2></div>
-        <p>Choose a collection and discover books selected for reading, learning and taking your next step.</p>
-      </section>
-      <section class="collection-grid">
-        <a class="collection-card collection-children" href="#childrenBooks">
-          <div class="collection-art children-art"><span class="art-sun"></span><span class="art-book">Once<br>Upon<br>a Time</span><span class="art-star">✦</span></div>
-          <div class="collection-copy"><span class="collection-kicker">IMAGINATION · LEARNING · FUN</span><h3>Children's Books</h3><p>Stories, activity books and learning adventures for young readers.</p><span class="collection-link">Explore children's books →</span></div>
-        </a>
-        <a class="collection-card collection-finance" href="#financeBooks">
-          <div class="collection-art finance-art"><span class="finance-circle"></span><span class="finance-book">MONEY<br>MADE<br>SMARTER</span><span class="finance-leaf">✳</span></div>
-          <div class="collection-copy"><span class="collection-kicker">MONEY · BUSINESS · GROWTH</span><h3>Finance &amp; Extra Income</h3><p>Practical guides for saving, managing money and building new income streams.</p><span class="collection-link">Explore finance books →</span></div>
-        </a>
-      </section>
-      <section id="childrenBooks" class="shelf-section catalog-section">
-        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 01</p><h2>Children's Books</h2><p>Little books. Big imaginations.</p></div><span class="shelf-count" id="childrenCount">0 TITLES</span></div>
-        <div class="catalog-toolbar"><input id="childrenSearch" type="search" placeholder="Search children's books…" aria-label="Search children's books"><select id="childrenAge" aria-label="Filter by age"><option value="">All ages</option><option value="0-3">0–3 years</option><option value="4-6">4–6 years</option><option value="7-9">7–9 years</option><option value="10-12">10–12 years</option><option value="13+">13+ years</option></select><select id="childrenGenre" aria-label="Filter by genre"><option value="">All types</option><option value="Story">Stories</option><option value="Activity">Activity books</option><option value="Learning">Learning</option><option value="Coloring">Coloring books</option></select></div>
-        <div id="childrenCatalog" class="book-grid"></div>
-      </section>
-      <section id="financeBooks" class="shelf-section finance-shelf catalog-section">
-        <div class="shelf-heading"><div><p class="library-eyebrow">COLLECTION 02</p><h2>Finance &amp; Extra Income</h2><p>Practical knowledge for everyday progress.</p></div><span class="shelf-count" id="financeCount">0 TITLES</span></div>
-        <div class="catalog-toolbar"><input id="financeSearch" type="search" placeholder="Search finance and business books…" aria-label="Search finance books"><select id="financeTopic" aria-label="Filter by topic"><option value="">All topics</option><option value="Personal Finance">Personal finance</option><option value="Saving">Saving</option><option value="Extra Income">Extra income</option><option value="Business">Small business</option><option value="Marketing">Marketing</option></select><select id="financePlatform" aria-label="Filter by platform"><option value="">All platforms</option><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Other</option></select></div>
-        <div id="financeCatalog" class="book-grid"></div>
-      </section>
-      
-      <dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Close">×</button><div id="bookDetailsContent"></div></dialog>
-      <section id="partnerSpace" class="partner-section">
-        <div class="partner-copy"><p class="library-eyebrow">PARTNER CORNER</p><h2>Useful finds from our partners.</h2><p>Recommended resources and selected partner offers will appear here. Sponsored and affiliate content will always be clearly identified.</p></div>
-        <div class="partner-banner"><span>PARTNER FEATURE</span><strong>Your next useful discovery could be here.</strong><small>Affiliate and partner placements</small></div>
-      </section>
-      <section class="library-about"><div><p class="library-eyebrow">ABOUT THE LIBRARY</p><h2>Good books open new possibilities.</h2></div><p>The Digital Book Library brings digital titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.</p></section>
-      <footer class="library-footer"><div><strong>The Digital Book Library</strong><p>Stories, knowledge and practical ideas — all in one place.</p></div><div class="footer-links"><a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Contact</a></div><small>© <span id="currentYear"></span> The Digital Book Library. All rights reserved.</small></footer>
-    </section>
-  </main>
-  <script src="./storefront.js?v=20261213-1"></script>
-</body>
-</html>
+<main class="shell"><section id="libraryView" class="library-view">
+<nav class="library-nav" aria-label="Navegação principal">
+<a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
+<button class="language-switch" id="languageSwitch" type="button" aria-label="Mudar idioma">PT | EN</button>
+</nav>
+<section id="libraryHome" class="library-hero">
+<div class="library-hero-copy"><p class="library-eyebrow" data-pt="UM UNIVERSO DE HISTÓRIAS E IDEIAS" data-en="A WORLD OF STORIES & IDEAS">UM UNIVERSO DE HISTÓRIAS E IDEIAS</p>
+<h1 data-pt="Encontre a sua próxima\nboa leitura." data-en="Find your next\ngood read.">Encontre a sua próxima<br><em>boa leitura.</em></h1>
+<p data-pt="Explore histórias inspiradoras, livros práticos e conteúdos digitais para aprender, criar e transformar o dia a dia." data-en="Explore inspiring stories, practical guides and digital books created to make learning, creativity and everyday life better.">Explore histórias inspiradoras, livros práticos e conteúdos digitais para aprender, criar e transformar o dia a dia.</p>
+<a class="library-cta" href="#libraryCollections"><span data-pt="Explorar a biblioteca" data-en="Explore the library">Explorar a biblioteca</span><span>→</span></a></div>
+<div class="library-hero-art" aria-hidden="true"><div class="hero-book hero-book-one">HISTÓRIAS<br>PARA CRESCER</div><div class="hero-book hero-book-two">IDEIAS<br>QUE INSPIRAM</div><div class="hero-book hero-book-three">LER.<br>APRENDER.<br>CRIAR.</div><span class="hero-spark hero-spark-one">✦</span><span class="hero-spark hero-spark-two">✧</span></div>
+</section>
+<section class="library-intro" id="libraryCollections"><div><p class="library-eyebrow" data-pt="AS NOSSAS COLEÇÕES" data-en="OUR COLLECTIONS">AS NOSSAS COLEÇÕES</p><h2 data-pt="Uma biblioteca para cada fase da vida." data-en="A library for every stage of life.">Uma biblioteca para cada fase da vida.</h2></div><p data-pt="Escolha uma coleção e descubra livros para ler, aprender e dar o próximo passo." data-en="Choose a collection and discover books selected for reading, learning and taking your next step.">Escolha uma coleção e descubra livros para ler, aprender e dar o próximo passo.</p></section>
+<section class="collection-grid">
+<a class="collection-card collection-children" href="#childrenBooks"><div class="collection-art children-art"><span class="art-sun"></span><span class="art-book">ERA UMA<br>VEZ...</span><span class="art-star">✦</span></div><div class="collection-copy"><span class="collection-kicker" data-pt="IMAGINAÇÃO · APRENDIZAGEM · DIVERSÃO" data-en="IMAGINATION · LEARNING · FUN">IMAGINAÇÃO · APRENDIZAGEM · DIVERSÃO</span><h3 data-pt="Livros Infantis" data-en="Children's Books">Livros Infantis</h3><p data-pt="Histórias, atividades e aventuras de aprendizagem para pequenos leitores." data-en="Stories, activity books and learning adventures for young readers.">Histórias, atividades e aventuras de aprendizagem para pequenos leitores.</p><span class="collection-link" data-pt="Explorar livros infantis →" data-en="Explore children's books →">Explorar livros infantis →</span></div></a>
+<a class="collection-card collection-finance" href="#financeBooks"><div class="collection-art finance-art"><span class="finance-circle"></span><span class="finance-book">DINHEIRO<br>COM<br>INTELIGÊNCIA</span><span class="finance-leaf">✳</span></div><div class="collection-copy"><span class="collection-kicker" data-pt="DINHEIRO · NEGÓCIOS · CRESCIMENTO" data-en="MONEY · BUSINESS · GROWTH">DINHEIRO · NEGÓCIOS · CRESCIMENTO</span><h3 data-pt="Finanças e Renda Extra" data-en="Finance & Extra Income">Finanças e Renda Extra</h3><p data-pt="Guias práticos para poupar, gerir dinheiro e construir novas fontes de rendimento." data-en="Practical guides for saving, managing money and building new income streams.">Guias práticos para poupar, gerir dinheiro e construir novas fontes de rendimento.</p><span class="collection-link" data-pt="Explorar livros de finanças →" data-en="Explore finance books →">Explorar livros de finanças →</span></div></a>
+</section>
+<section id="childrenBooks" class="shelf-section catalog-section"><div class="shelf-heading"><div><p class="library-eyebrow" data-pt="COLEÇÃO 01" data-en="COLLECTION 01">COLEÇÃO 01</p><h2 data-pt="Livros Infantis" data-en="Children's Books">Livros Infantis</h2><p data-pt="Pequenos livros. Grandes imaginações." data-en="Little books. Big imaginations.">Pequenos livros. Grandes imaginações.</p></div><span class="shelf-count" id="childrenCount">0 LIVROS</span></div>
+<div class="catalog-toolbar"><input id="childrenSearch" type="search" placeholder="Pesquisar livros infantis…" aria-label="Pesquisar livros infantis"><select id="childrenAge" aria-label="Filtrar por idade"><option value="">Todas as idades</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select><select id="childrenGenre" aria-label="Filtrar por género"><option value="">Todos os tipos</option><option value="Story">Histórias</option><option value="Activity">Atividades</option><option value="Learning">Aprendizagem</option><option value="Coloring">Colorir</option></select></div><div id="childrenCatalog" class="book-grid"></div></section>
+<section id="financeBooks" class="shelf-section finance-shelf catalog-section"><div class="shelf-heading"><div><p class="library-eyebrow" data-pt="COLEÇÃO 02" data-en="COLLECTION 02">COLEÇÃO 02</p><h2 data-pt="Finanças e Renda Extra" data-en="Finance & Extra Income">Finanças e Renda Extra</h2><p data-pt="Conhecimento prático para progredir todos os dias." data-en="Practical knowledge for everyday progress.">Conhecimento prático para progredir todos os dias.</p></div><span class="shelf-count" id="financeCount">0 LIVROS</span></div>
+<div class="catalog-toolbar"><input id="financeSearch" type="search" placeholder="Pesquisar livros de finanças…" aria-label="Pesquisar livros de finanças"><select id="financeTopic" aria-label="Filtrar por tema"><option value="">Todos os temas</option><option value="Personal Finance">Finanças pessoais</option><option value="Saving">Poupança</option><option value="Extra Income">Renda extra</option><option value="Business">Pequenos negócios</option><option value="Marketing">Marketing</option></select><select id="financePlatform" aria-label="Filtrar por plataforma"><option value="">Todas as plataformas</option><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Outra</option></select></div><div id="financeCatalog" class="book-grid"></div></section>
+<dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Fechar">×</button><div id="bookDetailsContent"></div></dialog>
+<section id="partnerSpace" class="partner-section"><div class="partner-copy"><p class="library-eyebrow" data-pt="PROGRAMA DE PARCEIROS" data-en="PARTNER PROGRAM">PROGRAMA DE PARCEIROS</p><h2 data-pt="Recomende livros. Partilhe oportunidades. Ganhe comissões." data-en="Recommend books. Share opportunities. Earn commissions.">Recomende livros. Partilhe oportunidades. Ganhe comissões.</h2><p data-pt="Estamos a preparar um programa para afiliados de diferentes plataformas, incluindo Hotmart, e parceiros diretos. Em breve, encontrará aqui as condições, os materiais e as formas de participação." data-en="We are preparing a program for affiliates across platforms, including Hotmart, and direct partners. Program terms, resources and participation details will be published here soon.">Estamos a preparar um programa para afiliados de diferentes plataformas, incluindo Hotmart, e parceiros diretos. Em breve, encontrará aqui as condições, os materiais e as formas de participação.</p></div><div class="partner-banner"><span data-pt="EM PREPARAÇÃO" data-en="COMING SOON">EM PREPARAÇÃO</span><strong data-pt="Faça parte da próxima etapa da biblioteca." data-en="Be part of the library's next chapter.">Faça parte da próxima etapa da biblioteca.</strong><small data-pt="Afiliados Hotmart e parceiros diretos" data-en="Hotmart affiliates and direct partners">Afiliados Hotmart e parceiros diretos</small></div></section>
+<section class="library-about"><div><p class="library-eyebrow" data-pt="SOBRE A BIBLIOTECA" data-en="ABOUT THE LIBRARY">SOBRE A BIBLIOTECA</p><h2 data-pt="Boas leituras abrem novas possibilidades." data-en="Good books open new possibilities.">Boas leituras abrem novas possibilidades.</h2></div><p data-pt="A Biblioteca Digital reúne livros para diferentes leitores num espaço simples de explorar. Escolha um título, conheça os seus detalhes e continue para a plataforma onde está disponível." data-en="The Digital Book Library brings titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.">A Biblioteca Digital reúne livros para diferentes leitores num espaço simples de explorar. Escolha um título, conheça os seus detalhes e continue para a plataforma onde está disponível.</p></section>
+<footer class="library-footer"><div><strong data-pt="Biblioteca Digital" data-en="Digital Book Library">Biblioteca Digital</strong><p data-pt="Histórias, conhecimento e ideias práticas num só lugar." data-en="Stories, knowledge and practical ideas — all in one place.">Histórias, conhecimento e ideias práticas num só lugar.</p></div><div class="footer-links"><a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a></div><small>© <span id="currentYear"></span> Biblioteca Digital. Todos os direitos reservados.</small></footer>
+</section></main>
+<script>
+(()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…','Search children's books…'],financeSearch:['Pesquisar livros de finanças…','Search finance books…']};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
+</script>
+<script src="./storefront.js?v=20261213-2"></script>
+</body></html>
