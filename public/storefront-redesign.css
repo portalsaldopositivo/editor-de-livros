@@ -418,3 +418,32 @@
 @media(max-width:390px){
   .library-hero-art{opacity:.52!important}
 }
+
+
+/* Estante editorial dos livros destacados da semana */
+.weekly-shelf{
+  padding:34px 0 48px;
+  margin:0 0 48px;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  scroll-margin-top:18px;
+}
+.weekly-shelf .shelf-heading{margin-bottom:20px}
+.weekly-shelf .book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.shelf-preview-note{
+  display:inline-flex;
+  align-items:center;
+  margin:9px 0 0!important;
+  padding:6px 10px;
+  border:1px solid #e5d5b4;
+  border-radius:20px;
+  background:#fbf5e9;
+  color:#8b6938!important;
+  font-size:11px!important;
+  font-weight:750;
+  letter-spacing:.02em;
+}
+@media(max-width:760px){
+  .weekly-shelf{padding:28px 15px 36px;margin-bottom:38px}
+  .weekly-shelf .book-grid{grid-template-columns:1fr}
+}
