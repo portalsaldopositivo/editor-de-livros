@@ -81,3 +81,32 @@
  .promo-banner{height:135px}
  .promo-library-cta{justify-self:end}
 }
+
+
+/* Banners de parceria compactos, sem imagem de fundo. */
+.hero-promo-row{display:flex;justify-content:flex-start;margin:0 0 54px;padding:0}
+.promo-banners{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:13px;width:min(100%,453px)}
+.promo-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;height:82px;overflow:hidden;border-radius:13px;padding:12px 14px;text-decoration:none;box-shadow:0 5px 16px #183c2d12;transition:transform .18s ease,box-shadow .18s ease}
+.promo-banner:hover{transform:translateY(-2px);box-shadow:0 9px 20px #183c2d1c}
+.promo-banner:before{content:"";position:absolute;z-index:-1;width:105px;height:105px;border:1px solid currentColor;border-radius:50%;opacity:.18;right:-34px;top:-45px}
+.promo-banner:after{content:"";position:absolute;z-index:-1;width:58px;height:58px;border:1px solid currentColor;border-radius:50%;opacity:.16;left:-23px;bottom:-29px}
+.promo-hotmart{color:#fff;background:linear-gradient(125deg,#ff9638,#f15b24);border:1px solid #e95b25}
+.promo-direct{color:#245747;background:linear-gradient(125deg,#f0f6ed,#d6e8d7);border:1px solid #c8ddca}
+.promo-mark{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border:1px solid currentColor;border-radius:10px;background:#ffffff20;font:800 17px Georgia,serif}
+.promo-direct .promo-mark{background:#ffffff80}
+.promo-label{position:static;display:inline;font-size:clamp(12px,1.25vw,14px);line-height:1.15;font-weight:800;letter-spacing:.05px;white-space:nowrap;box-shadow:none;padding:0;transform:none}
+.promo-label-hotmart,.promo-label-direct{color:inherit}
+.promo-spark{position:absolute;right:13px;bottom:9px;font-size:12px;opacity:.65}
+@media(max-width:760px){
+ .hero-promo-row{margin:0 15px 38px}
+ .promo-banners{width:min(100%,420px);grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .promo-banner{height:72px;padding:10px 9px;gap:7px;border-radius:11px}
+ .promo-mark{width:27px;height:27px;flex-basis:27px;font-size:15px;border-radius:8px}
+ .promo-label{font-size:clamp(10px,2.8vw,13px)}
+}
+@media(max-width:360px){
+ .promo-banners{gap:7px}
+ .promo-banner{height:66px;padding:8px 6px;gap:5px}
+ .promo-mark{width:23px;height:23px;flex-basis:23px;font-size:13px}
+ .promo-label{font-size:10px}
+}
