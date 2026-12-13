@@ -9,12 +9,12 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
-<link rel="stylesheet" href="./storefront-redesign.css">
+<link rel="stylesheet" href="./storefront-redesign.css">\n<link rel="stylesheet" href="./clube-home.css">
 </head>
 <body>
 <main class="shell"><section id="libraryView" class="library-view">
 <nav class="library-nav" aria-label="Navegação principal">
-<a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#weeklyBooks" data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="./clube.html" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
+<a href="#libraryHome" data-pt="Início" data-en="Home">Início</a><a href="#weeklyBooks" data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</a><a href="#childrenBooks" data-pt="Infantil" data-en="Children">Infantil</a><a href="#financeBooks" data-pt="Finanças" data-en="Finance">Finanças</a><a href="#bookClubHome" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</a><a href="#partnerSpace" data-pt="Parceiros" data-en="Partners">Parceiros</a>
 <button class="language-switch" id="languageSwitch" type="button" aria-label="Mudar idioma">PT | EN</button>
 </nav>
 <section id="libraryHome" class="library-hero">
@@ -41,6 +41,18 @@
 <section id="weeklyBooks" class="weekly-shelf library-intro">
   <div class="shelf-heading"><div><p class="library-eyebrow" data-pt="SELEÇÃO ESPECIAL" data-en="SPECIAL SELECTION">SELEÇÃO ESPECIAL</p><h2 data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</h2><p data-pt="Prévia de livro pago" data-en="Paid book preview">Prévia de livro pago</p></div><span class="shelf-count" data-pt="ESCOLHIDOS POR NÓS" data-en="HANDPICKED">ESCOLHIDOS POR NÓS</span></div>
   <div id="weeklyCatalog" class="book-grid"></div>
+</section>
+<section id="bookClubHome" class="club-home-section" aria-labelledby="clubHomeTitle">
+  <div class="club-home-heading">
+    <div><p class="library-eyebrow" data-pt="LEITURA PARTILHADA" data-en="SHARED READING">LEITURA PARTILHADA</p><h2 id="clubHomeTitle" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</h2><p data-pt="Quatro estantes independentes. Escolha uma área e entre na sua própria página de leitura." data-en="Four independent shelves. Choose a category and enter its own reading page.">Quatro estantes independentes. Escolha uma área e entre na sua própria página de leitura.</p></div>
+    <a class="club-home-all" href="./clube.html" data-pt="Ver o Clube ↗" data-en="Explore the Club ↗">Ver o Clube ↗</a>
+  </div>
+  <div class="club-home-shelves">
+    <a class="club-home-shelf club-home-kids" href="./clube.html?categoria=infantis"><span class="club-home-index">ESTANTE 01</span><span class="club-home-symbol" aria-hidden="true">✿</span><h3 data-pt="Infantis" data-en="Children">Infantis</h3><p data-pt="Histórias para imaginar, aprender e crescer." data-en="Stories to imagine, learn and grow.">Histórias para imaginar, aprender e crescer.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
+    <a class="club-home-shelf club-home-finance" href="./clube.html?categoria=financas"><span class="club-home-index">ESTANTE 02</span><span class="club-home-symbol" aria-hidden="true">◈</span><h3 data-pt="Finanças" data-en="Finance">Finanças</h3><p data-pt="Ideias para poupar, organizar e construir." data-en="Ideas to save, organize and build.">Ideias para poupar, organizar e construir.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
+    <a class="club-home-shelf club-home-romance" href="./clube.html?categoria=romances"><span class="club-home-index">ESTANTE 03</span><span class="club-home-symbol" aria-hidden="true">♡</span><h3 data-pt="Romances" data-en="Romance">Romances</h3><p data-pt="Encontros, sentimentos e histórias marcantes." data-en="Encounters, feelings and memorable stories.">Encontros, sentimentos e histórias marcantes.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
+    <a class="club-home-shelf club-home-fiction" href="./clube.html?categoria=ficcao"><span class="club-home-index">ESTANTE 04</span><span class="club-home-symbol" aria-hidden="true">✧</span><h3 data-pt="Ficção" data-en="Fiction">Ficção</h3><p data-pt="Aventura, fantasia, mistério e outros mundos." data-en="Adventure, fantasy, mystery and other worlds.">Aventura, fantasia, mistério e outros mundos.</p><span class="club-home-enter" data-pt="Entrar nesta estante ↗" data-en="Enter this shelf ↗">Entrar nesta estante ↗</span></a>
+  </div>
 </section>
 <section class="collection-grid" aria-label="Coleções da biblioteca">
 <a class="collection-card collection-children" href="#childrenBooks" aria-label="Livros Infantis">
@@ -72,5 +84,5 @@
 <script>
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…','Search children's books…'],financeSearch:['Pesquisar livros de finanças…','Search finance books…']};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
 </script>
-<script src="./storefront.js?v=20261213-5"></script>
+<script src="./storefront.js?v=20261213-6"></script>
 </body></html>
