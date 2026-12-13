@@ -26,7 +26,11 @@
       (book.weekly ? '<span class="featured-label">WEEKLY PICK</span>' : "") +
       '<span class="book-topic">' + escapeHTML(book.topic || "LIVRO DIGITAL") +
       '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
-      escapeHTML(book.author || "Autor independente") + '</p><p class="book-description">' +
+      escapeHTML(book.author || "Autor independente") + '</p><div class="book-card-meta">' +
+      (Array.isArray(book.currencies)&&book.currencies.length ? '<span><b>Moedas:</b> ' + escapeHTML(book.currencies.join(" · ")) + '</span>' : '') +
+      '<span><b>Canais:</b> ' + escapeHTML((Array.isArray(book.channels)&&book.channels.length?book.channels:[book.platform]).join(" · ")) + '</span>' +
+      (Array.isArray(book.languages)&&book.languages.length ? '<span><b>Idiomas:</b> ' + escapeHTML(book.languages.join(" · ")) + '</span>' : '') +
+      '</div><p class="book-description">
       escapeHTML(book.description) + '</p><div class="book-card-bottom">' +
       (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" :
         "<span>" + escapeHTML(book.platform || "Digital book") + "</span>")) +
