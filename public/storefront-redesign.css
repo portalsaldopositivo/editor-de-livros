@@ -534,3 +534,33 @@ body.menu-open{overflow:hidden}
 .side-menu-submenu[hidden]{display:none}
 .side-menu-links a.side-menu-sub-link{min-height:39px;padding:9px 12px;font-size:13px;font-weight:600}
 .side-menu-links a.side-menu-sub-link:before{width:5px;height:5px;margin-right:10px;background:#b9a06f}
+
+/* Bloco de chamadas para ação no final da página inicial */
+.partner-actions{margin:58px 0 64px;padding:clamp(25px,5vw,48px);border-radius:23px;background:linear-gradient(135deg,#f0eee5,#e4e9df);border:1px solid #dce2d8}
+.partner-actions-heading{max-width:700px;margin:0 auto 27px;text-align:center}
+.partner-actions-heading h2{margin:8px 0 10px;color:var(--forest);font:600 clamp(28px,4vw,42px)/1.12 Georgia,serif}
+.partner-actions-heading>p:last-child{margin:0;color:#647169;line-height:1.65}
+.partner-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.partner-action-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:245px;padding:27px;border-radius:17px;overflow:hidden;text-decoration:none;box-shadow:0 12px 30px #1d382c12;transition:transform .2s ease,box-shadow .2s ease}
+.partner-action-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px #1d382c22}
+.action-hotmart{background:linear-gradient(130deg,#1d493e,#315f50);color:#fff}
+.action-direct{background:linear-gradient(130deg,#fdfaf2,#e8ddc6);color:#233d33;border:1px solid #e0d2b5}
+.partner-action-icon{position:absolute;right:23px;top:15px;font-size:45px;opacity:.24}
+.partner-action-kicker{font-size:10px;font-weight:850;letter-spacing:1.7px;opacity:.78}
+.partner-action-card h3{margin:15px 0 9px;font:600 27px Georgia,serif}
+.partner-action-card p{max-width:390px;margin:0 0 23px;line-height:1.65;font-size:14px;opacity:.86}
+.partner-action-link{display:flex;gap:13px;align-items:center;margin-top:auto;font-size:13px;font-weight:850}
+.partner-action-link b{font-size:20px}
+@media(max-width:700px){.partner-actions{margin:42px 0 48px;padding:24px 17px;border-radius:17px}.partner-action-grid{grid-template-columns:1fr;gap:12px}.partner-action-card{min-height:215px;padding:22px}.partner-action-card h3{font-size:24px}}
+/* Tratamento consistente de todos os elementos do menu lateral */
+.side-menu-links{gap:9px}
+.side-menu-links>a,.side-menu-parent{min-height:51px;padding:13px 15px;border:1px solid #e3e8df;border-radius:12px;background:#fff;color:#23483c;font-size:14px;font-weight:750;box-shadow:0 3px 10px #173c3507}
+.side-menu-links>a:before,.side-menu-parent:before{width:7px;height:7px;flex:0 0 7px;margin-right:12px;background:#bd9654}
+.side-menu-links>a:hover,.side-menu-links>a:focus-visible,.side-menu-parent:hover,.side-menu-parent:focus-visible,.side-menu-parent[aria-expanded=true]{background:#e9efe6;border-color:#cbd8c9;box-shadow:0 5px 14px #173c3510}
+.side-menu-group{gap:7px}
+.side-menu-submenu{margin:0 0 8px 20px;padding:7px 0 7px 13px;border-left:2px solid #c9d5c8}
+.side-menu-links>a.side-menu-sub-link{min-height:42px;padding:10px 13px;border:1px solid #e8ece5;background:#f8faf6;border-radius:10px;font-size:13px}
+.side-menu-links>a.side-menu-sub-link:before{background:#c69b52}
+.side-menu-links>a.side-menu-sub-link:hover{background:#edf2e9}
+.library-side-menu .language-switch{min-height:44px;padding:0 17px;border:1px solid #cbd8c9;border-radius:12px;background:#e8eee5;color:#23483c;font-weight:800;letter-spacing:.5px}
+.menu-close{border:1px solid #dce4da}
