@@ -1,3 +1,29 @@
+/* Layout das estantes da página inicial */
+.weekly-highlights{margin:30px 0 38px}
+.weekly-main-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}
+.weekly-main-heading h2{font:600 clamp(25px,4vw,34px) Georgia,serif;color:#173c35;margin:0 0 6px}
+.weekly-main-heading p:not(.library-eyebrow){margin:0;color:#687570;font-size:13px}
+.weekly-highlight-tag{flex-shrink:0;padding:8px 12px;border-radius:30px;background:#e9f0eb;color:#24584d;font-size:10px;font-weight:800;letter-spacing:.08em}
+.weekly-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:stretch}
+.weekly-shelf-heading{display:flex;align-items:center;gap:8px;min-height:52px;margin-bottom:12px}
+.weekly-shelf-heading>div{min-width:0;flex:1}
+.weekly-shelf-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#edf3ee;color:#24584d;font-size:17px}
+.weekly-shelf-heading h3{font:600 16px Georgia,serif;color:#173c35;margin:0 0 3px}
+.weekly-shelf-heading p{font-size:10px;line-height:1.35;color:#748078;margin:0}
+.weekly-shelf .shelf-count{font-size:8px;white-space:nowrap}
+.weekly-shelf .book-grid{grid-template-columns:1fr;gap:10px}
+.preview-label,.free-book-badge{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.04em;border-radius:20px;padding:5px 7px}
+.preview-label{background:#f6efe1;color:#8a642b}
+@media(max-width:760px){
+ .weekly-shelves{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .weekly-shelf-heading{align-items:flex-start;flex-wrap:wrap;gap:5px}
+ .weekly-shelf-heading h3{font-size:13px}
+ .weekly-shelf-heading p{font-size:9px}
+ .weekly-shelf-heading .shelf-count{margin-left:35px}
+ .weekly-main-heading{align-items:flex-start}
+ .weekly-highlight-tag{font-size:8px;padding:7px}
+}
+@media(max-width:480px){.weekly-shelf-heading .shelf-count{margin-left:0}}
 /* Identidade visual unificada das estantes da Biblioteca Digital */
 .weekly-shelves{align-items:stretch}
 .weekly-shelf{position:relative;display:flex;flex-direction:column;min-height:228px;padding:14px 12px 25px;background:linear-gradient(180deg,#fbfcfa 0%,#f1f4ef 100%);border:1px solid #dce4dc;border-radius:13px;box-shadow:inset 0 1px #fff,0 8px 20px #173c3509}
