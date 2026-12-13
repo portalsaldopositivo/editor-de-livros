@@ -570,3 +570,5 @@ body.menu-open{overflow:hidden}
 .book-card-meta{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 11px}
 .book-card-meta span{display:inline-block;padding:5px 8px;border:1px solid #e1e8df;border-radius:7px;background:#f7f8f4;color:#53645a;font-size:10px;line-height:1.35}
 .book-card-meta b{color:#25483b;font-weight:800}
+
+.detail-purchase-options{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:15px}.detail-purchase-options h3{flex-basis:100%;margin:0 0 2px;color:#25483b;font:700 17px Georgia,serif}.detail-purchase-options .library-cta{margin:0}
