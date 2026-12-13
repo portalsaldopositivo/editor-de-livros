@@ -24,7 +24,7 @@
       escapeHTML(book.id) + '" aria-label="View ' + escapeHTML(book.title) + '">' +
       cover + '</button><div class="book-card-copy">' +
       (book.weekly ? '<span class="featured-label">DESTAQUE DA SEMANA</span>' : "") +
-      (book.isFree === true ? '<span class="free-book-badge">TOTALMENTE GRÁTIS</span>' : '<span class="preview-label">PRÉVIA DE LIVRO PAGO</span>') +
+      (book.isFree === true ? '<span class="free-book-badge">TOTALMENTE GRÁTIS</span>' : (book.weekly && ["children","finance"].includes(book.category) ? '<span class="preview-label">PRÉVIA GRATUITA</span>' : '<span class="preview-label">LIVRO PAGO · SEM PRÉVIA</span>')) +
       '<span class="book-topic">' + escapeHTML(book.topic || "LIVRO DIGITAL") +
       '</span><h3>' + escapeHTML(book.title) + '</h3><p class="book-byline">' +
       escapeHTML(book.author || "Autor independente") + '</p><div class="book-card-meta">' +
@@ -77,9 +77,10 @@
         '" alt="Cover of ' + escapeHTML(book.title) + '">'
       : '<div class="detail-cover detail-fallback">' + escapeHTML(book.title) + "</div>";
     const chapters = Array.isArray(book.chapters) ? book.chapters : [];
-    const chapterMarkup = chapters.length ? '<section class="reader-chapters"><h3>' + (book.isFree === true ? 'Livro completo' : 'Prévia gratuita') + '</h3>' + chapters.map((chapter,index) => '<article class="reader-chapter"><h4>' + (index+1) + '. ' + escapeHTML(chapter.title) + '</h4><div class="reader-chapter-text">' + escapeHTML(chapter.content).replace(/\\n/g,'<br>') + '</div></article>').join('') + '</section>' : '';
+    const previewAllowed = book.isFree === true || (book.weekly === true && ["children","finance"].includes(book.category));
+    const chapterMarkup = chapters.length && previewAllowed ? '<section class="reader-chapters"><h3>' + (book.isFree === true ? 'Livro completo' : 'Prévia gratuita') + '</h3>' + chapters.map((chapter,index) => '<article class="reader-chapter"><h4>' + (index+1) + '. ' + escapeHTML(chapter.title) + '</h4><div class="reader-chapter-text">' + escapeHTML(chapter.content).replace(/\\n/g,'<br>') + '</div></article>').join('') + '</section>' : '';
     const purchaseLinks = Object.entries(book.channelLinks||{}).filter(([channel,url])=>url&&/^https:\/\//i.test(url)).map(([channel,url])=>'<a class="library-cta" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">Comprar na '+escapeHTML(channel)+' ↗</a>').join("");
-    const purchaseBlock = book.isFree === true ? '<p class="reader-free-note">Estás a ler a edição gratuita completa.</p>' : '<div class="detail-purchase-options"><h3>Gostaste da leitura?</h3><p>Adquire o livro completo através de uma das opções abaixo.</p>' + (purchaseLinks || '<a class="library-cta" href="' + escapeHTML(book.url) + '" target="_blank" rel="noopener noreferrer">Comprar o livro completo ↗</a>') + '<p class="external-note">A compra é concluída na plataforma indicada.</p></div>';
+    const purchaseBlock = book.isFree === true ? '<p class="reader-free-note">Estás a ler a edição gratuita completa.</p>' : '<div class="detail-purchase-options"><h3>' + (previewAllowed ? 'Gostaste da prévia?' : 'Acesso ao livro completo') + '</h3><p>' + (previewAllowed ? 'Adquire o livro completo através de uma das opções abaixo.' : 'Este título não tem prévia gratuita. Efetua a compra para aceder à leitura completa na plataforma de venda.') + '</p>' + (purchaseLinks || '<a class="library-cta" href="' + escapeHTML(book.url) + '" target="_blank" rel="noopener noreferrer">Comprar o livro completo ↗</a>') + '<p class="external-note">A compra é concluída na plataforma indicada.</p></div>';
     $("#bookDetailsContent").innerHTML = '<div class="detail-layout">' + cover +
       '<div><p class="library-eyebrow">' +
       ({children:"LIVROS INFANTIS",finance:"FINANÇAS E RENDA EXTRA",fiction:"FICÇÃO",romance:"ROMANCE",other:"OUTRAS LEITURAS"}[book.category] || "LIVRO DIGITAL") +
