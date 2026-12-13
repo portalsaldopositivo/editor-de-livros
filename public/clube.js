@@ -24,9 +24,11 @@ function render(){
  $("#readerBooksCount").textContent=featured.length+" LIVROS";
  $("#pdfBooksCount").textContent=pdf.length+" LIVROS";
  $("#clubReaderBooks").innerHTML=featured.length?featured.map(readerCard).join(""):empty("Ainda não há livros escolhidos para a área central de leitura.");
- if(!pdf.length){$("#clubPdfShelves").innerHTML=empty("Esta prateleira está vazia. Os PDFs aparecerão aqui quando forem selecionados na administração.");return}
  const rows=[pdf.slice(0,3),pdf.slice(3,6)];
- $("#clubPdfShelves").innerHTML=rows.map((row,i)=>'<div class="club-book-shelf-row" aria-label="Prateleira de PDF '+(i+1)+'"><div class="club-pdf-grid">'+row.map(pdfCard).join("")+'</div><div class="club-wood-shelf" aria-hidden="true"></div></div>').join("");
+ $("#clubPdfShelves").innerHTML=rows.map((row,i)=>{
+   const slots=Array.from({length:3},(_,slot)=>row[slot]?pdfCard(row[slot]):'<div class="club-pdf-slot-empty" aria-hidden="true"></div>').join("");
+   return '<div class="club-book-shelf-row" aria-label="Prateleira de PDF '+(i+1)+'"><div class="club-pdf-grid">'+slots+'</div><div class="club-wood-shelf" aria-hidden="true"></div></div>';
+ }).join("");
 }
 function openReader(book){
  const chapters=Array.isArray(book.chapters)?book.chapters:[];
