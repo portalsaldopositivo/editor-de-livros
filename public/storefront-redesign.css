@@ -138,3 +138,17 @@
 }
 .book-card-bottom{align-items:center}
 .book-card-bottom strong{font-size:13px;color:var(--forest)}
+
+/* Frase de abertura: tipografia editorial, leve e elegante */
+.library-hero-copy>p:not(.library-eyebrow){
+  max-width:440px;
+  margin-top:22px;
+  color:#f0e7d8;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(20px,2.3vw,25px);
+  font-weight:400;
+  font-style:italic;
+  line-height:1.55;
+  letter-spacing:.01em;
+}
+@media(max-width:760px){.library-hero-copy>p:not(.library-eyebrow){font-size:21px;line-height:1.5}}
