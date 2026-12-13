@@ -87,3 +87,43 @@
  .weekly-book-info h4{font-size:8px}
  .weekly-card-action{font-size:6px}
 }
+
+
+/* Weekly area: two compact category blocks on phones, three on tablets/PC.
+   One publication per category remains a separate admin-managed shelf. */
+.weekly-shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.weekly-shelf{min-width:0;padding:9px 8px 20px}
+.weekly-shelf .book-grid{display:grid;grid-template-columns:1fr;gap:6px}
+.weekly-book-card{padding:6px}
+.weekly-book-cover{width:100%;height:auto;aspect-ratio:1/1;max-height:155px}
+.weekly-book-cover img{object-fit:contain;object-position:center}
+.weekly-book-info h4{max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.weekly-shelf-heading h3{font-size:clamp(11px,1.2vw,14px);line-height:1.2;white-space:normal}
+.weekly-shelf-heading p{font-size:9px;line-height:1.25}
+@media(min-width:600px){
+ .weekly-shelves{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .weekly-book-cover{max-height:145px}
+ .weekly-shelf .book-grid{grid-template-columns:1fr}
+}
+@media(max-width:599px){
+ .weekly-shelves{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .weekly-shelf{padding:7px 6px 18px}
+ .weekly-shelf-heading{gap:5px;align-items:flex-start}
+ .weekly-shelf-heading h3{font-size:10px;line-height:1.15}
+ .weekly-shelf-heading p{font-size:8px;line-height:1.2}
+ .weekly-shelf-heading .shelf-count{font-size:7px}
+ .weekly-book-card{padding:5px}
+ .weekly-book-category{font-size:7px}
+ .weekly-book-category span{font-size:6px}
+ .weekly-book-cover{max-height:118px;aspect-ratio:1/1}
+ .weekly-book-info{padding-top:4px}
+ .weekly-book-info h4{font-size:9px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ .weekly-book-info p{font-size:7px}
+ .weekly-card-action{font-size:7px;padding:5px 4px}
+}
+@media(max-width:360px){
+ .weekly-shelves{gap:6px}
+ .weekly-shelf{padding:6px 5px 16px}
+ .weekly-book-cover{max-height:105px}
+ .weekly-book-info h4{font-size:8px}
+}
