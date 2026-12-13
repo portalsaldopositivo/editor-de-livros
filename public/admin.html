@@ -81,8 +81,14 @@
 </div><span class="cover-help">Marca as moedas efetivamente aceites na plataforma de venda.</span></div>
 <div class="admin-field full"><label>Canais de venda disponíveis</label><div class="choice-grid" id="channelsGroup">
 <label><input type="checkbox" name="channels" value="Gumroad"> Gumroad</label><label><input type="checkbox" name="channels" value="Hotmart"> Hotmart</label><label><input type="checkbox" name="channels" value="Amazon Kindle"> Amazon Kindle</label><label><input type="checkbox" name="channels" value="Other"> Outro canal</label>
-</div><span class="cover-help">Podes selecionar dois ou mais canais para o mesmo livro. O link principal abaixo será usado no botão «Ver livro».</span></div>
-<div class="admin-field"><label for="url">Link do livro (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
+</div><span class="cover-help">Seleciona os canais em que o livro está disponível e indica o link direto de cada plataforma.</span></div>
+<div class="admin-field full"><label>Links individuais por canal (HTTPS)</label><div class="admin-grid">
+<div class="admin-field"><label for="urlGumroad">Gumroad</label><input id="urlGumroad" type="url" placeholder="https://…"></div>
+<div class="admin-field"><label for="urlHotmart">Hotmart</label><input id="urlHotmart" type="url" placeholder="https://…"></div>
+<div class="admin-field"><label for="urlAmazon">Amazon Kindle</label><input id="urlAmazon" type="url" placeholder="https://…"></div>
+<div class="admin-field"><label for="urlOther">Outro canal</label><input id="urlOther" type="url" placeholder="https://…"></div>
+</div><span class="cover-help">Cada botão público abrirá a página de compra correspondente.</span></div>
+<div class="admin-field"><label for="url">Link principal / compatibilidade (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
 <div class="admin-field"><label for="coverFile">Capa do livro</label><div class="cover-upload"><label class="cover-pick" for="coverFile">Escolher imagem no telemóvel</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="cover-preview" alt="Pré-visualização da capa"></div><span class="cover-help">Podes selecionar uma imagem da galeria. A capa será otimizada automaticamente. Também podes usar um endereço de imagem:</span><input id="cover" type="text" inputmode="url" placeholder="https://… ou imagem carregada"></div>
 <div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
 <div class="admin-field full"><label for="description">Descrição * (máximo 500 caracteres)</label><textarea id="description" maxlength="500" required></textarea></div>
