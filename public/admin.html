@@ -136,6 +136,7 @@
 <div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
 <div class="admin-field full"><label for="description">Descrição * (máximo 500 caracteres)</label><textarea id="description" maxlength="500" required></textarea></div>
 </div>
+<section class="admin-panel" id="clubPlacementEditor"><h3>Onde este livro aparece no Clube de Livros?</h3><p class="admin-muted">Escolhe uma única apresentação. As prateleiras ficam reservadas para ficheiros PDF disponíveis para download.</p><div class="admin-field"><label for="clubPlacement">Apresentação no Clube</label><select id="clubPlacement"><option value="none">Não apresentar no Clube</option><option value="reader">Área central — abrir e folhear online</option><option value="pdf">Prateleira — disponibilizar PDF para baixar</option></select></div><div class="admin-field" id="pdfUrlField" hidden><label for="pdfUrl">Link do ficheiro PDF (HTTPS) *</label><input id="pdfUrl" type="url" placeholder="https://…"><span class="cover-help">Insere um link direto ou partilhável para o PDF. O ficheiro será aberto para download/leitura.</span></div></section>
 <section class="admin-field full" id="chaptersEditor">
 <div class="admin-top"><div><h3 id="chaptersHeading">Conteúdo do livro</h3><p class="admin-muted" id="chaptersHelp">Adiciona os capítulos, cada um com título e texto. No livro grátis, será o conteúdo completo; no livro pago, será a prévia gratuita.</p></div><button id="addChapterBtn" class="admin-btn secondary" type="button">+ Adicionar capítulo</button></div>
 <div id="chaptersList"></div>
@@ -158,6 +159,6 @@
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-12"></script>
+<script src="./admin.js?v=20261213-13"></script>
 </body>
 </html>
