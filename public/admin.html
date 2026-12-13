@@ -41,7 +41,7 @@
 .cover-upload input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .cover-pick{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;border-radius:9px;background:#e8efeb;color:#173c35;font-weight:700;cursor:pointer}
 .cover-preview{display:none;width:92px;height:124px;object-fit:contain;background:#f4f6f3;border:1px solid #dfe8e3;border-radius:8px;padding:4px}
-.cover-help{font-size:.8rem;color:#64736c;line-height:1.45}
+.cover-help{font-size:.8rem;color:#64736c;line-height:1.45}.cover-preview{object-fit:contain;max-width:100%;height:auto;max-height:260px;transition:width .15s,height .15s}
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:5px}.choice-grid label{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #dfe8e3;border-radius:9px;background:#fbfcfa;font-size:.88rem;font-weight:500}.choice-grid input{width:17px;height:17px;accent-color:#173c35}
 @media(max-width:650px){.admin-grid{grid-template-columns:1fr}.admin-field.full{grid-column:auto}.admin-panel{padding:15px}}
 
@@ -137,6 +137,16 @@
 </div><span class="cover-help">Cada botão público abrirá a página de compra correspondente.</span></div>
 <div class="admin-field"><label for="url">Link principal / compatibilidade (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
 <div class="admin-field"><label for="coverFile">Capa do livro</label><div class="cover-upload"><label class="cover-pick" for="coverFile">Escolher imagem no telemóvel</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="cover-preview" alt="Pré-visualização da capa"></div><span class="cover-help">Podes selecionar uma imagem da galeria. A capa será otimizada automaticamente. Também podes usar um endereço de imagem:</span><input id="cover" type="text" inputmode="url" placeholder="https://… ou imagem carregada"></div>
+<div class="admin-grid">
+<div class="admin-field"><label for="coverWidth">Largura da capa (px)</label><input id="coverWidth" type="number" min="50" max="500" value="120"></div>
+<div class="admin-field"><label for="coverHeight">Altura da capa (px)</label><input id="coverHeight" type="number" min="70" max="700" value="180"></div>
+</div>
+<div class="admin-field full"><span class="cover-help">As dimensões controlam a apresentação da capa, sem cortar nem deformar a imagem original. A pré-visualização acompanha os valores.</span></div>
+<div class="admin-grid">
+<div class="admin-field"><label for="publishStart">Publicar a partir de (opcional)</label><input id="publishStart" type="date"></div>
+<div class="admin-field"><label for="publishEnd">Manter publicado até (opcional)</label><input id="publishEnd" type="date"></div>
+</div>
+<div class="admin-field full"><span class="cover-help">Deixa as datas vazias para manter o conteúdo publicado por tempo indeterminado. Ao terminar a data final, o conteúdo fica oculto automaticamente, sem ser apagado da administração.</span></div>
 <div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
 <div class="admin-field full"><label for="description">Descrição * (máximo 500 caracteres)</label><textarea id="description" maxlength="500" required></textarea></div>
 </div>
