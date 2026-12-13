@@ -521,3 +521,16 @@ body.menu-open{overflow:hidden}
 .promo-mark,.promo-spark,.promo-label,.promo-subtitle{pointer-events:none}
 .promo-subtitle{position:absolute;left:50%;top:calc(50% + 25px);transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;color:inherit;font-size:clamp(10px,1.1vw,13px);font-weight:650;opacity:.88;pointer-events:none}
 @media(max-width:760px){.promo-subtitle{top:calc(50% + 21px);font-size:10px}.promo-banner{min-height:105px}}
+
+/* Submenu expansível do Clube de Livros no menu lateral */
+.side-menu-group{display:flex;flex-direction:column;gap:5px}
+.side-menu-parent{width:100%;min-height:49px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--forest);font:700 14px inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.side-menu-parent:before{content:"";width:6px;height:6px;flex:0 0 6px;margin-right:0;border-radius:50%;background:var(--gold)}
+.side-menu-parent span:first-child{flex:1}
+.side-menu-parent:hover,.side-menu-parent:focus-visible,.side-menu-parent[aria-expanded=true]{background:#eaf0e8;border-color:#d5e0d4;outline:none}
+.side-menu-chevron{font-size:19px;line-height:1;transition:transform .18s ease}
+.side-menu-parent[aria-expanded=true] .side-menu-chevron{transform:rotate(180deg)}
+.side-menu-submenu{display:flex;flex-direction:column;gap:3px;margin:0 0 7px 22px;padding:5px 0 5px 12px;border-left:2px solid #d8e3d7}
+.side-menu-submenu[hidden]{display:none}
+.side-menu-links a.side-menu-sub-link{min-height:39px;padding:9px 12px;font-size:13px;font-weight:600}
+.side-menu-links a.side-menu-sub-link:before{width:5px;height:5px;margin-right:10px;background:#b9a06f}
