@@ -170,12 +170,21 @@
 <div class="admin-field"><label for="designText">Cor do texto</label><input id="designText" type="color" value="#20332d"></div>
 <div class="admin-field"><label for="designFont">Tipo de letra</label><select id="designFont"><option value="system">Moderna</option><option value="serif">Clássica</option><option value="rounded">Arredondada</option></select></div>
 </div>
-<h3>Dimensões e organização</h3>
+<h3>1. Página inicial — dimensões e organização</h3>
 <div class="admin-field"><label for="designRadius">Arredondamento dos cartões: <output id="designRadiusValue">16 px</output></label><input id="designRadius" type="range" min="8" max="28" value="16"></div>
 <div class="admin-field"><label for="designWidth">Largura máxima do conteúdo: <output id="designWidthValue">1200 px</output></label><input id="designWidth" type="range" min="900" max="1500" step="25" value="1200"></div>
+<h3>2. Prateleiras — organização</h3>
 <div class="admin-field"><label for="designMobileColumns">Livros por fila no telemóvel</label><select id="designMobileColumns"><option value="1">1 livro</option><option value="2" selected>2 livros</option></select></div>
 <div class="admin-field"><label for="designDesktopColumns">Livros por fila no computador</label><select id="designDesktopColumns"><option value="2">2 livros</option><option value="3" selected>3 livros</option><option value="4">4 livros</option><option value="5">5 livros</option></select></div>
 <div class="admin-field"><label for="designCoverHeight">Altura das capas: <output id="designCoverValue">145 px</output></label><input id="designCoverHeight" type="range" min="90" max="220" value="145"></div>
+<h3>3. Letras do site</h3>
+<div class="admin-field"><label for="designBaseFontSize">Tamanho do texto normal: <output id="designBaseFontValue">16 px</output></label><input id="designBaseFontSize" type="range" min="12" max="22" value="16"></div>
+<div class="admin-field"><label for="designHeadingFontSize">Tamanho dos títulos das secções: <output id="designHeadingFontValue">25 px</output></label><input id="designHeadingFontSize" type="range" min="18" max="36" value="25"></div>
+<div class="admin-field"><label for="designCardTitleFontSize">Tamanho dos títulos dos livros: <output id="designCardTitleFontValue">16 px</output></label><input id="designCardTitleFontSize" type="range" min="12" max="24" value="16"></div>
+<h3>4. Área de escrita administrativa</h3>
+<p class="admin-muted">Este ajuste só muda o tamanho da letra enquanto escreves ou editas livros aqui na administração. Não altera o texto publicado.</p>
+<div class="admin-field"><label for="designEditorFontSize">Tamanho da letra ao escrever: <output id="designEditorFontValue">16 px</output></label><input id="designEditorFontSize" type="range" min="12" max="26" value="16"></div>
+<h3>5. Páginas internas</h3><p class="admin-muted">Os controlos próprios dos clubes, leitores e parcerias serão acrescentados nesta área, sem misturar as definições das prateleiras.</p>
 <div class="admin-actions"><button id="saveDesignBtn" class="admin-btn" type="button">Guardar e publicar design</button><button id="resetDesignBtn" class="admin-btn secondary" type="button">Restaurar padrão</button></div>
 <p id="designStatus" class="admin-muted" role="status">As alterações na pré-visualização não são publicadas até guardares.</p>
 </div>
@@ -184,6 +193,6 @@
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
-<script src="./admin.js?v=20261213-13"></script>
+<script src="./admin.js?v=20261213-14"></script>
 </body>
 </html>
