@@ -95,9 +95,9 @@ img{max-width:100%}
 }
 
 /* Configuração independente da área Livros da Semana */
-#weeklyChildrenShelf{display:var(--weekly-show-children,grid)}
-#weeklyFinanceShelf{display:var(--weekly-show-finance,grid)}
-#weeklyFreeShelf{display:var(--weekly-show-free,grid)}
+#weeklyChildrenCatalog{ } .weekly-shelf.weekly-children{display:var(--weekly-show-children,block)}
+.weekly-shelf.weekly-finance{display:var(--weekly-show-finance,block)}
+.weekly-shelf.weekly-free{display:var(--weekly-show-free,block)}
 .weekly-shelves{grid-template-columns:repeat(var(--weekly-shelf-cols-desktop,3),minmax(0,1fr))!important;gap:10px!important}
 .weekly-shelf{padding:var(--weekly-shelf-padding,8px)!important}
 .weekly-shelf .book-grid{grid-template-columns:repeat(var(--weekly-books-desktop,1),minmax(0,1fr))!important;gap:7px!important}
