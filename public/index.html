@@ -42,6 +42,7 @@
 <section id="weeklyBooks" class="weekly-shelf library-intro">
   <div class="shelf-heading"><div><p class="library-eyebrow" data-pt="SELEÇÃO ESPECIAL" data-en="SPECIAL SELECTION">SELEÇÃO ESPECIAL</p><h2 data-pt="Livros da Semana" data-en="Books of the Week">Livros da Semana</h2><p data-pt="Prévia de livro pago" data-en="Paid book preview">Prévia de livro pago</p></div><span class="shelf-count" data-pt="ESCOLHIDOS POR NÓS" data-en="HANDPICKED">ESCOLHIDOS POR NÓS</span></div>
   <div id="weeklyCatalog" class="book-grid"></div>
+  <div class="free-books-shelf"><div class="shelf-heading"><div><p class="library-eyebrow" data-pt="ACESSO LIVRE" data-en="FREE ACCESS">ACESSO LIVRE</p><h3 data-pt="Livros totalmente grátis" data-en="Completely free books">Livros totalmente grátis</h3><p data-pt="Livros completos para ler sem pagar." data-en="Full books to read at no cost.">Livros completos para ler sem pagar.</p></div><span class="shelf-count" data-pt="100% GRÁTIS" data-en="100% FREE">100% GRÁTIS</span></div><div id="freeCatalog" class="book-grid"></div></div>
 </section>
 
 <section class="collection-grid" aria-label="Coleções da biblioteca">
@@ -86,5 +87,5 @@
 <script>
 (()=>{const button=document.getElementById('languageSwitch');let lang='pt';const apply=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-pt][data-en]').forEach(el=>{const value=el.dataset[lang];if(value.includes('\\n'))el.innerHTML=value.replace(/\\n/g,'<br>');else if(el.tagName==='H1'&&lang==='pt')el.innerHTML='Encontre a sua próxima<br><em>boa leitura.</em>';else el.textContent=value;});button.textContent=lang==='pt'?'PT | EN':'EN | PT';const fields={childrenSearch:['Pesquisar livros infantis…','Search children's books…'],financeSearch:['Pesquisar livros de finanças…','Search finance books…']};Object.entries(fields).forEach(([id,v])=>document.getElementById(id).placeholder=v[lang==='pt'?0:1]);};button.addEventListener('click',()=>{lang=lang==='pt'?'en':'pt';apply();});})();
 </script>
-<script src="./storefront.js?v=20261213-7"></script>
+<script src="./storefront.js?v=20261213-8"></script>
 </body></html>
