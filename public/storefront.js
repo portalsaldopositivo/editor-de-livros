@@ -16,7 +16,7 @@
 
   function bookCard(book) {
     const cover = book.cover
-      ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy">'
+      ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy" style="width:auto;max-width:100%;height:auto;max-height:' + Math.max(70,Math.min(700,Number(book.coverHeight)||180)) + 'px;object-fit:contain">'
       : fallbackCover(book);
     const currencies = Array.isArray(book.currencies) && book.currencies.length ? book.currencies.join(" · ") : "Moeda não indicada";
     const channels = Array.isArray(book.channels) && book.channels.length ? book.channels.join(" · ") : (book.platform || "Plataforma não indicada");
@@ -38,7 +38,7 @@
     const category = kind === "children" ? "LIVROS INFANTIS" : kind === "finance" ? "FINANÇAS E RENDA EXTRA" : "LIVROS GRATUITOS";
     const label = free ? "LIVRO COMPLETO" : "PRÉVIA";
     const cover = book.cover
-      ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy">'
+      ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy" style="width:auto;max-width:100%;height:auto;max-height:' + Math.max(70,Math.min(700,Number(book.coverHeight)||180)) + 'px;object-fit:contain">'
       : fallbackCover(book);
     const href = kind === "children" ? "./destaques-infantis.html?livro=" + encodeURIComponent(book.id) :
       kind === "finance" ? "./destaques-financas.html?livro=" + encodeURIComponent(book.id) : "";
