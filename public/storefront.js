@@ -4,6 +4,10 @@
   const $ = (selector) => document.querySelector(selector);
   let books = [];
 
+  const bookSlug = value => String(value || "livro").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70) || "livro";
+  const bookHref = book => "/livro/" + bookSlug(book.title) + "--" + encodeURIComponent(String(book.id));
+
+
   const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
@@ -21,9 +25,10 @@
     const currencies = Array.isArray(book.currencies) && book.currencies.length ? book.currencies.join(" · ") : "Moeda não indicada";
     const channels = Array.isArray(book.channels) && book.channels.length ? book.channels.join(" · ") : (book.platform || "Plataforma não indicada");
     const price = book.price || "Consultar preço";
+    const detailHref = bookHref(book);
     return '<article class="paid-book-card"><div class="paid-book-kicker">LIVROS PAGOS</div>' +
-      '<button class="paid-book-cover" type="button" data-details="' + escapeHTML(book.id) +
-      '" aria-label="Ver detalhes de ' + escapeHTML(book.title) + '">' + cover + '</button>' +
+      '<a class="paid-book-cover" href="' + escapeHTML(detailHref) +
+      '" aria-label="Ver detalhes de ' + escapeHTML(book.title) + '">' + cover + '</a>' +
       '<div class="paid-book-info"><h3>' + escapeHTML(book.title) + '</h3>' +
       '<p class="paid-book-author">' + escapeHTML(book.author || "Autora independente") + '</p>' +
       '<div class="paid-book-options"><span><small>MOEDAS</small><strong>' + escapeHTML(currencies) +
@@ -40,11 +45,8 @@
     const cover = book.cover
       ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy" style="width:auto;max-width:100%;height:auto;max-height:' + Math.max(70,Math.min(700,Number(book.coverHeight)||180)) + 'px;object-fit:contain">'
       : fallbackCover(book);
-    const href = kind === "children" ? "./destaques-infantis.html?livro=" + encodeURIComponent(book.id) :
-      kind === "finance" ? "./destaques-financas.html?livro=" + encodeURIComponent(book.id) : "";
-    const action = free
-      ? '<button class="weekly-card-action" type="button" data-details="' + escapeHTML(book.id) + '">Ler gratuitamente</button>'
-      : '<a class="weekly-card-action" href="' + escapeHTML(href) + '">Ver prévia aqui</a>';
+    const href = kind === "children" || kind === "finance" ? "/livro/" + bookSlug(book.title) + "--" + encodeURIComponent(String(book.id)) : "";
+    const action = '<a class="weekly-card-action" href="' + escapeHTML(bookHref(book)) + '">' + (free ? "Abrir livro" : "Ver detalhes e prévia") + '</a>';
     return '<article class="weekly-book-card"><div class="weekly-book-category">' + category +
       '<span>' + label + '</span></div><a class="weekly-book-cover" ' +
       (free ? 'href="#" data-weekly-free="' + escapeHTML(book.id) + '"' : 'href="' + escapeHTML(href) + '"') +
