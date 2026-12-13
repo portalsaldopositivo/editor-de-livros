@@ -1,63 +1,58 @@
 (()=>{"use strict";
 const API="https://the-digital-book-library-api.portalsaldopositivo.workers.dev";
 const categories={
- infantis:{title:"Infantil",kicker:"",description:"Um cantinho de histórias para crianças, famílias e todos os que gostam de imaginar.",api:"children"},
- financas:{title:"Finanças",kicker:"",description:"Livros para aprender sobre poupança, organização financeira, negócios e novas possibilidades.",api:"finance"},
- romances:{title:"Romance",kicker:"",description:"Um espaço para histórias de amor, relações, encontros e emoções.",api:"romance"},
- ficcao:{title:"Ficção",kicker:"",description:"Entre em mundos imaginários com fantasia, aventura, mistério e ficção.",api:"fiction"}
+ infantis:{title:"Infantil",description:"Um cantinho de histórias para crianças, famílias e todos os que gostam de imaginar.",api:"children"},
+ financas:{title:"Finanças",description:"Livros para aprender sobre poupança, organização financeira, negócios e novas possibilidades.",api:"finance"},
+ romances:{title:"Romance",description:"Um espaço para histórias de amor, relações, encontros e emoções.",api:"romance"},
+ ficcao:{title:"Ficção",description:"Entre em mundos imaginários com fantasia, aventura, mistério e ficção.",api:"fiction"}
 };
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const key=new URLSearchParams(location.search).get("categoria");
-const item=categories[key];
-if(!item)return;
-document.title=item.title+" | Clube de Livros";
+const key=new URLSearchParams(location.search).get("categoria"),category=categories[key];
+if(!category)return;
+document.title=category.title+" | Clube de Livros";
 $("#clubCategoryPage").classList.add("club-page-"+key);
 $("#clubHome").hidden=true;$("#clubCategories").hidden=true;$("#clubCategoryPage").hidden=false;
-$("#categoryKicker").textContent=item.kicker;$("#categoryKicker").hidden=!item.kicker;
-$("#categoryTitle").textContent=item.title;$("#categoryDescription").textContent=item.description;
-function card(book){
- const cover=book.cover?'<img src="'+esc(book.cover)+'" alt="Capa de '+esc(book.title)+'" loading="lazy">':'<div class="club-cover-fallback"><span>'+esc(book.title)+'</span><small>'+esc(book.author||"Livro digital")+'</small></div>';
- return '<article class="club-book"><button class="club-book-cover" type="button" data-details="'+esc(book.id)+'" aria-label="Ver amostra de '+esc(book.title)+'">'+cover+'</button><div class="club-book-info"><span class="'+(book.isFree?"club-free-label":"club-paid-label")+'">'+(book.isFree?"TOTALMENTE GRÁTIS":"PRÉVIA DE LIVRO PAGO")+'</span><h3>'+esc(book.title)+'</h3><p class="club-book-author">'+esc(book.author||"Autor independente")+'</p><p class="club-book-description">'+esc(book.description||"")+'</p><button class="club-read-button" type="button" data-details="'+esc(book.id)+'">'+(book.isFree?"Ler livro completo":"Ler amostra")+' ↗</button></div></article>';
+$("#categoryKicker").hidden=true;$("#categoryTitle").textContent=category.title;$("#categoryDescription").textContent=category.description;
+function cover(book){return book.cover?'<img src="'+esc(book.cover)+'" alt="Capa de '+esc(book.title)+'" loading="lazy">':'<div class="club-cover-fallback"><strong>'+esc(book.title)+'</strong><small>'+esc(book.author||"Livro digital")+'</small></div>'}
+function readerCard(book){return '<article class="club-featured-book"><div class="club-featured-cover">'+cover(book)+'</div><div class="club-featured-copy"><span class="club-reader-label">LEITURA ONLINE</span><h3>'+esc(book.title)+'</h3><p>'+esc(book.author||"Autor independente")+'</p><p class="club-featured-description">'+esc(book.description||"")+'</p><button type="button" class="club-read-button" data-open-reader="'+esc(book.id)+'">Abrir e folhear ↗</button></div></article>'}
+function pdfCard(book){return '<article class="club-pdf-book"><div class="club-pdf-cover">'+cover(book)+'</div><div class="club-pdf-copy"><span class="club-pdf-label">PDF DISPONÍVEL</span><h3>'+esc(book.title)+'</h3><p>'+esc(book.author||"Autor independente")+'</p><a class="club-read-button" href="'+esc(book.pdfUrl)+'" target="_blank" rel="noopener noreferrer">Abrir / baixar PDF ↗</a></div></article>'}
+function empty(message){return '<div class="club-shelf-empty">'+esc(message)+'</div>'}
+function render(){
+ const featured=books.filter(b=>b.clubPlacement==="reader");
+ const pdf=books.filter(b=>b.clubPlacement==="pdf"&&b.pdfUrl);
+ $("#readerBooksCount").textContent=featured.length+" LIVROS";
+ $("#pdfBooksCount").textContent=pdf.length+" LIVROS";
+ $("#clubReaderBooks").innerHTML=featured.length?featured.map(readerCard).join(""):empty("Ainda não há livros escolhidos para a área central de leitura.");
+ if(!pdf.length){$("#clubPdfShelves").innerHTML=empty("Esta prateleira está vazia. Os PDFs aparecerão aqui quando forem selecionados na administração.");return}
+ const rows=[pdf.slice(0,3),pdf.slice(3,6)];
+ $("#clubPdfShelves").innerHTML=rows.map((row,i)=>'<div class="club-book-shelf-row" aria-label="Prateleira de PDF '+(i+1)+'"><div class="club-pdf-grid">'+row.map(pdfCard).join("")+'</div><div class="club-wood-shelf" aria-hidden="true"></div></div>').join("");
 }
-function empty(text){return '<div class="club-shelf-empty">'+esc(text)+'</div>'}
-function shelves(books,targetId,emptyText){
- const target=$("#"+targetId);
- if(!books.length){target.innerHTML=empty(emptyText);return}
- const rows=[books.slice(0,3),books.slice(3,6)];
- target.innerHTML=rows.map((row,index)=>'<div class="club-book-shelf-row" aria-label="Prateleira '+(index+1)+'"><div class="club-book-grid">'+row.map(card).join("")+'</div><div class="club-wood-shelf" aria-hidden="true"></div></div>').join("");
+function openReader(book){
+ const chapters=Array.isArray(book.chapters)?book.chapters:[];
+ let page=0;
+ const dialog=document.createElement("dialog");dialog.className="club-reader-dialog club-page-turner";
+ const chapterMarkup=()=>chapters.length?'<article class="club-reader-page"><p class="club-reader-page-number">PÁGINA '+(page+1)+' DE '+chapters.length+'</p><h3>'+esc(chapters[page].title||"")+'</h3><div class="club-reader-page-text">'+esc(chapters[page].content||"").replace(/\n/g,"<br>")+'</div></article>':'<p>Este livro ainda não tem conteúdo de leitura adicionado.</p>';
+ const renderPage=()=>{const body=dialog.querySelector(".club-reader-content");if(body)body.innerHTML=chapterMarkup();const counter=dialog.querySelector(".club-page-counter");if(counter)counter.textContent=chapters.length?(page+1)+" / "+chapters.length:"0 / 0";const prev=dialog.querySelector("[data-page-prev]"),next=dialog.querySelector("[data-page-next]");if(prev)prev.disabled=page<=0;if(next)next.disabled=page>=chapters.length-1};
+ dialog.innerHTML='<header class="club-reader-head"><div><span class="club-kicker">LEITURA EM DESTAQUE</span><h2>'+esc(book.title)+'</h2><p>'+esc(book.author||"")+'</p></div><button type="button" class="club-reader-close" aria-label="Fechar">×</button></header><div class="club-reader-content">'+chapterMarkup()+'</div><footer class="club-reader-controls"><button type="button" data-page-prev>← Anterior</button><span class="club-page-counter"></span><button type="button" data-page-next>Seguinte →</button></footer>'+(book.isFree?"":'<a class="club-read-button club-buy-link" href="'+esc(book.url)+'" target="_blank" rel="noopener noreferrer">Adquirir livro completo ↗</a>');
+ document.body.append(dialog);
+ dialog.querySelector(".club-reader-close").addEventListener("click",()=>dialog.close());
+ dialog.querySelector("[data-page-prev]").addEventListener("click",()=>{if(page>0){page--;renderPage()}});
+ dialog.querySelector("[data-page-next]").addEventListener("click",()=>{if(page<chapters.length-1){page++;renderPage()}});
+ dialog.addEventListener("close",()=>dialog.remove());renderPage();dialog.showModal();
 }
 let books=[];
 async function load(){
- $("#clubPaidShelves").innerHTML=empty("A carregar livros publicados…");
- $("#clubFreeShelves").innerHTML=empty("A carregar livros publicados…");
+ $("#clubReaderBooks").innerHTML=empty("A carregar livros selecionados…");
+ $("#clubPdfShelves").innerHTML=empty("A carregar prateleiras…");
  try{
   const response=await fetch(API+"/api/public/books",{headers:{accept:"application/json"},cache:"no-store"});
   if(!response.ok)throw new Error("Falha ao carregar catálogo ("+response.status+")");
   const data=await response.json();if(!Array.isArray(data.books))throw new Error("Catálogo inválido");
-  books=data.books.filter(b=>!b.isFree&&b.category===item.api);
-  const free=data.books.filter(b=>b.isFree===true&&b.category===item.api);
-  window.clubFreeBooks=free;
-  $("#paidBooksCount").textContent=books.length+" LIVROS";
-  $("#freeBooksCount").textContent=free.length+" LIVROS";
-  shelves(books,"clubPaidShelves","Ainda não há prévias publicadas nesta categoria.");
-  shelves(free,"clubFreeShelves","Ainda não há livros completos gratuitos nesta categoria.");
- }catch(error){
-  console.error("Não foi possível carregar os livros do clube:",error);
-  $("#clubPaidShelves").innerHTML=empty("Não foi possível carregar os livros. Tente novamente mais tarde.");
-  $("#clubFreeShelves").innerHTML=empty("Não foi possível carregar os livros. Tente novamente mais tarde.");
- }
+  books=data.books.filter(b=>b.category===category.api&&["reader","pdf"].includes(b.clubPlacement));
+  render();
+ }catch(error){console.error("Não foi possível carregar o Clube de Livros:",error);$("#clubReaderBooks").innerHTML=empty("Não foi possível carregar os livros. Tente novamente mais tarde.");$("#clubPdfShelves").innerHTML=empty("Não foi possível carregar as prateleiras.")}
 }
-document.addEventListener("click",event=>{
- const trigger=event.target.closest("[data-details]");if(!trigger)return;
- const id=trigger.dataset.details;const book=books.concat(window.clubFreeBooks||[]).find(b=>String(b.id)===String(id));
- if(!book)return;
- const chapters=Array.isArray(book.chapters)?book.chapters:[];
- const content=chapters.map((ch,i)=>'<article class="club-reader-chapter"><h3>'+ (i+1)+'. '+esc(ch.title)+'</h3><div>'+esc(ch.content).replace(/\n/g,"<br>")+'</div></article>').join("");
- const dialog=document.createElement("dialog");dialog.className="club-reader-dialog";
- dialog.innerHTML='<div class="club-reader-head"><div><span class="club-kicker">'+(book.isFree?"LIVRO COMPLETO":"AMOSTRA GRATUITA")+'</span><h2>'+esc(book.title)+'</h2><p>'+esc(book.author||"")+'</p></div><button type="button" class="club-reader-close" aria-label="Fechar">×</button></div><div class="club-reader-content">'+(content||'<p>Esta publicação ainda não tem capítulos de leitura disponíveis.</p>')+'</div>'+(book.isFree?'':'<a class="club-read-button club-buy-link" href="'+esc(book.url)+'" target="_blank" rel="noopener noreferrer">Adquirir livro completo ↗</a>');
- document.body.append(dialog);dialog.querySelector(".club-reader-close").addEventListener("click",()=>dialog.close());
- dialog.addEventListener("close",()=>dialog.remove());dialog.showModal();
-});
+document.addEventListener("click",event=>{const trigger=event.target.closest("[data-open-reader]");if(!trigger)return;const book=books.find(b=>String(b.id)===String(trigger.dataset.openReader));if(book)openReader(book)});
 load();
 })();
