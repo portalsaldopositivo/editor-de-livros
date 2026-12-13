@@ -1,0 +1,29 @@
+:root{--club-forest:#173c35;--club-gold:#c69b52;--club-ink:#26332f;--club-muted:#687570;--club-paper:#fbfaf6;--club-line:#e1e7e2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--club-paper);color:var(--club-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.club-shell{max-width:1080px;margin:auto;padding:0 24px}
+.club-nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--club-line);gap:15px}
+.club-nav a{color:var(--club-forest);text-decoration:none;font-size:12px;font-weight:700}
+.club-brand{font:700 14px Georgia,serif;letter-spacing:1.5px}
+.club-hero{margin:38px 0 30px;padding:54px clamp(24px,6vw,70px);border-radius:22px;background:linear-gradient(120deg,#173c35,#2c5b4e);color:#fff}
+.club-kicker{font-size:10px;letter-spacing:2px;font-weight:800;color:var(--club-gold);margin:0 0 13px}
+.club-hero h1,.club-category-page h1{font:500 clamp(38px,6vw,60px)/1.08 Georgia,serif;margin:0 0 14px}
+.club-hero>p:last-child{max-width:620px;color:#dce7df;font-size:14px;line-height:1.8;margin:0}
+.club-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 60px}
+.club-category{position:relative;min-height:230px;padding:28px;border:1px solid var(--club-line);border-radius:17px;text-decoration:none;color:var(--club-ink);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.club-category:hover{transform:translateY(-3px);box-shadow:0 15px 32px #193d2e12}
+.club-number{position:absolute;top:22px;right:24px;font-size:10px;letter-spacing:1px;color:#68756d}
+.club-symbol{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ffffffa8;font-size:27px}
+.club-category h2{font:500 29px Georgia,serif;margin:21px 0 7px}
+.club-category p{font-size:12px;line-height:1.65;color:#66736b;margin:0;max-width:290px}
+.club-enter{display:inline-block;margin-top:19px;font-size:11px;font-weight:800;color:var(--club-forest)}
+.club-kids{background:#f0e3cf}.club-finance{background:#e0eae0}.club-romance{background:#f1e0e1}.club-fiction{background:#e5e2ef}
+.club-category-page{padding:35px 0 70px;min-height:65vh}
+.club-back{display:inline-block;margin-bottom:34px;color:var(--club-forest);text-decoration:none;font-size:12px;font-weight:800}
+.club-category-description{max-width:620px;color:var(--club-muted);line-height:1.7}
+.club-empty{margin-top:36px;padding:45px 22px;text-align:center;background:#f0f3ee;border:1px dashed #cbd6ce;border-radius:16px}
+.club-empty>span{font-size:27px;color:var(--club-gold)}
+.club-empty h2{font:500 23px Georgia,serif;color:var(--club-forest);margin:10px 0}
+.club-empty p{font-size:12px;color:var(--club-muted);line-height:1.7;margin:0}
+.club-footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px 0;border-top:1px solid var(--club-line);font-size:10px;color:var(--club-muted)}
+@media(max-width:650px){.club-shell{padding:0 15px}.club-nav{height:65px}.club-nav a{font-size:10px}.club-hero{margin:22px 0;padding:35px 23px}.club-categories{grid-template-columns:1fr;gap:12px}.club-category{min-height:205px;padding:23px}.club-category-page{padding-top:25px}}
