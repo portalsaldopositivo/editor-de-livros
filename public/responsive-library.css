@@ -50,3 +50,46 @@ img{max-width:100%}
  .catalog-toolbar{grid-template-columns:1fr}
  .catalog-toolbar input{grid-column:auto}
 }
+
+
+/* Responsive shelf controls: one global setting for catalog and club PDF shelves.
+   Keep the three weekly areas independent; the free-books area moves below on phones. */
+:root{--site-mobile-columns:2;--site-tablet-columns:3;--site-desktop-columns:3}
+.book-grid,.club-pdf-grid{grid-template-columns:repeat(var(--site-desktop-columns,3),minmax(0,1fr))}
+.weekly-shelves{display:grid;grid-template-columns:repeat(var(--site-desktop-columns,3),minmax(0,1fr));gap:clamp(8px,1.4vw,14px);align-items:stretch}
+.weekly-shelf{min-width:0;overflow:hidden}
+.weekly-shelf .book-grid{grid-template-columns:1fr}
+.weekly-book-card{min-width:0;display:flex;flex-direction:column;gap:0;padding:6px}
+.weekly-book-cover{width:100%;height:auto;aspect-ratio:1/1;max-height:150px}
+.weekly-book-cover img{width:100%;height:100%;object-fit:contain;object-position:center}
+.weekly-book-info{min-width:0}
+.weekly-book-info h4{font-size:clamp(9px,.85vw,12px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.weekly-card-action{display:inline-flex;align-self:flex-start;width:auto;max-width:100%;margin-top:5px;padding:5px 8px;font-size:8px;line-height:1.15;white-space:normal}
+@media(min-width:701px) and (max-width:1024px){
+ .book-grid,.club-pdf-grid{grid-template-columns:repeat(var(--site-tablet-columns,3),minmax(0,1fr))}
+ .weekly-shelves{grid-template-columns:repeat(var(--site-tablet-columns,3),minmax(0,1fr))}
+}
+@media(max-width:700px){
+ .book-grid,.club-pdf-grid{grid-template-columns:repeat(var(--site-mobile-columns,2),minmax(0,1fr));gap:9px}
+ .weekly-shelves{grid-template-columns:repeat(var(--site-mobile-columns,2),minmax(0,1fr));gap:8px}
+ .weekly-shelf{padding:7px 6px 18px;min-height:0}
+ .weekly-shelf.weekly-free{grid-column:1/-1}
+ .weekly-shelf .book-grid{grid-template-columns:1fr}
+ .weekly-book-card{padding:5px}
+ .weekly-book-cover{max-height:118px}
+ .weekly-book-info{padding-top:4px;gap:3px}
+ .weekly-book-info h4{font-size:9px;line-height:1.2}
+ .weekly-book-info p{font-size:7px}
+ .weekly-card-action{font-size:7px;padding:4px 7px;margin-top:4px}
+ .weekly-shelf-heading{min-height:0;gap:5px;align-items:flex-start}
+ .weekly-shelf-heading h3{font-size:10px;line-height:1.15;white-space:normal}
+ .weekly-shelf-heading p{font-size:8px;line-height:1.2}
+ .weekly-shelf-heading .shelf-count{font-size:7px}
+}
+@media(max-width:390px){
+ .weekly-shelves{gap:6px}
+ .weekly-shelf{padding:6px 5px 16px}
+ .weekly-book-cover{max-height:105px}
+ .weekly-book-info h4{font-size:8px}
+ .weekly-card-action{font-size:6px;padding:4px 6px}
+}
