@@ -7,6 +7,7 @@
 <meta name="description" content="Clube de Livros — escolha a sua área de leitura.">
 <title>Clube de Livros | Biblioteca Digital</title>
 <link rel="stylesheet" href="./clube.css?v=20261213-4">
+<link rel="stylesheet" href="./library-club-shelves.css?v=20261213-1">
 </head>
 <body>
 <a class="club-skip-link" href="#clubHome">Saltar para o conteúdo</a>
@@ -28,10 +29,10 @@
 <p id="categoryKicker" class="club-kicker">CLUBE DE LIVROS</p>
 <h1 id="categoryTitle"></h1>
 <p id="categoryDescription" class="club-category-description"></p>
-<div class="club-empty"><span aria-hidden="true">✧</span><h2>Estamos a preparar este clube.</h2><p>Os livros deste clube serão apresentados aqui. Este espaço é independente das restantes categorias.</p></div>
+<section class="club-book-section" aria-labelledby="paidShelfTitle"><div class="club-books-heading"><div><p class="club-kicker">LEITURA E DESCOBERTA</p><h2 id="paidShelfTitle">Prévias de livros pagos</h2><p>Veja a capa e leia uma amostra antes de adquirir o livro completo.</p></div><span class="club-books-count" id="paidBooksCount">0 LIVROS</span></div><div id="clubPaidShelves" class="club-shelf-rows" aria-live="polite"></div></section><section class="club-book-section club-free-section" aria-labelledby="freeShelfTitle"><div class="club-books-heading"><div><p class="club-kicker">LEITURA LIVRE</p><h2 id="freeShelfTitle">Livros totalmente grátis</h2><p>Obras completas disponíveis para leitura gratuita.</p></div><span class="club-books-count" id="freeBooksCount">0 LIVROS</span></div><div id="clubFreeShelves" class="club-shelf-rows" aria-live="polite"></div></section>
 </section>
 <footer class="club-footer"><span>Clube de Livros</span><span>Biblioteca Digital · Ler, partilhar e descobrir.</span></footer>
 </main>
-<script src="./clube.js?v=20261213-2"></script>
+<script src="./clube.js?v=20261213-3"></script>
 </body>
 </html>
