@@ -9,7 +9,9 @@ function render(){
  const list=$("#weeklyReaderList");
  if(!books.length){list.innerHTML='<p>Não há livros selecionados nesta categoria nos Destaques da Semana neste momento.</p>';return}
  const ordered=[...books].sort((a,b)=>String(b.id===selectedId)-String(a.id===selectedId));
- list.innerHTML=ordered.map(b=>'<article class="weekly-reader-card '+(String(b.id)===selectedId?'is-current':'')+'"><div class="weekly-reader-cover">'+cover(b)+'</div><h2>'+esc(b.title)+'</h2><p>'+esc(b.author||"Autor independente")+'</p><p>'+esc(b.description||"")+'</p><button class="weekly-reader-button" type="button" data-read="'+esc(b.id)+'">Abrir e folhear ↗</button></article>').join("");
+ const card=b=>'<article class="weekly-reader-card '+(String(b.id)===selectedId?'is-current':'')+'"><div class="weekly-reader-cover" style="--book-cover-width:'+Math.max(50,Math.min(500,Number(b.coverWidth)||120))+'px;--book-cover-height:'+Math.max(70,Math.min(700,Number(b.coverHeight)||180))+'px">'+cover(b)+'</div><h2>'+esc(b.title)+'</h2><p>'+esc(b.author||"Autor independente")+'</p><p>'+esc(b.description||"")+'</p><button class="weekly-reader-button" type="button" data-read="'+esc(b.id)+'">Abrir e folhear ↗</button></article>';
+ const rows=[];for(let i=0;i<ordered.length;i+=3)rows.push(ordered.slice(i,i+3));
+ list.innerHTML=rows.map(row=>'<div class="weekly-reader-shelf"><div class="weekly-reader-shelf-books">'+row.map(card).join("")+'</div></div>').join("");
 }
 function openReader(book){
  const chapters=Array.isArray(book.chapters)?book.chapters:[];
