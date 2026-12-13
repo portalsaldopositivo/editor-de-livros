@@ -87,7 +87,9 @@
       escapeHTML(book.author || "Autor independente") + '</p><p>' +
       escapeHTML(book.description) + '</p><div class="detail-meta">' +
       (book.age ? "<span>Idade: " + escapeHTML(book.age) + "</span>" : "") +
-      "<span>" + escapeHTML(book.platform || "Digital book") + "</span>" +
+      (book.languages&&book.languages.length ? "<span>Idiomas: " + escapeHTML(book.languages.join(", ")) + "</span>" : "") +
+      (book.currencies&&book.currencies.length ? "<span>Moedas: " + escapeHTML(book.currencies.join(", ")) + "</span>" : "") +
+      "<span>Canais: " + escapeHTML((book.channels&&book.channels.length?book.channels:[book.platform]).join(", ")) + "</span>" +
       (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" : "") +
       '</div><a class="library-cta" href="' + escapeHTML(book.url) +
       '" target="_blank" rel="noopener noreferrer">Ver este livro ↗</a>' +
