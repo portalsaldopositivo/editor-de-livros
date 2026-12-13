@@ -18,3 +18,49 @@
 @media(max-width:520px){.club-home-section{padding:22px 16px;border-radius:17px}.club-home-heading{align-items:flex-start;flex-direction:column;gap:13px}.club-home-shelves{gap:10px}.club-home-shelf{min-height:210px;padding:17px 14px}.club-home-shelf h3{font-size:22px}.club-home-shelf p{font-size:11px}}
 @media(max-width:350px){.club-home-shelves{grid-template-columns:1fr}.club-home-shelf{min-height:185px}}
 @media(prefers-reduced-motion:reduce){.club-home-shelf{transition:none}.club-home-shelf:hover{transform:none}}
+
+
+/* Clube de Livros: estantes ilustradas com livros tridimensionais */
+.club-home-shelf{
+  isolation:isolate;
+  padding-top:185px;
+  box-shadow:inset 0 -42px 48px #ffffff70,0 7px 22px #173c3510;
+}
+.club-home-shelf:before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:26px;left:10%;right:10%;height:126px;
+  border-radius:7px 7px 3px 3px;
+  background:
+    linear-gradient(90deg,transparent 0 5%,#ffffff25 5% 6%,transparent 6% 94%,#00000012 94% 95%,transparent 95%),
+    linear-gradient(180deg,#ffffff45,#00000008);
+  box-shadow:0 13px 0 -2px #9b7049,0 18px 0 -3px #60432f,0 22px 14px #3b2b1e35;
+}
+.club-home-shelf:after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:39px;left:17%;right:17%;height:106px;
+  background:
+    linear-gradient(90deg,#b65e48 0 13%,transparent 13% 16%,#d3a44e 16% 29%,transparent 29% 32%,#557d70 32% 46%,transparent 46% 49%,#68779b 49% 63%,transparent 63% 66%,#b66f91 66% 80%,transparent 80% 83%,#d17d43 83% 96%,transparent 96%),
+    linear-gradient(180deg,transparent 0 88%,#ffffff55 88% 91%,transparent 91%);
+  border-radius:3px 5px 2px 2px;
+  filter:drop-shadow(5px 8px 5px #30251c45);
+  transform:perspective(500px) rotateX(-3deg);
+}
+.club-home-kids:before{background-color:#e7d1ad}
+.club-home-finance:before{background-color:#c6d4c5}
+.club-home-romance:before{background-color:#e7c9cf}
+.club-home-fiction:before{background-color:#d2cde2}
+.club-home-kids:after{background:linear-gradient(90deg,#bd644e 0 13%,transparent 13% 16%,#d6a94e 16% 29%,transparent 29% 32%,#588a72 32% 46%,transparent 46% 49%,#7483ae 49% 63%,transparent 63% 66%,#c47799 66% 80%,transparent 80% 83%,#d9874d 83% 96%,transparent 96%)}
+.club-home-finance:after{background:linear-gradient(90deg,#285747 0 13%,transparent 13% 16%,#bd984e 16% 29%,transparent 29% 32%,#607c85 32% 46%,transparent 46% 49%,#856349 49% 63%,transparent 63% 66%,#60815e 66% 80%,transparent 80% 83%,#ad654b 83% 96%,transparent 96%)}
+.club-home-romance:after{background:linear-gradient(90deg,#a94f69 0 13%,transparent 13% 16%,#d6a5a9 16% 29%,transparent 29% 32%,#8d627e 32% 46%,transparent 46% 49%,#c48a69 49% 63%,transparent 63% 66%,#b85d75 66% 80%,transparent 80% 83%,#d8b66e 83% 96%,transparent 96%)}
+.club-home-fiction:after{background:linear-gradient(90deg,#4e536f 0 13%,transparent 13% 16%,#79669a 16% 29%,transparent 29% 32%,#3e766f 32% 46%,transparent 46% 49%,#b1844d 49% 63%,transparent 63% 66%,#65558c 66% 80%,transparent 80% 83%,#54728e 83% 96%,transparent 96%)}
+.club-home-index,.club-home-symbol,.club-home-shelf h3,.club-home-shelf p,.club-home-enter{position:relative;z-index:1}
+.club-home-symbol{display:none}
+@media(max-width:520px){
+ .club-home-shelf{padding-top:157px;min-height:225px}
+ .club-home-shelf:before{top:22px;height:108px;left:7%;right:7%}
+ .club-home-shelf:after{top:33px;height:91px;left:13%;right:13%}
+}
