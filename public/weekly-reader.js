@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const API="https://the-digital-book-library-api.portalsaldopositivo.workers.dev";
 const params=new URLSearchParams(location.search),selectedId=params.get("livro");
-const config=location.pathname.endsWith("destaques-financas.html")?{category:"finance",title:"Finanças e Renda Extra",description:"Conheça as amostras dos livros selecionados para os Destaques da Semana. Abra um título para folhear e ler a prévia antes de comprar."}:{category:"children",title:"Livros Infantis",description:"Explore as histórias escolhidas para os Destaques da Semana. Abra um livro para folhear e conhecer a sua amostra."};
+const config=location.pathname.endsWith("destaques-financas.html")?{category:"finance",title:"Finanças e Renda Extra",description:"Explore os livros infantis disponíveis nesta coleção. Os títulos permanecem aqui até serem retirados pela administração."}:{category:"children",title:"Livros Infantis",description:"Explore as histórias infantis disponíveis nesta coleção. Abra um livro para folhear e conhecer a sua amostra."};
 const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let books=[];
 function cover(b){return b.cover?'<img src="'+esc(b.cover)+'" alt="Capa de '+esc(b.title)+'">':'<div class="weekly-reader-fallback">'+esc(b.title)+'</div>'}
@@ -30,6 +30,6 @@ function openReader(book){
 }
 $("#weeklyReaderTitle").textContent=config.title;$("#weeklyReaderDescription").textContent=config.description;document.title=config.title+" | Destaques da Semana";
 $("#weeklyReaderList").innerHTML="<p>A carregar os livros publicados…</p>";
-fetch(API+"/api/public/books",{headers:{accept:"application/json"},cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Falha ao carregar");return r.json()}).then(data=>{books=(data.books||[]).filter(b=>b.published!==false&&b.weekly&&!b.isFree&&b.category===config.category);render();if(selectedId){const selected=books.find(b=>String(b.id)===selectedId);if(selected)openReader(selected)}}).catch(()=>{$("#weeklyReaderList").innerHTML="<p>Não foi possível carregar os livros. Tenta novamente mais tarde.</p>"});
+fetch(API+"/api/public/books",{headers:{accept:"application/json"},cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Falha ao carregar");return r.json()}).then(data=>{books=(data.books||[]).filter(b=>b.published!==false&&!b.isFree&&b.category===config.category&&(config.category==="children"?b.previewChildren===true:b.previewFinance===true));render();if(selectedId){const selected=books.find(b=>String(b.id)===selectedId);if(selected)openReader(selected)}}).catch(()=>{$("#weeklyReaderList").innerHTML="<p>Não foi possível carregar os livros. Tenta novamente mais tarde.</p>"});
 $("#weeklyReaderList").addEventListener("click",e=>{const b=e.target.closest("[data-read]");if(!b)return;const book=books.find(x=>String(x.id)===b.dataset.read);if(book)openReader(book)});
 })();
