@@ -28,7 +28,7 @@ function openReader(book){
  dialog.querySelector("[data-next]").addEventListener("click",()=>{if(page<chapters.length-1){page++;update()}});
  dialog.addEventListener("close",()=>dialog.remove());update();dialog.showModal();
 }
-$("#weeklyReaderTitle").textContent=config.title;$("#weeklyReaderDescription").textContent=config.description;document.title=config.title+" | Destaques da Semana";
+$("#weeklyReaderTitle").textContent=config.title;$("#weeklyReaderDescription").textContent=config.description;document.title=config.title+" | Biblioteca Digital";
 $("#weeklyReaderList").innerHTML="<p>A carregar os livros publicados…</p>";
 fetch(API+"/api/public/books",{headers:{accept:"application/json"},cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("Falha ao carregar");return r.json()}).then(data=>{books=(data.books||[]).filter(b=>b.published!==false&&!b.isFree&&b.category===config.category&&(config.category==="children"?b.previewChildren===true:b.previewFinance===true));render();if(selectedId){const selected=books.find(b=>String(b.id)===selectedId);if(selected)openReader(selected)}}).catch(()=>{$("#weeklyReaderList").innerHTML="<p>Não foi possível carregar os livros. Tenta novamente mais tarde.</p>"});
 $("#weeklyReaderList").addEventListener("click",e=>{const b=e.target.closest("[data-read]");if(!b)return;const book=books.find(x=>String(x.id)===b.dataset.read);if(book)openReader(book)});
