@@ -133,7 +133,7 @@
 <div class="admin-field"><label for="category">Coleção *</label><select id="category" required><option value="children">Livros infantis</option><option value="finance">Finanças e renda extra</option><option value="fiction">Ficção</option><option value="romance">Romance</option><option value="other">Outra categoria</option></select></div>
 <div class="admin-field"><label for="topic">Tema / tipo</label><input id="topic" maxlength="100" placeholder="Ex.: Story, Saving, Business"></div>
 <div class="admin-field"><label for="age">Faixa etária</label><select id="age"><option value="">Não aplicável</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select></div>
-<div class="admin-field"><label for="platform">Plataforma *</label><select id="platform" required><option>Gumroad</option><option>Hotmart</option><option>Amazon Kindle</option><option>Other</option></select></div></div></details>
+</div></details>
 <details class="admin-accordion"><summary>2. Idiomas, moedas e canais de venda</summary><div class="accordion-body">
 <div class="admin-field full"><label>Idiomas disponíveis</label><div class="choice-grid" id="languagesGroup">
 <label><input type="checkbox" name="languages" value="Português"> Português</label><label><input type="checkbox" name="languages" value="English"> English</label><label><input type="checkbox" name="languages" value="Español"> Español</label><label><input type="checkbox" name="languages" value="Français"> Français</label><label><input type="checkbox" name="languages" value="Deutsch"> Deutsch</label><label><input type="checkbox" name="languages" value="Italiano"> Italiano</label><label><input type="checkbox" name="languages" value="Outro"> Outro</label>
@@ -152,7 +152,7 @@
 </div><span class="cover-help">Cada botão público abrirá a página de compra correspondente.</span></div>
 </div></details>
 <details class="admin-accordion"><summary>3. Link principal e capa</summary><div class="accordion-body">
-<div class="admin-field"><label for="url">Link principal / compatibilidade (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
+<p class="cover-help">Os links de venda são geridos apenas na secção anterior, em “Canais de venda”. Não precisas de repetir aqui o link principal.</p>
 <div class="admin-field"><label for="coverFile">Capa do livro</label><div class="cover-upload"><label class="cover-pick" for="coverFile">Escolher imagem no telemóvel</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="cover-preview" alt="Pré-visualização da capa"></div><span class="cover-help">Podes selecionar uma imagem da galeria. A capa será otimizada automaticamente. Também podes usar um endereço de imagem:</span><input id="cover" type="text" inputmode="url" placeholder="https://… ou imagem carregada"></div>
 <div class="admin-grid">
 <div class="admin-field"><label for="coverWidth">Largura da capa (px)</label><input id="coverWidth" type="number" min="50" max="500" value="120"></div>
