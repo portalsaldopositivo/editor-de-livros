@@ -68,6 +68,19 @@
 .design-editor-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:22px}.design-controls h3,.design-preview-wrap h3{color:#173c35;margin:20px 0 12px}.design-preview-wrap{position:sticky;top:12px;align-self:start}.design-preview{border:1px solid #dfe8e3;border-radius:16px;padding:14px;background:#f5f7f4;color:#20332d;display:grid;gap:12px}.design-preview-top{background:#173c35;color:white;padding:12px;border-radius:10px;font-weight:800}.design-preview-hero{padding:16px;background:#e7eee9;border-radius:12px;display:grid;gap:8px}.design-preview-hero small,.design-preview-card small{font-size:.65rem;letter-spacing:.08em}.design-preview-hero strong{font-size:1.25rem;line-height:1.2}.design-preview-card{display:flex;gap:12px;align-items:center;background:#fff;padding:12px;border-radius:12px}.design-preview-card>div:last-child{display:grid;gap:5px}.design-preview-cover{width:72px;aspect-ratio:3/4;display:grid;place-content:center;text-align:center;background:#dce8df;border-radius:7px;font-size:.7rem;font-weight:800}.design-preview button{border:0;padding:11px;border-radius:10px;background:#173c35;color:#fff;font-weight:700}@media(max-width:760px){.design-editor-grid{grid-template-columns:1fr}.design-preview-wrap{position:static}}
 
 .community-admin-list{display:grid;gap:10px;margin-top:16px}.community-admin-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;border:1px solid #dfe8e3;border-radius:11px;background:#fbfcfa}.community-admin-item>div:first-child{min-width:0;overflow-wrap:anywhere}.community-admin-item p{white-space:pre-wrap;line-height:1.5;margin:7px 0}.community-admin-item small{color:#64736c}@media(max-width:650px){.community-admin-item{flex-direction:column}}
+
+.admin-accordion{border:1px solid #dfe8e3;border-radius:13px;background:#fff;margin:12px 0;overflow:hidden;grid-column:1/-1}
+.admin-accordion>summary{list-style:none;cursor:pointer;padding:15px 17px;font-weight:750;color:#173c35;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7faf7}
+.admin-accordion>summary::-webkit-details-marker{display:none}
+.admin-accordion>summary:after{content:"＋";font-size:1.15rem;color:#527265}
+.admin-accordion[open]>summary:after{content:"−"}
+.admin-accordion[open]>summary{border-bottom:1px solid #e5ece8}
+.admin-accordion>.accordion-body{padding:15px}
+.admin-accordion .admin-panel{margin:0;box-shadow:none}
+.admin-accordion .admin-grid{margin-top:8px}
+.admin-accordion .admin-field.full{grid-column:1/-1}
+.admin-accordion .admin-top{margin-bottom:12px}
+@media(max-width:650px){.admin-accordion>summary{padding:13px}.admin-accordion>.accordion-body{padding:12px}}
 </style>
 </head>
 <body>
@@ -113,13 +126,15 @@
 <div class="admin-top"><div><h2 id="formTitle">Adicionar livro</h2><p class="admin-muted">Os rascunhos ficam guardados e não aparecem no site público.</p></div><button id="newBookBtn" class="admin-btn secondary" type="button">Novo livro</button></div>
 <form id="bookForm">
 <input id="bookId" type="hidden">
+<details class="admin-accordion" open><summary>1. Dados principais do livro</summary><div class="accordion-body">
 <div class="admin-grid">
 <div class="admin-field"><label for="title">Título *</label><input id="title" maxlength="120" required></div>
 <div class="admin-field"><label for="author">Autor</label><input id="author" maxlength="160"></div>
 <div class="admin-field"><label for="category">Coleção *</label><select id="category" required><option value="children">Livros infantis</option><option value="finance">Finanças e renda extra</option><option value="fiction">Ficção</option><option value="romance">Romance</option><option value="other">Outra categoria</option></select></div>
 <div class="admin-field"><label for="topic">Tema / tipo</label><input id="topic" maxlength="100" placeholder="Ex.: Story, Saving, Business"></div>
 <div class="admin-field"><label for="age">Faixa etária</label><select id="age"><option value="">Não aplicável</option><option value="0-3">0–3 anos</option><option value="4-6">4–6 anos</option><option value="7-9">7–9 anos</option><option value="10-12">10–12 anos</option><option value="13+">13+ anos</option></select></div>
-<div class="admin-field"><label for="platform">Plataforma *</label><select id="platform" required><option>Gumroad</option><option>Hotmart</option><option>Amazon Kindle</option><option>Other</option></select></div>
+<div class="admin-field"><label for="platform">Plataforma *</label><select id="platform" required><option>Gumroad</option><option>Hotmart</option><option>Amazon Kindle</option><option>Other</option></select></div></div></details>
+<details class="admin-accordion"><summary>2. Idiomas, moedas e canais de venda</summary><div class="accordion-body">
 <div class="admin-field full"><label>Idiomas disponíveis</label><div class="choice-grid" id="languagesGroup">
 <label><input type="checkbox" name="languages" value="Português"> Português</label><label><input type="checkbox" name="languages" value="English"> English</label><label><input type="checkbox" name="languages" value="Español"> Español</label><label><input type="checkbox" name="languages" value="Français"> Français</label><label><input type="checkbox" name="languages" value="Deutsch"> Deutsch</label><label><input type="checkbox" name="languages" value="Italiano"> Italiano</label><label><input type="checkbox" name="languages" value="Outro"> Outro</label>
 </div><span class="cover-help">Seleciona todos os idiomas em que o livro está disponível.</span></div>
@@ -135,6 +150,8 @@
 <div class="admin-field"><label for="urlAmazon">Amazon Kindle</label><input id="urlAmazon" type="url" placeholder="https://…"></div>
 <div class="admin-field"><label for="urlOther">Outro canal</label><input id="urlOther" type="url" placeholder="https://…"></div>
 </div><span class="cover-help">Cada botão público abrirá a página de compra correspondente.</span></div>
+</div></details>
+<details class="admin-accordion"><summary>3. Link principal e capa</summary><div class="accordion-body">
 <div class="admin-field"><label for="url">Link principal / compatibilidade (HTTPS) *</label><input id="url" type="url" placeholder="https://" required></div>
 <div class="admin-field"><label for="coverFile">Capa do livro</label><div class="cover-upload"><label class="cover-pick" for="coverFile">Escolher imagem no telemóvel</label><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="coverPreview" class="cover-preview" alt="Pré-visualização da capa"></div><span class="cover-help">Podes selecionar uma imagem da galeria. A capa será otimizada automaticamente. Também podes usar um endereço de imagem:</span><input id="cover" type="text" inputmode="url" placeholder="https://… ou imagem carregada"></div>
 <div class="admin-grid">
@@ -142,6 +159,8 @@
 <div class="admin-field"><label for="coverHeight">Altura da capa (px)</label><input id="coverHeight" type="number" min="70" max="700" value="180"></div>
 </div>
 <div class="admin-field full"><span class="cover-help">As dimensões controlam a apresentação da capa, sem cortar nem deformar a imagem original. A pré-visualização acompanha os valores.</span></div>
+</div></details>
+<details class="admin-accordion"><summary>4. Calendário, preço e descrição</summary><div class="accordion-body">
 <div class="admin-grid">
 <div class="admin-field"><label for="publishStart">Publicar a partir de (opcional)</label><input id="publishStart" type="date"></div>
 <div class="admin-field"><label for="publishEnd">Manter publicado até (opcional)</label><input id="publishEnd" type="date"></div>
@@ -149,15 +168,18 @@
 <div class="admin-field full"><span class="cover-help">Deixa as datas vazias para manter o conteúdo publicado por tempo indeterminado. Ao terminar a data final, o conteúdo fica oculto automaticamente, sem ser apagado da administração.</span></div>
 <div class="admin-field"><label for="price">Preço apresentado</label><input id="price" maxlength="80" placeholder="Ex.: 4,99 USD"></div>
 <div class="admin-field full"><label for="description">Descrição * (máximo 500 caracteres)</label><textarea id="description" maxlength="500" required></textarea></div>
-</div>
-<section class="admin-panel" id="clubPlacementEditor"><h3>Distribuição e ficheiro PDF</h3><p class="admin-muted">Escolhe onde o livro aparece. Podes carregar um PDF completo ou apenas uma prévia; o ficheiro fica guardado no repositório da biblioteca.</p><div class="admin-field"><label for="clubPlacement">Apresentação no Clube</label><select id="clubPlacement"><option value="none">Não apresentar no Clube</option><option value="reader">Área central — leitura online</option><option value="pdf">Prateleira — PDF para abrir/baixar</option></select></div><div class="admin-field"><label for="pdfContentType">Tipo de PDF</label><select id="pdfContentType"><option value="full">Livro completo</option><option value="preview">Prévia / amostra</option></select></div><div class="admin-field"><label for="pdfFile">Carregar PDF do telemóvel (máximo 8 MB)</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"><span class="cover-help" id="pdfAssetStatus">Ainda não foi carregado nenhum PDF.</span></div><div class="admin-actions"><button id="removePdfBtn" class="admin-btn danger" type="button" hidden>Remover PDF guardado</button></div><div class="admin-field" id="pdfUrlField"><label for="pdfUrl">Link externo de PDF (opcional)</label><input id="pdfUrl" type="url" placeholder="https://…"><span class="cover-help">Compatibilidade com links PDF antigos. O upload direto é preferível.</span></div></section>
+</div></div></details>
+<details class="admin-accordion"><summary>5. Ficheiro PDF e distribuição no Clube</summary><div class="accordion-body">
+<section class="admin-panel" id="clubPlacementEditor"><h3>Distribuição e ficheiro PDF</h3><p class="admin-muted">Escolhe onde o livro aparece. Podes carregar um PDF completo ou apenas uma prévia; o ficheiro fica guardado no repositório da biblioteca.</p><div class="admin-field"><label for="clubPlacement">Apresentação no Clube</label><select id="clubPlacement"><option value="none">Não apresentar no Clube</option><option value="reader">Área central — leitura online</option><option value="pdf">Prateleira — PDF para abrir/baixar</option></select></div><div class="admin-field"><label for="pdfContentType">Tipo de PDF</label><select id="pdfContentType"><option value="full">Livro completo</option><option value="preview">Prévia / amostra</option></select></div><div class="admin-field"><label for="pdfFile">Carregar PDF do telemóvel (máximo 8 MB)</label><input id="pdfFile" type="file" accept="application/pdf,.pdf"><span class="cover-help" id="pdfAssetStatus">Ainda não foi carregado nenhum PDF.</span></div><div class="admin-actions"><button id="removePdfBtn" class="admin-btn danger" type="button" hidden>Remover PDF guardado</button></div><div class="admin-field" id="pdfUrlField"><label for="pdfUrl">Link externo de PDF (opcional)</label><input id="pdfUrl" type="url" placeholder="https://…"><span class="cover-help">Compatibilidade com links PDF antigos. O upload direto é preferível.</span></div></section></div></details>
+<details class="admin-accordion"><summary>6. Conteúdo e capítulos</summary><div class="accordion-body">
 <section class="admin-field full" id="chaptersEditor">
 <div class="admin-top"><div><h3 id="chaptersHeading">Conteúdo do livro</h3><p class="admin-muted" id="chaptersHelp">Adiciona os capítulos, cada um com título e texto. No livro grátis, será o conteúdo completo; no livro pago, será a prévia gratuita.</p></div><button id="addChapterBtn" class="admin-btn secondary" type="button">+ Adicionar capítulo</button></div>
 <div id="chaptersList"></div>
-</section>
+</section></div></details>
+<details class="admin-accordion"><summary>7. Distribuição, acesso e publicação</summary><div class="accordion-body">
 <div class="admin-checkbox"><input id="weeklySelection" type="checkbox"><label for="weeklySelection">Incluir nos Destaques da Semana</label></div><p class="admin-muted">Esta opção publica uma prévia na área Livros da Semana.</p><div class="admin-checkbox"><input id="paidCatalogSelection" type="checkbox" checked><label for="paidCatalogSelection">Também publicar na coleção Livros Pagos</label></div><p class="admin-muted">Podes marcar as duas opções para o mesmo livro aparecer nos Destaques da Semana e também na coleção paga. Desmarca se quiseres que apareça apenas nos Destaques.</p><div class="admin-checkbox"><input id="isFree" type="checkbox"><label for="isFree">Livro totalmente grátis</label></div><p class="admin-muted">Marca apenas quando o livro completo é acessível sem pagamento. Podes escolher Infantil, Finanças, Romance, Ficção ou outra categoria, independentemente de o livro ser gratuito ou pago.</p>
 <div class="admin-checkbox"><input id="published" type="checkbox"><label for="published">Publicar no site público</label></div>
-<div class="admin-actions"><button id="saveBtn" class="admin-btn" type="submit">Guardar livro</button><button id="cancelBtn" class="admin-btn secondary" type="button">Limpar formulário</button></div>
+<div class="admin-actions"><button id="saveBtn" class="admin-btn" type="submit">Guardar livro</button><button id="cancelBtn" class="admin-btn secondary" type="button">Limpar formulário</button></div></div></details>
 </form>
 </section>
 <section class="admin-panel">
@@ -207,6 +229,7 @@
 </div>
 <div class="design-preview-wrap"><h3>Pré-visualização</h3><div id="designPreview" class="design-preview"><div class="design-preview-top">✦ BIBLIOTECA DIGITAL</div><div class="design-preview-hero"><small>UM UNIVERSO DE HISTÓRIAS E IDEIAS</small><strong>Encontre a sua próxima boa leitura.</strong><span>Explore histórias inspiradoras.</span></div><div class="design-preview-card"><div class="design-preview-cover">CAPA<br>DO LIVRO</div><div><small>DESTAQUE DA SEMANA</small><strong>Um livro para descobrir</strong><span>Autor do livro</span></div></div><button type="button" tabindex="-1">Ver livro</button></div><p class="cover-help">A pré-visualização acompanha as opções acima. O site público recebe o design depois de guardares.</p></div>
 </div></div>
+<details class="admin-accordion"><summary>Personalizar Livros da Semana</summary><div class="accordion-body">
 <div class="admin-panel weekly-admin-panel">
 <span class="admin-status published">Configuração exclusiva</span>
 <h2>Personalizar Livros da Semana</h2>
@@ -237,7 +260,7 @@
 <div class="admin-field"><label for="weeklyButtonSize">Botão de prévia/leitura: <output id="weeklyButtonSizeValue">8 px</output></label><input id="weeklyButtonSize" type="range" min="6" max="14" value="8"></div>
 <div class="admin-actions"><button id="saveWeeklyDesignBtn" class="admin-btn" type="button">Guardar personalização de Livros da Semana</button><button id="resetWeeklyDesignBtn" class="admin-btn secondary" type="button">Restaurar apenas esta área</button></div>
 <p id="weeklyDesignStatus" class="admin-muted" role="status">As alterações só serão publicadas depois de guardares.</p>
-</div></section>
+</div></details></section>
 </section>
 <footer class="library-footer"><strong>The Digital Book Library</strong><small>Área de gestão do catálogo.</small></footer>
 </main>
