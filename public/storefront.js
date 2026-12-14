@@ -95,7 +95,9 @@
       : '<div class="detail-cover detail-fallback">' + escapeHTML(book.title) + "</div>";
     const chapters = Array.isArray(book.chapters) ? book.chapters : [];
     const previewAllowed = book.isFree === true || (book.weekly === true && ["children","finance"].includes(book.category));
-    const chapterMarkup = chapters.length && previewAllowed ? '<section class="reader-chapters"><h3>' + (book.isFree === true ? 'Livro completo' : 'Prévia gratuita') + '</h3>' + chapters.map((chapter,index) => '<article class="reader-chapter"><h4>' + (index+1) + '. ' + escapeHTML(chapter.title) + '</h4><div class="reader-chapter-text">' + escapeHTML(chapter.content).replace(/\\n/g,'<br>') + '</div></article>').join('') + '</section>' : '';
+    const pdfUrl=book.pdfAssetUrl||book.pdfUrl||"";
+    const pdfMarkup=pdfUrl?'<section class="reader-chapters"><h3>'+(book.pdfContentType==="preview"?"Prévia em PDF":"Livro completo em PDF")+'</h3><iframe title="Leitor PDF" src="'+escapeHTML(pdfUrl)+'" style="width:100%;height:70vh;border:0;background:#fff"></iframe><p><a class="library-cta" href="'+escapeHTML(pdfUrl)+'" target="_blank" rel="noopener noreferrer">'+(book.pdfContentType==="preview"?"Abrir prévia":"Baixar livro completo") +' ↗</a></p></section>':"";
+    const chapterMarkup = pdfMarkup || (chapters.length && previewAllowed ? '<section class="reader-chapters"><h3>' + (book.isFree === true ? 'Livro completo' : 'Prévia gratuita') + '</h3>' + chapters.map((chapter,index) => '<article class="reader-chapter"><h4>' + (index+1) + '. ' + escapeHTML(chapter.title) + '</h4><div class="reader-chapter-text">' + escapeHTML(chapter.content).replace(/\\n/g,'<br>') + '</div></article>').join('') + '</section>' : '');
     const purchaseLinks = Object.entries(book.channelLinks||{}).filter(([channel,url])=>url&&/^https:\/\//i.test(url)).map(([channel,url])=>'<a class="library-cta" href="'+escapeHTML(url)+'" target="_blank" rel="noopener noreferrer">Comprar na '+escapeHTML(channel)+' ↗</a>').join("");
     const purchaseBlock = book.isFree === true ? '<p class="reader-free-note">Estás a ler a edição gratuita completa.</p>' : '<div class="detail-purchase-options"><h3>' + (previewAllowed ? 'Gostaste da prévia?' : 'Acesso ao livro completo') + '</h3><p>' + (previewAllowed ? 'Adquire o livro completo através de uma das opções abaixo.' : 'Este título não tem prévia gratuita. Efetua a compra para aceder à leitura completa na plataforma de venda.') + '</p>' + (purchaseLinks || '<a class="library-cta" href="' + escapeHTML(book.url) + '" target="_blank" rel="noopener noreferrer">Comprar o livro completo ↗</a>') + '<p class="external-note">A compra é concluída na plataforma indicada.</p></div>';
     $("#bookDetailsContent").innerHTML = '<div class="detail-layout">' + cover +
@@ -109,7 +111,7 @@
       (book.currencies&&book.currencies.length ? "<span>Moedas: " + escapeHTML(book.currencies.join(", ")) + "</span>" : "") +
       "<span>Canais: " + escapeHTML((book.channels&&book.channels.length?book.channels:[book.platform]).join(", ")) + "</span>" +
       (book.isFree === true ? "<strong class=\"free-book-badge\">GRÁTIS</strong>" : (book.price ? "<strong>" + escapeHTML(book.price) + "</strong>" : "")) +
-      '</div>' + chapterMarkup + purchaseBlock + '</div></div>';
+      '</div>' + chapterMarkup + (book.pdfContentType==='preview' || (!pdfUrl && book.isFree!==true) ? purchaseBlock : (book.pdfContentType==='full' || book.isFree===true ? '<p class="reader-free-note">Livro completo disponível para leitura.</p>' : purchaseBlock)) + '</div></div>';
     $("#bookDetails").showModal();
   }
 
