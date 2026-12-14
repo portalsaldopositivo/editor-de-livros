@@ -61,8 +61,8 @@
   }
 
   function render() {
-    const weeklyChildren = books.filter(book => !book.isFree && book.category === "children" && book.weekly);
-    const weeklyFinance = books.filter(book => !book.isFree && book.category === "finance" && book.weekly);
+    const weeklyChildren = books.filter(book => !book.isFree && (book.weeklyChildren === true || (book.weeklyChildren === undefined && book.category === "children" && book.weekly)));
+    const weeklyFinance = books.filter(book => !book.isFree && (book.weeklyFinance === true || (book.weeklyFinance === undefined && book.category === "finance" && book.weekly)));
     const freeBooks = books.filter(book => book.isFree === true);
     const children = books.filter(book => !book.isFree && book.category === "children" && book.paidCatalog);
     const finance = books.filter(book => !book.isFree && book.category === "finance" && book.paidCatalog);
