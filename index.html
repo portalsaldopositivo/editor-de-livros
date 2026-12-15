@@ -9,6 +9,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./character-studio.css">
 </head>
 <body>
   <header class="topbar">
@@ -107,6 +108,7 @@
         <button class="module-card" data-module="paperback-cover" type="button"><span class="module-icon">▣</span><strong>Capa comum KDP</strong><span>Contracapa, lombada e frente para livro impresso</span><small>Estúdio de impressão</small></button>
         <button class="module-card" data-module="hardcover-cover" type="button"><span class="module-icon">▤</span><strong>Capa dura KDP</strong><span>Case wrap, dobradiças, lombada e frente</span><small>Estúdio de impressão</small></button>
         <button class="module-card" data-module="universal-cover" type="button"><span class="module-icon">✦</span><strong>Criador Universal</strong><span>Capas para e-books, guias, planners e redes sociais</span><small>Design digital</small></button>
+        <button id="openCharacterStudio" class="module-card" type="button"><span class="module-icon">✧</span><strong>Personagens e Séries</strong><span>Cria personagens e reutiliza-as em vários livros e episódios</span><small>Biblioteca permanente</small></button>
       </div>
 
       <section class="projects">
@@ -183,9 +185,47 @@
   </dialog>
 
   <dialog id="insertElementsDialog" class="insert-elements-dialog"><div class="dialog-head"><h2>Inserir elementos no livro</h2><button id="closeInsertElements" class="ghost" type="button" aria-label="Fechar">✕</button></div><div class="insert-elements-grid"><section class="insert-element-card"><h3>Imagem</h3><p class="muted">Carrega uma fotografia ou ilustração do teu dispositivo. A imagem será otimizada para o livro.</p><label>Escolher imagem<input id="bookImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Texto alternativo<input id="bookImageAlt" type="text" maxlength="180" placeholder="Descreve a imagem"></label><label>Legenda (opcional)<input id="bookImageCaption" type="text" maxlength="180" placeholder="Ex.: Figura 1 — ..."></label><button id="insertBookImageBtn" class="primary" type="button" disabled>Inserir imagem</button><p id="bookImageStatus" class="helper" aria-live="polite">Formatos: PNG, JPG, WEBP ou GIF. Máximo 10 MB.</p></section><section class="insert-element-card"><h3>Gráfico</h3><p class="muted">Cria um gráfico a partir dos teus dados. Escreve um item por linha no formato Nome, valor.</p><label>Tipo de gráfico<select id="bookChartType"><option value="bar">Barras</option><option value="line">Linhas</option><option value="pie">Circular</option></select></label><label>Título do gráfico<input id="bookChartTitle" type="text" maxlength="120" placeholder="Ex.: Evolução das poupanças"></label><label>Dados (um por linha)<textarea id="bookChartData" rows="5" placeholder="Janeiro, 120&#10;Fevereiro, 180&#10;Março, 150"></textarea></label><button id="insertBookChartBtn" class="primary" type="button">Criar e inserir gráfico</button><p id="bookChartStatus" class="helper" aria-live="polite">Usa valores numéricos positivos. O gráfico será inserido como imagem PNG.</p></section></div></dialog>
+
+  <dialog id="characterStudioDialog" class="character-studio-dialog">
+    <div class="cs-wrap">
+      <div class="cs-head"><div><p class="eyebrow">UNIVERSO CRIATIVO</p><h2>Biblioteca de Personagens e Séries</h2></div><button id="closeCharacterStudio" class="dialog-close" type="button" aria-label="Fechar">×</button></div>
+      <p class="cs-subtitle">Guarda a identidade das tuas séries e personagens para reutilizá-las em diferentes livros, histórias e vídeos. Esta primeira versão guarda os dados neste dispositivo.</p>
+      <div class="cs-tabs"><button id="characterTabSeries" class="active" type="button">Séries</button><button id="characterTabPeople" type="button">Personagens</button></div>
+      <div class="cs-toolbar"><input id="characterSearch" type="search" placeholder="Pesquisar…"><button id="newSeriesBtn" class="cs-primary" type="button">＋ Nova série</button><button id="newCharacterBtn" class="cs-primary" type="button" hidden>＋ Personagem</button></div>
+      <section id="seriesPanel">
+        <form id="seriesForm" class="cs-form"><h3 id="seriesFormTitle">Criar série</h3><input id="seriesId" type="hidden">
+          <div class="cs-fields">
+            <label>Nome da série *<input id="seriesName" maxlength="100" required placeholder="Ex.: As Aventuras da Lili"></label>
+            <label>Público-alvo<select id="seriesAudience"><option value="">Selecionar</option><option>1–3 anos</option><option>3–5 anos</option><option>6–8 anos</option><option>9–12 anos</option><option>Famílias</option><option>Geral</option></select></label>
+            <label>Estilo visual<input id="seriesStyle" maxlength="120" placeholder="Ex.: Animação 3D infantil"></label>
+            <label class="cs-wide">Descrição / conceito<textarea id="seriesDescription" maxlength="1200" placeholder="Sobre o que é esta série?"></textarea></label>
+          </div><div class="cs-form-actions"><button id="saveSeriesBtn" class="cs-primary" type="submit">Guardar série</button><button class="cs-secondary" type="reset">Limpar</button></div>
+        </form>
+      </section>
+      <section id="charactersPanel" hidden>
+        <form id="characterForm" class="cs-form"><h3 id="characterFormTitle">Criar personagem</h3><input id="characterId" type="hidden">
+          <div class="cs-fields">
+            <label>Nome da personagem *<input id="characterName" maxlength="100" required placeholder="Ex.: Lili"></label>
+            <label>Série associada<select id="characterSeries"><option value="">Sem série associada</option></select></label>
+            <label>Função na história<input id="characterRole" maxlength="100" placeholder="Protagonista, amiga, narrador…"></label>
+            <label>Estilo visual<select id="characterStyle"><option value="">Herdar da série / não definido</option><option>Animação 3D infantil</option><option>Ilustração 2D</option><option>Aguarela</option><option>Cartoon clássico</option><option>Realista cinematográfico</option><option>Outro</option></select></label>
+            <label class="cs-wide">Aparência física e roupa<textarea id="characterAppearance" maxlength="1600" placeholder="Descreve os traços visuais que devem permanecer iguais em todas as cenas."></textarea></label>
+            <label class="cs-wide">Personalidade e comportamento<textarea id="characterPersonality" maxlength="1200" placeholder="Ex.: divertida, curiosa e um pouco trapalhona."></textarea></label>
+            <label>Voz e maneira de falar<input id="characterVoice" maxlength="500" placeholder="Ex.: voz alegre, fala suave…"></label>
+            <label>Imagem de referência (URL)<input id="characterImage" type="url" placeholder="https://…"></label>
+            <label class="cs-wide">Notas de continuidade<textarea id="characterNotes" maxlength="1200" placeholder="Detalhes que não devem mudar entre episódios."></textarea></label>
+          </div><div class="cs-form-actions"><button id="saveCharacterBtn" class="cs-primary" type="submit">Guardar personagem</button><button class="cs-secondary" type="reset">Limpar</button></div>
+        </form>
+      </section>
+      <div id="characterItems" class="cs-list"></div>
+      <div class="cs-foot"><small id="characterSaveStatus" aria-live="polite">Guardado neste dispositivo</small><div><button id="exportCharacterData" class="cs-secondary" type="button">Exportar cópia</button><button id="importCharacterData" class="cs-secondary" type="button">Importar cópia</button><input id="characterImportFile" type="file" accept="application/json,.json" hidden></div></div>
+    </div>
+  </dialog>
+
   <footer class="studio-footer"><span>Author Studio</span><span>Tools for creating and preparing your books.</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
   <script src="./app.js?v=20261212-1"></script>\n  <script src="./library.js?v=20261213-1"></script>
   <script src="./cover-studio.js?v=20261209-6"></script>
+  <script src="./character-studio.js?v=20261215-1"></script>
 </body>
 </html>
