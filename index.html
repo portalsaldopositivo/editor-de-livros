@@ -24,7 +24,7 @@
 
     <section id="libraryView" class="library-view">
       <nav class="library-nav" aria-label="Main navigation">
-        <a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Partners</a>
+        <a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#romanceBooks">Romance Club</a><a href="#fictionBooks">Fiction Club</a><a href="#partnerSpace">Partners</a>
         <button id="openCatalogManager" class="catalog-manage-btn" type="button">Manage Catalog</button><button id="openStudioBtn" class="studio-nav-btn" type="button">Author Studio</button>
       </nav>
       <section id="libraryHome" class="library-hero">
@@ -72,13 +72,13 @@
           <input type="hidden" id="bookId">
           <label>Book title *<input id="bookName" required maxlength="120" placeholder="Book title"></label>
           <label>Author<input id="bookAuthor" maxlength="100" placeholder="Author name"></label>
-          <label>Collection *<select id="bookCategory" required><option value="children">Children's Books</option><option value="finance">Finance &amp; Extra Income</option></select></label>
+          <label>Collection *<select id="bookCategory" required><option value="children">Children's Books</option><option value="finance">Finance &amp; Extra Income</option><option value="romance">Romance Club</option><option value="fiction">Fiction Club</option></select></label>
           <label>Topic / genre<input id="bookTopic" maxlength="60" placeholder="e.g. Saving, Story, Activity"></label>
           <label>Age range (children's books)<select id="bookAge"><option value="">Not applicable</option><option value="0-3">0–3 years</option><option value="4-6">4–6 years</option><option value="7-9">7–9 years</option><option value="10-12">10–12 years</option><option value="13+">13+ years</option></select></label>
-          <label>Short description *<textarea id="bookDescription" required rows="3" maxlength="500" placeholder="What will readers find in this book?"></textarea></label>
+          <label>Short description<textarea id="bookDescription" rows="3" maxlength="500" placeholder="What will readers find in this book?"></textarea></label>
           <label>Cover image URL<input id="bookCover" type="url" placeholder="https://…"></label>
           <label>Sales platform<select id="bookPlatform"><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Other</option></select></label>
-          <label>Purchase link *<input id="bookLink" type="url" required placeholder="https://…"></label>
+          <label>Purchase link<input id="bookLink" type="url" placeholder="https://…"></label>
           <label>Price label (optional)<input id="bookPrice" maxlength="40" placeholder="e.g. $4.99"></label>
           <label class="check-label"><input id="bookFeatured" type="checkbox"> Feature this book</label>
           <div class="form-actions"><button class="library-cta" type="submit">Save book</button><button id="resetBookForm" class="ghost" type="button">Clear form</button></div>
@@ -87,12 +87,14 @@
         <div id="managerBookList" class="manager-book-list"></div>
       </dialog>
       <dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Close">×</button><div id="bookDetailsContent"></div></dialog>
+      <section id="romanceBooks" class="shelf-section catalog-section"><div class="shelf-heading"><div><p class="library-eyebrow">BOOK CLUB 03</p><h2>Romance Club</h2><p>Romance stories and heartfelt fiction.</p></div><span class="shelf-count" id="romanceCount">0 TITLES</span></div><div class="catalog-toolbar"><input id="romanceSearch" type="search" placeholder="Search romance books…" aria-label="Search romance books"></div><div id="romanceCatalog" class="book-grid"></div></section>
+      <section id="fictionBooks" class="shelf-section catalog-section"><div class="shelf-heading"><div><p class="library-eyebrow">BOOK CLUB 04</p><h2>Fiction Club</h2><p>Discover imaginative worlds and compelling stories.</p></div><span class="shelf-count" id="fictionCount">0 TITLES</span></div><div class="catalog-toolbar"><input id="fictionSearch" type="search" placeholder="Search fiction books…" aria-label="Search fiction books"></div><div id="fictionCatalog" class="book-grid"></div></section>
       <section id="partnerSpace" class="partner-section">
         <div class="partner-copy"><p class="library-eyebrow">PARTNER CORNER</p><h2>Useful finds from our partners.</h2><p>Recommended resources and selected partner offers will appear here. Sponsored and affiliate content will always be clearly identified.</p></div>
         <div class="partner-banner"><span>PARTNER FEATURE</span><strong>Your next useful discovery could be here.</strong><small>Affiliate and partner placements</small></div>
       </section>
       <section class="library-about"><div><p class="library-eyebrow">ABOUT THE LIBRARY</p><h2>Good books open new possibilities.</h2></div><p>The Digital Book Library brings digital titles together in one easy-to-explore place. Choose a book, learn about it and continue to the platform where it is available.</p></section>
-      <footer class="library-footer"><div><strong>The Digital Book Library</strong><p>Stories, knowledge and practical ideas — all in one place.</p></div><div class="footer-links"><a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#partnerSpace">Contact</a></div><small>© <span id="currentYear"></span> The Digital Book Library. All rights reserved.</small></footer>
+      <footer class="library-footer"><div><strong>The Digital Book Library</strong><p>Stories, knowledge and practical ideas — all in one place.</p></div><div class="footer-links"><a href="#libraryHome">Home</a><a href="#childrenBooks">Children's Books</a><a href="#financeBooks">Finance &amp; Extra Income</a><a href="#romanceBooks">Romance Club</a><a href="#fictionBooks">Fiction Club</a><a href="#partnerSpace">Contact</a></div><small>© <span id="currentYear"></span> The Digital Book Library. All rights reserved.</small></footer>
     </section>
 \n    <section id="homeView" hidden>
       <div class="studio-return-row"><span class="eyebrow">AUTHOR WORKSPACE</span><button id="studioBackBtn" class="ghost small" type="button">← Back to library</button></div>\n      <div class="hero">
