@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="./paid-book-layout.css?v=20261213-2">
 <link rel="stylesheet" href="./responsive-library.css?v=20261213-5">
 <link rel="stylesheet" href="./homepage-library-shelves.css?v=20261213-1">
+<link rel="stylesheet" href="./bedtime-home.css?v=20261220-2">
 <style>
 /* Layout compacto da seleção semanal; o acabamento das estantes está em library-shelves.css. */
 
@@ -132,6 +133,16 @@
 <section id="financeBooks" class="shelf-section finance-shelf catalog-section"><div class="shelf-heading"><div><p class="library-eyebrow" data-pt="COLEÇÃO 02" data-en="COLLECTION 02">COLEÇÃO 02</p><h2 data-pt="Finanças e Renda Extra" data-en="Finance & Extra Income">Finanças e Renda Extra</h2></div><span class="shelf-count" id="financeCount">0 LIVROS</span></div>
 <div class="catalog-toolbar"><input id="financeSearch" type="search" placeholder="Pesquisar livros de finanças…" aria-label="Pesquisar livros de finanças"><select id="financeTopic" aria-label="Filtrar por tema"><option value="">Todos os temas</option><option value="Personal Finance">Finanças pessoais</option><option value="Saving">Poupança</option><option value="Extra Income">Renda extra</option><option value="Business">Pequenos negócios</option><option value="Marketing">Marketing</option></select><select id="financePlatform" aria-label="Filtrar por plataforma"><option value="">Todas as plataformas</option><option value="Gumroad">Gumroad</option><option value="Hotmart">Hotmart</option><option value="Amazon Kindle">Amazon Kindle</option><option value="Other">Outra</option></select></div><div id="financeCatalog" class="book-grid"></div></section>
 <dialog id="bookDetails" class="book-details-dialog"><button id="closeBookDetails" class="dialog-close details-close" type="button" aria-label="Fechar">×</button><div id="bookDetailsContent"></div></dialog>
+<section id="bedtimeHome" class="bedtime-home" aria-labelledby="bedtimeHomeTitle">
+  <div class="bedtime-home-heading">
+    <div><p class="library-eyebrow">UM MOMENTO DE CALMA</p><h2 id="bedtimeHomeTitle">Histórias para Sonhar</h2><p>Pequenos contos para ler, ouvir e acompanhar antes de dormir.</p></div>
+    <a href="./bedtime.html" class="bedtime-home-all">Ver todas as histórias ↗</a>
+  </div>
+  <div id="bedtimeHomeStories" class="bedtime-home-grid" aria-live="polite">
+    <p class="bedtime-home-loading">A preparar histórias para pequenos sonhadores…</p>
+  </div>
+</section>
+
 <section id="bookClubHome" class="club-home-section" aria-labelledby="clubHomeTitle">
   <div class="club-home-heading"><h2 id="clubHomeTitle" data-pt="Clube de Livros" data-en="Book Club">Clube de Livros</h2><a class="club-home-all" href="./clube.html" data-pt="Ver o Clube ↗" data-en="Explore the Club ↗">Ver o Clube ↗</a></div>
   <div class="club-home-shelves">
@@ -181,4 +192,5 @@ const menu=document.getElementById('librarySideMenu');const toggle=document.getE
 </script>
 <script src="./site-design.js?v=20261213-4"></script>
 <script src="./storefront.js?v=20261214-1"></script>
+<script src="./bedtime-home.js?v=20261220-2"></script>
 </body></html>
