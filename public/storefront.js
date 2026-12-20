@@ -46,7 +46,11 @@
       ? '<img src="' + escapeHTML(book.cover) + '" alt="Capa de ' + escapeHTML(book.title) + '" loading="lazy" style="width:auto;max-width:100%;height:auto;max-height:' + Math.max(70,Math.min(700,Number(book.coverHeight)||180)) + 'px;object-fit:contain">'
       : fallbackCover(book);
     const href = kind === "children" || kind === "finance" ? "/livro/" + bookSlug(book.title) + "--" + encodeURIComponent(String(book.id)) : "";
-    const action = '<a class="weekly-card-action" href="' + escapeHTML(bookHref(book)) + '">' + (free ? "Abrir livro" : "Ver detalhes e prévia") + '</a>';
+    const clubCategory = ({children:"infantis",finance:"financas",romance:"romances",fiction:"ficcao"})[book.category] || "infantis";
+    const openClubHref = "./clube.html?categoria=" + clubCategory + "&livro=" + encodeURIComponent(String(book.id));
+    const action = free
+      ? '<a class="weekly-card-action" href="' + escapeHTML(openClubHref) + '">Abrir livro</a>'
+      : '<a class="weekly-card-action" href="' + escapeHTML(bookHref(book)) + '">Ver detalhes e prévia</a>';
     return '<article class="weekly-book-card"><div class="weekly-book-category">' + category +
       '<span>' + label + '</span></div><a class="weekly-book-cover" ' +
       (free ? 'href="#" data-weekly-free="' + escapeHTML(book.id) + '"' : 'href="' + escapeHTML(href) + '"') +
