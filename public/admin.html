@@ -104,6 +104,7 @@
 <button type="button" data-admin-tab="catalog" aria-selected="false">Catálogo<span>Adicionar e gerir livros</span></button>
 <button type="button" data-admin-tab="weekly" aria-selected="false">Livros da Semana<span>Destaques comerciais</span></button>
 <button type="button" data-admin-tab="club" aria-selected="false">Clube de Livros<span>Leituras gratuitas</span></button>
+<button type="button" data-admin-tab="bedtime" aria-selected="false">Histórias para Sonhar<span>Contos, áudio e vídeo</span></button>
 <button type="button" data-admin-tab="partners" aria-selected="false">Parcerias<span>Divulgação e acordos</span></button>
 <button type="button" data-admin-tab="community" aria-selected="false">Leitores e comunidade<span>Opiniões e sugestões</span></button>
 <button type="button" data-admin-tab="settings" aria-selected="false">Configurações<span>Dados e preferências</span></button>
@@ -189,6 +190,32 @@
 </section>
 <section id="weeklyPane" class="admin-pane" hidden><div class="admin-panel"><h2>Gestão dos Livros da Semana</h2><p class="admin-muted">Consulta os livros selecionados para os destaques infantis e de finanças. Para alterar a seleção, abre o livro e marca ou desmarca a respetiva opção. Estas ferramentas apenas gerem o painel; não alteram o site público.</p><div class="admin-stats"><div class="admin-stat"><strong id="weeklyChildrenCount">0</strong><span>Destaques infantis</span></div><div class="admin-stat"><strong id="weeklyFinanceCount">0</strong><span>Destaques de finanças</span></div></div><h3>Infantis</h3><div id="weeklyChildrenList" class="community-admin-list">A carregar…</div><h3>Finanças</h3><div id="weeklyFinanceList" class="community-admin-list">A carregar…</div><div class="admin-actions"><button class="admin-btn secondary" type="button" data-go-tab="catalog">Abrir catálogo para gerir seleções</button></div></div></section>
 <section id="clubPane" class="admin-pane" hidden><div class="admin-panel"><h2>Gestão do Clube de Livros</h2><p class="admin-muted">Aqui aparecem os livros incluídos no Clube, o formato de disponibilização e o estado do ficheiro. Usa “Editar” para substituir o PDF, escolher leitura online ou prateleira para abrir/baixar e atualizar o conteúdo. A seleção não publica por si só: o livro também precisa de estar publicado.</p><div class="admin-stats"><div class="admin-stat"><strong id="clubTotalCount">0</strong><span>Livros selecionados</span></div><div class="admin-stat"><strong id="clubFullCount">0</strong><span>PDF completos</span></div><div class="admin-stat"><strong id="clubPreviewCount">0</strong><span>Pré-vias</span></div></div><div id="clubBooksList" class="community-admin-list">A carregar…</div><div class="admin-actions"><button class="admin-btn secondary" type="button" data-go-tab="catalog">Adicionar ou gerir livros do Clube</button></div></div></section>
+<section id="bedtimePane" class="admin-pane" hidden>
+<div class="admin-panel">
+<h2>Histórias para Sonhar</h2>
+<p class="admin-muted">Gere histórias de boa noite, coleção, volume, capa, PDF, áudio e vídeo. Os links devem ser HTTPS. A primeira história pode ser gratuita; as restantes podem ter preço e link de compra na descrição/link de PDF ou compra externo numa fase seguinte.</p>
+<form id="bedtimeForm">
+<input id="bedtimeId" type="hidden">
+<div class="admin-grid">
+<div class="admin-field"><label for="bedtimeCollection">Nome da coleção</label><input id="bedtimeCollection" maxlength="160" value="Histórias para Sonhar — Volume 1: Pequenos Sonhos"></div>
+<div class="admin-field"><label for="bedtimeVolume">Volume</label><input id="bedtimeVolume" maxlength="60" value="Volume 1"></div>
+<div class="admin-field"><label for="bedtimeTitle">Título da história *</label><input id="bedtimeTitle" maxlength="160" required></div>
+<div class="admin-field"><label for="bedtimeAge">Faixa etária</label><input id="bedtimeAge" value="2–6 anos" maxlength="40"></div>
+<div class="admin-field full"><label for="bedtimeDescription">Descrição</label><textarea id="bedtimeDescription" maxlength="1200"></textarea></div>
+<div class="admin-field full"><label for="bedtimeCover">Link HTTPS da capa/ilustração</label><input id="bedtimeCover" type="url" placeholder="https://…"></div>
+<div class="admin-field full"><label for="bedtimePdf">Link HTTPS do PDF folheável</label><input id="bedtimePdf" type="url" placeholder="https://…"></div>
+<div class="admin-field full"><label for="bedtimeAudio">Link HTTPS do áudio narrado</label><input id="bedtimeAudio" type="url" placeholder="https://…"></div>
+<div class="admin-field full"><label for="bedtimeYoutube">Link do vídeo YouTube</label><input id="bedtimeYoutube" type="url" placeholder="https://youtube.com/watch?v=…"></div>
+<div class="admin-field"><label for="bedtimePrice">Preço (se pago)</label><input id="bedtimePrice" maxlength="60" placeholder="Ex.: 2,99 USD"></div>
+</div>
+<div class="admin-checkbox"><input id="bedtimeFree" type="checkbox"><label for="bedtimeFree">História totalmente grátis</label></div>
+<div class="admin-checkbox"><input id="bedtimePublished" type="checkbox"><label for="bedtimePublished">Publicar na página Histórias para Sonhar</label></div>
+<div class="admin-actions"><button class="admin-btn" type="submit" id="bedtimeSave">Guardar história</button><button class="admin-btn secondary" type="button" id="bedtimeReset">Limpar formulário</button></div>
+<p id="bedtimeMessage" class="admin-muted" role="status"></p>
+</form>
+</div>
+<div class="admin-panel"><div class="admin-top"><h2>Histórias guardadas</h2><button class="admin-btn secondary" type="button" id="bedtimeRefresh">Atualizar</button></div><div id="bedtimeList" class="community-admin-list">A carregar…</div></div>
+</section>
 <section id="partnersPane" class="admin-pane" hidden><div class="admin-panel"><h2>Parcerias</h2><p class="admin-muted">Esta área ainda não tem um registo persistente de propostas e acordos. Para não criar formulários que percam os dados ou alterem o site público, a gestão de contactos será ligada a uma tabela própria na base de dados numa etapa seguinte.</p><h3>O que ficará disponível nesta área</h3><ul><li>Registar autores, editoras e contactos.</li><li>Guardar proposta, modalidade e condições acordadas.</li><li>Acompanhar estado: recebida, em análise, aprovada, ativa ou recusada.</li><li>Consultar histórico e notas de cada parceria.</li></ul><p class="admin-muted">Por enquanto, esta secção informa claramente o que falta implementar; não guarda dados fictícios.</p></div></section>
 <section id="communityPane" class="admin-pane" hidden>
 <div class="admin-panel"><h2>Moderação de comentários</h2><p class="admin-muted">Os comentários só aparecem no site depois de aprovados.</p><div class="admin-actions"><select id="communityCommentStatus" aria-label="Estado dos comentários"><option value="pending">Aguardam aprovação</option><option value="approved">Aprovados</option><option value="rejected">Rejeitados</option></select><button id="communityRefreshComments" class="admin-btn secondary" type="button">Atualizar</button></div><div id="communityCommentsList" class="community-admin-list" aria-live="polite">A carregar…</div></div>
