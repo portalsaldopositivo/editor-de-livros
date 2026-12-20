@@ -8,7 +8,7 @@ const categories={
 };
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const key=new URLSearchParams(location.search).get("categoria"),category=categories[key];
+const params=new URLSearchParams(location.search),key=params.get("categoria"),targetBookId=params.get("livro"),category=categories[key];
 if(!category)return;
 document.title=category.title+" | Clube de Livros";
 $("#clubCategoryPage").classList.add("club-page-"+key);
@@ -19,8 +19,8 @@ function readerCard(book){return '<article class="club-featured-book"><div class
 function pdfCard(book){const preview=book.pdfContentType==="preview";return '<article class="club-pdf-book"><div class="club-pdf-cover">'+cover(book)+'</div><div class="club-pdf-copy"><span class="club-pdf-label">'+(preview?"PRÉVIA PDF":"LIVRO COMPLETO PDF")+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(book.author||"Autor independente")+'</p><button type="button" class="club-read-button" data-open-reader="'+esc(book.id)+'">'+(preview?"Folhear prévia ↗":"Folhear livro ↗")+'</button></div></article>'}
 function empty(message){return '<div class="club-shelf-empty">'+esc(message)+'</div>'}
 function render(){
- const featured=books.filter(b=>b.clubPlacement==="reader");
- const pdf=books.filter(b=>b.clubPlacement==="pdf"&&(b.pdfAssetUrl||b.pdfUrl));
+ const featured=books.filter(b=>b.clubPlacement==="reader"||(String(b.id)===String(targetBookId)&&!(b.pdfAssetUrl||b.pdfUrl)));
+ const pdf=books.filter(b=>(b.clubPlacement==="pdf"||(String(b.id)===String(targetBookId)))&&(b.pdfAssetUrl||b.pdfUrl));
  $("#readerBooksCount").textContent=featured.length+" LIVROS";
  $("#pdfBooksCount").textContent=pdf.length+" LIVROS";
  $("#clubReaderBooks").innerHTML=featured.length?featured.map(readerCard).join(""):empty("Ainda não há livros escolhidos para a área central de leitura.");
@@ -57,8 +57,9 @@ async function load(){
   const response=await fetch(API+"/api/public/books",{headers:{accept:"application/json"},cache:"no-store"});
   if(!response.ok)throw new Error("Falha ao carregar catálogo ("+response.status+")");
   const data=await response.json();if(!Array.isArray(data.books))throw new Error("Catálogo inválido");
-  books=data.books.filter(b=>b.category===category.api&&["reader","pdf"].includes(b.clubPlacement));
+  books=data.books.filter(b=>b.category===category.api&&(["reader","pdf"].includes(b.clubPlacement)||String(b.id)===String(targetBookId)));
   render();
+  if(targetBookId){const target=books.find(b=>String(b.id)===String(targetBookId));if(target){const card=document.querySelector('[data-open-reader="'+CSS.escape(String(targetBookId))+'"]');if(card)card.scrollIntoView({behavior:"smooth",block:"center"});openReader(target);}}
  }catch(error){console.error("Não foi possível carregar o Clube de Livros:",error);$("#clubReaderBooks").innerHTML=empty("Não foi possível carregar os livros. Tente novamente mais tarde.");$("#clubPdfShelves").innerHTML=empty("Não foi possível carregar as prateleiras.")}
 }
 document.addEventListener("click",event=>{const trigger=event.target.closest("[data-open-reader]");if(!trigger)return;const book=books.find(b=>String(b.id)===String(trigger.dataset.openReader));if(book)openReader(book)});
