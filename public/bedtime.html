@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173c35">
+<meta name="description" content="Histórias para Sonhar: contos de boa noite para pequenos leitores, com livro folheável, narração em áudio e vídeo.">
+<title>Histórias para Sonhar | Biblioteca Digital</title>
+<link rel="stylesheet" href="./bedtime.css">
+</head>
+<body>
+<header class="top"><a href="./">✦ Biblioteca Digital</a><a href="./">Voltar à biblioteca</a></header>
+<main class="wrap">
+<section class="hero"><span>✦ UM MOMENTO DE CALMA ANTES DE DORMIR</span><h1>Histórias para Sonhar</h1><p>Pequenos contos, grandes sonhos. Escolhe uma história para ler, ouvir ou assistir com os mais pequenos.</p></section>
+<div id="status" class="status" role="status">A carregar as histórias…</div>
+<section id="collections" class="collections"></section>
+<section id="reader" class="reader" hidden>
+<button id="back" class="back" type="button">← Voltar às histórias</button>
+<div class="reader-heading"><div><span class="eyebrow" id="readerCollection"></span><h2 id="readerTitle"></h2><p id="readerDescription"></p></div><span class="age" id="readerAge"></span></div>
+<div class="reader-grid">
+<div class="book-area"><div class="book-frame" id="bookFrame"><div class="book-empty">O livro folheável aparecerá aqui quando o PDF for associado.</div></div><div class="book-actions"><a id="pdfOpen" target="_blank" rel="noopener" hidden>📖 Abrir livro em ecrã inteiro</a></div></div>
+<aside class="listen-area"><section class="media-card"><h3>🎧 Ouvir a história</h3><audio id="audioPlayer" controls preload="metadata"></audio><p id="audioNote">A narração é independente do vídeo. Podes ouvir enquanto folheias o livro.</p></section><section class="media-card" id="videoCard" hidden><h3>▶ Assistir à história</h3><div class="video-frame" id="videoFrame"></div></section><section class="media-card" id="purchaseCard" hidden><h3>Esta história</h3><p id="purchaseText"></p></section></aside>
+</div></section>
+</main>
+<footer>Biblioteca Digital · Histórias para Sonhar</footer>
+<script src="./bedtime.js"></script>
+</body></html>
