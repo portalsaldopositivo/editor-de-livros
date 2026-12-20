@@ -19,8 +19,8 @@ function readerCard(book){return '<article class="club-featured-book"><div class
 function pdfCard(book){const preview=book.pdfContentType==="preview";return '<article class="club-pdf-book"><div class="club-pdf-cover">'+cover(book)+'</div><div class="club-pdf-copy"><span class="club-pdf-label">'+(preview?"PRÉVIA PDF":"LIVRO COMPLETO PDF")+'</span><h3>'+esc(book.title)+'</h3><p>'+esc(book.author||"Autor independente")+'</p><button type="button" class="club-read-button" data-open-reader="'+esc(book.id)+'">'+(preview?"Folhear prévia ↗":"Folhear livro ↗")+'</button></div></article>'}
 function empty(message){return '<div class="club-shelf-empty">'+esc(message)+'</div>'}
 function render(){
- const featured=books.filter(b=>b.clubPlacement==="reader"||(String(b.id)===String(targetBookId)&&!(b.pdfAssetUrl||b.pdfUrl)));
- const pdf=books.filter(b=>(b.clubPlacement==="pdf"||(String(b.id)===String(targetBookId)))&&(b.pdfAssetUrl||b.pdfUrl));
+ const featured=books.filter(b=>b.clubReader===true||b.clubPlacement==="reader"||(String(b.id)===String(targetBookId)&&!(b.pdfAssetUrl||b.pdfUrl)));
+ const pdf=books.filter(b=>(b.clubPdf===true||b.clubPlacement==="pdf"||String(b.id)===String(targetBookId))&&(b.pdfAssetUrl||b.pdfUrl));
  $("#readerBooksCount").textContent=featured.length+" LIVROS";
  $("#pdfBooksCount").textContent=pdf.length+" LIVROS";
  $("#clubReaderBooks").innerHTML=featured.length?featured.map(readerCard).join(""):empty("Ainda não há livros escolhidos para a área central de leitura.");
